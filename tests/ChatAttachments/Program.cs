@@ -11,7 +11,7 @@ using Microsoft.Extensions.FileProviders;
 using System.Text.Json;
 var fixture=JsonDocument.Parse(await File.ReadAllTextAsync("tests/ProfileWorkflow/bin/Debug/net10.0/profile-results.json")).RootElement;
 var database=fixture.GetProperty("database").GetString()!;if(!database.StartsWith("EduConnect_Verification_"))throw new Exception("Test DB only");
-var cs=Environment.GetEnvironmentVariable("EDU_TEST_CONNECTION")??$"Server=lpc:CONGVJP;Database={database};Integrated Security=True;Encrypt=False";
+var cs=Environment.GetEnvironmentVariable("EDU_TEST_CONNECTION")??$"Server=localhost;Database={database};Integrated Security=True;Encrypt=False";
 if(new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(cs).InitialCatalog!=database)throw new Exception("Fixture DB mismatch");
 using var db=new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(cs).Options);
 var http=new DefaultHttpContext{Session=new Session()};var current=new NguoiDungHienTaiService(db,new Accessor{HttpContext=http});var rights=new QuyenLopHocService(db,current);var env=new Env();var files=new TepService(db,current,rights,env,configuration:new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?> { ["FileScanning:AllowUnscannedUploads"]="true" }).Build());var chat=new TinNhanService(db,current,rights,files);

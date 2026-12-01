@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Script,
-    [string]$Server='lpc:CONGVJP',
-    [string]$Database='KLTN_4NghiepVu_V2'
+    [string]$Server='localhost',
+    [string]$Database='KLTN_Full_V2'
 )
 $ErrorActionPreference='Stop'
 $scriptPath=(Resolve-Path -LiteralPath $Script).Path

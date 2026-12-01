@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 (async()=>{
  const f=JSON.parse(await fs.readFile('tests/ChatAttachments/bin/Debug/net10.0/results.json','utf8'));
  assert.ok(f.database.startsWith('EduConnect_Verification_'));
- const sql=q=>execFileSync('sqlcmd',['-S','lpc:CONGVJP','-d',f.database,'-E','-C','-I','-b','-f','65001'],{input:q+'\nGO\n',encoding:'utf8'});
+ const sql=q=>execFileSync('sqlcmd',['-S',(process.env.EDU_TEST_SQL_SERVER || 'localhost'),'-d',f.database,'-E','-C','-I','-b','-f','65001'],{input:q+'\nGO\n',encoding:'utf8'});
  sql(`UPDATE dbo.LopHoc SET TrangThai='DangHoatDong' WHERE Id='${f.classId}';`);
  const base=process.env.EDU_TEST_URL||'http://127.0.0.1:5282',checks=[],errors=[];
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});

@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 const signIn=require('./sign-in.cjs'),lesson=JSON.parse(fs.readFileSync('.uc3-build/fixture.json')),profile=JSON.parse(fs.readFileSync('tests/ProfileWorkflow/bin/Debug/net10.0/profile-results.json')),chat=JSON.parse(fs.readFileSync('tests/ChatAttachments/bin/Debug/net10.0/results.json'));
 assert.ok(lesson.database.startsWith('EduConnect_Verification_')&&lesson.database===profile.database&&lesson.database===chat.database);
-const base='http://127.0.0.1:5299',out='.codex-local/filter-upload-layout';fs.mkdirSync(out,{recursive:true});
+const base='http://127.0.0.1:5299',out='artifacts/filter-upload-layout';fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'}),checks=[],errors=[];
  const pass=name=>{checks.push(name);console.log('PASS',name);fs.writeFileSync(out+'/results.json',JSON.stringify({checks,errors},null,2));};

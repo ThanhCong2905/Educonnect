@@ -13,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
+[Trait("Category", "Integration")]
 public sealed class WorkflowCompletionTests
 {
     private static NguoiDungHienTaiService Current(AppDbContext db, Guid id)

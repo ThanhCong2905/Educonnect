@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Xunit;
 
+[Trait("Category", "Integration")]
 public sealed class ProfileEvidenceTests
 {
     [Theory]

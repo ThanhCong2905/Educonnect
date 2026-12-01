@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-fs.mkdirSync('.codex-local/qa/notifications',{recursive:true});
+fs.mkdirSync('artifacts/qa/notifications',{recursive:true});
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
  for(const width of [1280,390]){
@@ -12,7 +12,7 @@ fs.mkdirSync('.codex-local/qa/notifications',{recursive:true});
   assert.ok(await notice.isVisible());
   const card=await page.locator('.account-card').boundingBox();
   assert.equal(await page.locator('[data-notification-rail]').evaluate(node=>getComputedStyle(node).position),'fixed','Thông báo nổi theo màn hình');
-  await page.screenshot({path:'.codex-local/qa/notifications/notification-'+width+'.png',fullPage:true});
+  await page.screenshot({path:'artifacts/qa/notifications/notification-'+width+'.png',fullPage:true});
   await page.mouse.move(0,880);
   await page.waitForTimeout(5200);
   assert.ok(await notice.isHidden(),'Tự tắt sau 5 giây');

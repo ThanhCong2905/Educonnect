@@ -7,7 +7,7 @@ assert.ok(fixture.database.startsWith('EduConnect_Verification_'));
 assert.ok(['127.0.0.1','localhost'].includes(new URL(base).hostname));
 const catalog=JSON.parse(fs.readFileSync('wwwroot/data/vietnam-wards.json'));
 const province='Hà Nội',ward=catalog.provinces[province][0];
-const out='.codex-local/ui-resilience';fs.mkdirSync(out,{recursive:true});
+const out='artifacts/ui-resilience';fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],checks=[];

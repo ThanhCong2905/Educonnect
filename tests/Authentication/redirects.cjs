@@ -41,5 +41,5 @@ assert.ok(['127.0.0.1', 'localhost'].includes(new URL(base).hostname));
             }
         }
     } finally { await browser.close(); }
-    fs.writeFileSync('.codex-local/login-return-browser-results.json', JSON.stringify({ database: profile.database, results }, null, 2));
+    fs.writeFileSync('artifacts/login-return-browser-results.json', JSON.stringify({ database: profile.database, results }, null, 2));
 })().catch(error => { console.error(error); process.exitCode = 1; });

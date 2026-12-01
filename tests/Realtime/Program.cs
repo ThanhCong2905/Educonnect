@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 var fixture=JsonDocument.Parse(File.ReadAllText("tests/ProfileWorkflow/bin/Debug/net10.0/profile-results.json")).RootElement;
 var database=fixture.GetProperty("database").GetString()!;
 if(!database.StartsWith("EduConnect_Verification_"))throw new Exception("Test database only");
-var cs=Environment.GetEnvironmentVariable("EDU_TEST_CONNECTION")??$"Server=lpc:CONGVJP;Database={database};Integrated Security=True;Encrypt=False";
+var cs=Environment.GetEnvironmentVariable("EDU_TEST_CONNECTION")??$"Server=localhost;Database={database};Integrated Security=True;Encrypt=False";
 if(new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(cs).InitialCatalog!=database)throw new Exception("Wrong fixture DB");
 var tutor=fixture.GetProperty("tutor").GetGuid();var learner=fixture.GetProperty("learner").GetGuid();
 var accessor=new Accessor{HttpContext=new DefaultHttpContext{Session=new Session()}};

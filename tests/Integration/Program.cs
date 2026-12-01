@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.AspNetCore.Hosting;
-var cs=Environment.GetEnvironmentVariable("EDU_TEST_CONNECTION")??"Server=lpc:CONGVJP;Database=EduConnect_Verification_20261025;Integrated Security=True;Encrypt=False";
+var cs=Environment.GetEnvironmentVariable("EDU_TEST_CONNECTION")??"Server=localhost;Database=EduConnect_Verification_20261025;Integrated Security=True;Encrypt=False";
 var connection=new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(cs);
 if(!connection.InitialCatalog.StartsWith("EduConnect_Verification_"))throw new Exception("Refusing non-test database");
 using var db=new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(cs).Options);

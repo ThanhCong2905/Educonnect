@@ -5,6 +5,7 @@ using EduConnect.Mvc.Models;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
+[Trait("Category", "Integration")]
 public sealed class CompetingProposalTests
 {
     private static NhuCauHoc Need(Guid owner) => new()

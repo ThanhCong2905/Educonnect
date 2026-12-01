@@ -7,9 +7,9 @@ const base = process.env.EDU_TEST_URL || 'http://127.0.0.1:5299';
 const database = process.env.EDU_FULL_TEST_DATABASE;
 assert.ok(database?.startsWith('EduConnect_Verification_'));
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(base).hostname));
-const output = '.codex-local/search-experience';
+const output = 'artifacts/search-experience';
 fs.mkdirSync(output, { recursive: true });
-const sql = query => execFileSync('sqlcmd', ['-S','lpc:CONGVJP','-d',database,'-E','-C','-I','-b','-h','-1','-w','65535','-f','65001','-Q','SET NOCOUNT ON; '+query], { encoding:'utf8' }).trim();
+const sql = query => execFileSync('sqlcmd', ['-S',(process.env.EDU_TEST_SQL_SERVER || 'localhost'),'-d',database,'-E','-C','-I','-b','-h','-1','-w','65535','-f','65001','-Q','SET NOCOUNT ON; '+query], { encoding:'utf8' }).trim();
 
 (async () => {
     const browser = await chromium.launch({ headless: true, executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });

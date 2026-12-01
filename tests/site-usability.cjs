@@ -6,7 +6,7 @@ assert.ok(/^http:\/\/(127\.0\.0\.1|localhost):/.test(base),'Use a local verifica
 const lesson=JSON.parse(fs.readFileSync('.uc3-build/fixture.json'));
 const profile=JSON.parse(fs.readFileSync('tests/ProfileWorkflow/bin/Debug/net10.0/profile-results.json'));
 assert.ok(lesson.database.startsWith('EduConnect_Verification_')&&lesson.database===profile.database);
-const out='.codex-local/site-audit';fs.mkdirSync(out,{recursive:true});
+const out='artifacts/site-audit';fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
  const page=await browser.newPage({viewport:{width:390,height:844}}),checks=[],errors=[];

@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
+[Trait("Category", "Integration")]
 public sealed class ProposalRegressionTests
 {
     [Theory]

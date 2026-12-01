@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
+[Trait("Category", "Integration")]
 public sealed class AccountLinkTests
 {
     private static LienKetTaiKhoanService Service(AppDbContext db, Guid actor)

@@ -5,8 +5,8 @@ const ids=JSON.parse(fs.readFileSync('.uc3-build/fixture.json','utf8'));
 const base=process.env.EDU_TEST_URL||'http://127.0.0.1:5299';
 assert.ok(ids.database.startsWith('EduConnect_Verification_'));
 assert.ok(['127.0.0.1','localhost'].includes(new URL(base).hostname));
-const out='.codex-local/connection-record-ui';fs.mkdirSync(out,{recursive:true});
-const sql=q=>execFileSync('sqlcmd',['-S','lpc:CONGVJP','-d',ids.database,'-E','-C','-I','-b','-h','-1','-w','65535','-f','65001','-Q','SET NOCOUNT ON; '+q],{encoding:'utf8'}).trim();
+const out='artifacts/connection-record-ui';fs.mkdirSync(out,{recursive:true});
+const sql=q=>execFileSync('sqlcmd',['-S',(process.env.EDU_TEST_SQL_SERVER || 'localhost'),'-d',ids.database,'-E','-C','-I','-b','-h','-1','-w','65535','-f','65001','-Q','SET NOCOUNT ON; '+q],{encoding:'utf8'}).trim();
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),checks=[],errors=[];page.on('pageerror',e=>errors.push(e.message));

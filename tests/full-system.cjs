@@ -7,13 +7,13 @@ const assert = require('node:assert/strict');
 const database = process.env.EDU_FULL_TEST_DATABASE;
 assert.ok(database?.startsWith('EduConnect_Verification_'));
 const base = process.env.EDU_FULL_TEST_URL || 'http://127.0.0.1:5295';
-const output = '.codex-local/full-system/results';
+const output = 'artifacts/full-system/results';
 fs.mkdirSync(output, { recursive: true });
 const suffix = crypto.randomUUID().replaceAll('-', '');
 const password = 'Học cùng EduConnect 2026!';
 const results = [];
 function sql(query) {
-    return execFileSync('sqlcmd', ['-S','lpc:CONGVJP','-d',database,'-E','-C','-I','-b','-h','-1','-w','65535','-f','65001','-Q','SET NOCOUNT ON; '+query], { encoding:'utf8' }).trim();
+    return execFileSync('sqlcmd', ['-S',(process.env.EDU_TEST_SQL_SERVER || 'localhost'),'-d',database,'-E','-C','-I','-b','-h','-1','-w','65535','-f','65001','-Q','SET NOCOUNT ON; '+query], { encoding:'utf8' }).trim();
 }
 function version(table,id) { return Buffer.from(sql(`SELECT RowVersion FROM ${table} WHERE Id='${id}'`).replace(/^0x/,''),'hex').toString('base64'); }
 function plain(html) { return html.replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))); }
@@ -48,7 +48,12 @@ async function main() {
             people[key]={context,c,email,id};
             if(['admin','admin2','limited'].includes(key)) sql(`DELETE HocSinh WHERE TaiKhoanId='${id}'; UPDATE AspNetUserRoles SET RoleId=(SELECT Id FROM AspNetRoles WHERE Name='QuanTri') WHERE UserId='${id}';`);
         }
-        execFileSync('sqlcmd',['-S','lpc:CONGVJP','-d',database,'-E','-C','-I','-b','-f','65001','-i','Database/14_DanhGiaBaoCaoQuanTri.sql']);
+        for (const key of ['admin', 'admin2', 'limited']) {
+            sql(`INSERT AspNetUserClaims(UserId,ClaimType,ClaimValue)
+                SELECT '${people[key].id}','EduConnect.AdminPermission',p.Value
+                FROM (VALUES('DuyetHoSo'),('XuLyBaoCao'),('QuanLyTaiKhoan'),('QuanLyQuyen'),('XemNhatKy'),('QuanLyDanhMuc')) p(Value)
+                WHERE NOT EXISTS(SELECT 1 FROM AspNetUserClaims c WHERE c.UserId='${people[key].id}' AND c.ClaimType='EduConnect.AdminPermission' AND c.ClaimValue=p.Value);`);
+        }
         sql(`DELETE AspNetUserClaims WHERE UserId='${people.limited.id}' AND ClaimType='EduConnect.AdminPermission' AND ClaimValue<>'XemNhatKy'`);
         for(const user of Object.values(people)) await login(user);
         const {tutor,student,parent,other,admin,admin2,limited}=people;

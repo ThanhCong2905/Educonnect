@@ -1,21 +1,16 @@
-# Kiểm thử tài khoản
+# Kiểm thử tài khoản trên trình duyệt
 
-Bộ kiểm thử chạy qua HTTP và trình duyệt Edge. Dữ liệu kiểm tra được tạo trong database riêng có tên bắt đầu bằng `EduConnect_Verification_`. Script từ chối chạy khi thiếu tên database này.
-
-1. Tạo database thử từ `Database/00_EduConnect_Full.sql`, thay tên `KLTN_Full_V2` bằng tên database thử trong một bản sao của script.
-2. Chạy ứng dụng Development tại cổng 5299 với chuỗi kết nối tới database thử. Đặt `Authentication__PublicOrigin=http://127.0.0.1:5299`, bật `Authentication__DevelopmentMailbox` và dùng `Authentication__AccountRequestLimit=120` để chạy liên tiếp nhiều ca từ localhost. Ca lưu minh chứng cần ClamAV hoặc `FileScanning__AllowUnscannedUploads=true` trên tiến trình kiểm thử Development.
-3. Chạy bằng Node có Playwright và Edge trên Windows.
+Dùng Node.js từ 20, Playwright và Edge. Tạo CSDL từ Database/Setup.ps1 với tên bắt đầu EduConnect_Verification_, chạy web Development với cùng chuỗi kết nối rồi đặt AUTH_TEST_DATABASE, AUTH_TEST_URL và EDU_TEST_SQL_SERVER.
 
 ```powershell
-$env:AUTH_TEST_DATABASE='EduConnect_Verification_Auth_20261106_v3'
+$env:AUTH_TEST_DATABASE='EduConnect_Verification_Local'
 $env:AUTH_TEST_URL='http://127.0.0.1:5299'
+$env:EDU_TEST_SQL_SERVER='localhost'
 node tests/Authentication/browser.cjs
 ```
 
-Máy kiểm thử dùng `sqlcmd` với Windows Authentication, server `lpc:CONGVJP`. Sửa server trong helper SQL nếu chạy trên máy khác.
+Bật Authentication__DevelopmentMailbox trên tiến trình web để kiểm tra thư mà không gửi SMTP thật. Nếu web dùng contentRoot riêng, đặt AUTH_TEST_MAILBOX tới thư mục .local-mail trong contentRoot đó. AUTH_TEST_EVIDENCE chọn nơi lưu kết quả và ảnh.
 
-Kết quả từng ca và ảnh màn hình nằm trong `.backups/login/auth-results`. Có thể đổi thư mục bằng `AUTH_TEST_EVIDENCE`. Bộ ca kiểm tra quyền khách, ba vai trò người dùng, quyền sở hữu nhu cầu, quy tắc một môn mỗi nhu cầu, điều kiện công khai hồ sơ, đặt lại mật khẩu, thu hồi phiên, SignalR khi đăng xuất và giao diện điện thoại.
+Bộ ca kiểm tra đăng ký, đăng nhập, quyền khách và người dùng, sở hữu nhu cầu, một môn, đặt lại mật khẩu, token dùng một lần, thu hồi phiên, giới hạn thử sai và giao diện mobile. Các thao tác thay thời gian phiên và bộ đếm chỉ chạy trên CSDL kiểm thử.
 
-Bộ kiểm thử thao tác thời gian phiên, khóa tài khoản giả và xóa bộ đếm đăng nhập sai trong database thử. Chỉ chạy với dữ liệu kiểm thử. Bảy fixture dịch vụ lịch sử đã chuyển sang Identity và chạy lại ngày 26/11/2026. Các script giao diện lịch sử còn dùng bộ chọn tài khoản hoặc selector cũ không nằm trong kết quả đó; xem `docs/qa/regression-20261126.md` để phân biệt các bộ đã chạy.
-
-Kiểm tra thông báo tự tắt sau 5 giây, vị trí ngoài biểu mẫu, tạm dừng khi rê chuột và đóng thủ công bằng `node tests/Authentication/notifications.cjs`. Dùng `AUTH_TEST_URL` để chọn địa chỉ ứng dụng thử.
+notifications.cjs kiểm tra thông báo; redirects.cjs dùng fixture dịch vụ đã tạo để kiểm tra điều hướng theo vai trò. Xem hướng dẫn chung tại [tests](../README.md).

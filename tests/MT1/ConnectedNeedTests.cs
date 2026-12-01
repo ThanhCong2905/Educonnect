@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
+[Trait("Category", "Integration")]
 public sealed class ConnectedNeedTests
 {
     private static NguoiDungHienTaiService Current(AppDbContext db, Guid? actor = null)

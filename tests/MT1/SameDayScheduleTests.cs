@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Xunit;
 using static ProposalRegressionTests;
 
+[Trait("Category", "Integration")]
 public sealed class SameDayScheduleTests
 {
     [Fact]

@@ -8,9 +8,9 @@ assert.ok(database?.startsWith('EduConnect_Verification_'));
 const base = process.env.EDU_FULL_TEST_URL || 'http://127.0.0.1:5298';
 const suffix = crypto.randomUUID().replaceAll('-', '');
 const results = [];
-const output = '.codex-local/fullver0-results';
+const output = 'artifacts/fullver0-results';
 fs.mkdirSync(output, { recursive: true });
-function sql(q) { return execFileSync('sqlcmd', ['-S','lpc:CONGVJP','-d',database,'-E','-C','-I','-b','-h','-1','-w','65535','-f','65001','-Q','SET NOCOUNT ON; '+q], { encoding:'utf8' }).trim(); }
+function sql(q) { return execFileSync('sqlcmd', ['-S',(process.env.EDU_TEST_SQL_SERVER || 'localhost'),'-d',database,'-E','-C','-I','-b','-h','-1','-w','65535','-f','65001','-Q','SET NOCOUNT ON; '+q], { encoding:'utf8' }).trim(); }
 function rows(q) { return JSON.parse(sql(q+' FOR JSON PATH')); }
 async function check(name, action) {
     try { await action(); results.push({ name, status:'Pass' }); }

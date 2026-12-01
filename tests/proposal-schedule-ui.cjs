@@ -1,8 +1,8 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process'),signIn=require('./sign-in.cjs');
 const ids=JSON.parse(fs.readFileSync('.uc3-build/fixture.json'));assert.ok(ids.database.startsWith('EduConnect_Verification_'));
-const base='http://127.0.0.1:5299',out='.codex-local/proposal-slots';fs.mkdirSync(out,{recursive:true});
-const sql=q=>execFileSync('sqlcmd',['-S','lpc:CONGVJP','-d',ids.database,'-E','-C','-I','-b','-h','-1','-W','-f','65001','-Q','SET NOCOUNT ON; '+q],{encoding:'utf8'}).trim();
+const base='http://127.0.0.1:5299',out='artifacts/proposal-slots';fs.mkdirSync(out,{recursive:true});
+const sql=q=>execFileSync('sqlcmd',['-S',(process.env.EDU_TEST_SQL_SERVER || 'localhost'),'-d',ids.database,'-E','-C','-I','-b','-h','-1','-W','-f','65001','-Q','SET NOCOUNT ON; '+q],{encoding:'utf8'}).trim();
 const fixture=sql("SELECT TOP 1 CONCAT(r.GiaSuId,'|',r.Id,'|',r.LienHeId,'|',r.NhuCauId) FROM YeuCauKetNoiLopHoc r WHERE TenLopDuKien=N'Ôn tập theo lịch đã trao đổi' ORDER BY GuiLuc DESC").toLowerCase().split('|');
 assert.equal(fixture.length,4,'Run ProposalSchedulePrefillTests first');const[tutor,request,contact,need]=fixture;
 assert.ok(fixture.every(id=>/^[a-f0-9-]{36}$/i.test(id)));

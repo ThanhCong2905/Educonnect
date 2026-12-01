@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Xunit;
 using static ProposalRegressionTests;
 
+[Trait("Category", "Integration")]
 public sealed class NeedModerationTests
 {
     private static NguoiDungHienTaiService Current(AppDbContext db, Guid id)

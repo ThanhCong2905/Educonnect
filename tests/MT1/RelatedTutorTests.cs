@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
+[Trait("Category", "Integration")]
 public sealed class RelatedTutorTests
 {
     private static TimKiemService Search(AppDbContext db) => new(db,

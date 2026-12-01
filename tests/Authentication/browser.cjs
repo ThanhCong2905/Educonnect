@@ -9,6 +9,7 @@ const base = process.env.AUTH_TEST_URL || 'http://127.0.0.1:5299';
 const database = process.env.AUTH_TEST_DATABASE;
 assert.ok(database?.startsWith('EduConnect_Verification_'), 'Chỉ chạy trên database kiểm thử.');
 const evidence = path.resolve(process.env.AUTH_TEST_EVIDENCE || '.backups/login/auth-results');
+const mailbox = path.resolve(process.env.AUTH_TEST_MAILBOX || '.local-mail');
 fs.mkdirSync(evidence, { recursive: true });
 const results = [];
 const suffix = crypto.randomUUID().replaceAll('-', '');
@@ -17,7 +18,7 @@ const replacementPassword = 'Mật khẩu mới của EduConnect!';
 const accounts = {};
 
 function sql(query) {
-    const output = execFileSync('sqlcmd', ['-S', 'lpc:CONGVJP', '-d', database, '-E', '-C', '-I', '-b', '-h', '-1', '-w', '65535', '-f', '65001', '-Q', 'SET NOCOUNT ON; ' + query], { encoding: 'utf8' }).trim();
+    const output = execFileSync('sqlcmd', ['-S', (process.env.EDU_TEST_SQL_SERVER || 'localhost'), '-d', database, '-E', '-C', '-I', '-b', '-h', '-1', '-w', '65535', '-f', '65001', '-Q', 'SET NOCOUNT ON; ' + query], { encoding: 'utf8' }).trim();
     return output;
 }
 
@@ -272,8 +273,8 @@ async function run(id, name, action) {
         });
         await run('AUTH-18', 'Thư Development lưu nội bộ, không có trang hộp thư trên web', async () => {
             assert.equal((await learner.request.get(base + '/TaiKhoan/HopThuThu', { maxRedirects: 0 })).status(), 404);
-            const mails = fs.readdirSync('.local-mail').filter(file => file.endsWith('.json'))
-                .map(file => JSON.parse(fs.readFileSync(path.join('.local-mail', file), 'utf8')))
+            const mails = fs.readdirSync(mailbox).filter(file => file.endsWith('.json'))
+                .map(file => JSON.parse(fs.readFileSync(path.join(mailbox, file), 'utf8')))
                 .filter(mail => mail.Email === learner.email);
             assert.equal(mails.length, 1);
             learner.resetLink = mails[0].LienKet;

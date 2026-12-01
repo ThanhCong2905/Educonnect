@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 const signIn=require('./sign-in.cjs'),ids=JSON.parse(fs.readFileSync('.uc3-build/fixture.json'));
 assert.ok(ids.database.startsWith('EduConnect_Verification_'));
-const base='http://127.0.0.1:5299',out='.codex-local/time-picker';fs.mkdirSync(out,{recursive:true});
+const base='http://127.0.0.1:5299',out='artifacts/time-picker';fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'}),page=await browser.newPage({viewport:{width:1440,height:900}}),checks=[],errors=[];
  page.on('pageerror',e=>errors.push(e.message));const pass=name=>{checks.push(name);console.log('PASS',name);fs.writeFileSync(out+'/results.json',JSON.stringify({checks,errors},null,2));};

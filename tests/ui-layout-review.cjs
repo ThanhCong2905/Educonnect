@@ -2,9 +2,9 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
 const {execFileSync}=require('node:child_process'),signIn=require('./sign-in.cjs');
 const lesson=JSON.parse(fs.readFileSync('.uc3-build/fixture.json'));
 const profile=JSON.parse(fs.readFileSync('tests/ProfileWorkflow/bin/Debug/net10.0/profile-results.json'));
-const base='http://127.0.0.1:5299',out='.codex-local/ui-layout-review';fs.mkdirSync(out,{recursive:true});
+const base='http://127.0.0.1:5299',out='artifacts/ui-layout-review';fs.mkdirSync(out,{recursive:true});
 assert.ok(lesson.database.startsWith('EduConnect_Verification_')&&lesson.database===profile.database);
-const need=execFileSync('sqlcmd',['-S','lpc:CONGVJP','-d',lesson.database,'-E','-C','-h','-1','-Q','SET NOCOUNT ON; SELECT TOP 1 Id FROM NhuCauHoc ORDER BY TaoLuc DESC'],{encoding:'utf8'}).trim();
+const need=execFileSync('sqlcmd',['-S',(process.env.EDU_TEST_SQL_SERVER || 'localhost'),'-d',lesson.database,'-E','-C','-h','-1','-Q','SET NOCOUNT ON; SELECT TOP 1 Id FROM NhuCauHoc ORDER BY TaoLuc DESC'],{encoding:'utf8'}).trim();
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'}),page=await browser.newPage(),errors=[],checks=[];
  page.on('pageerror',e=>errors.push(e.message));const pass=name=>{checks.push(name);console.log('PASS',name);fs.writeFileSync(out+'/results.json',JSON.stringify({checks,errors},null,2));};

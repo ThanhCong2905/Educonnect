@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using System.Text.Json;
-var cs=Environment.GetEnvironmentVariable("EDU_TEST_CONNECTION")??"Server=lpc:CONGVJP;Database=EduConnect_Verification_20261025;Integrated Security=True;Encrypt=False";
+var cs=Environment.GetEnvironmentVariable("EDU_TEST_CONNECTION")??"Server=localhost;Database=EduConnect_Verification_20261025;Integrated Security=True;Encrypt=False";
 var conn=new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(cs);if(!conn.InitialCatalog.StartsWith("EduConnect_Verification_"))throw new Exception("Test database only");
 AppDbContext Db()=>new(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(cs).Options);
 using var db=Db();var http=new DefaultHttpContext{Session=new TestSession()};var current=new NguoiDungHienTaiService(db,new TestAccessor{HttpContext=http});

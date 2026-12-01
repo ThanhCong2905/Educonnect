@@ -1,5 +1,4 @@
 /* EduConnect. Cài mới 50 bảng, Identity và nghiệp vụ hiện tại.
-Nguồn tài khoản: 01_HoanChinh_TaiKhoan_BaoMat_CapNhat (1).sql.
 NguoiThamGia là view đọc tài khoản và vai trò từ Identity.
 Chạy toàn bộ trên database mới. Tạo tài khoản bằng chức năng đăng ký. */
 USE [master];
@@ -1065,8 +1064,7 @@ FROM dbo.LopHoc c JOIN dbo.YeuCauKetNoiLopHoc r ON r.Id=c.YeuCauKetNoiId
 LEFT JOIN dbo.CuocHoiThoai p ON p.LienHeId=r.LienHeId AND p.LoaiHoiThoai='TruocKetNoi'
 WHERE NOT EXISTS(SELECT 1 FROM dbo.CuocHoiThoai x WHERE x.LopHocId=c.Id AND x.LoaiHoiThoai='TheoLop');
 GO
-/* PROFILE_WORKFLOW_V1 */
-/* Phần hồ sơ đã hợp nhất vào bộ cài mới; không cần chạy riêng file 08. */
+/* Hồ sơ gia sư và điều kiện công khai. */
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 SET XACT_ABORT ON;
@@ -1431,7 +1429,7 @@ GO
 COMMIT;
 GO
 
-/* Liên kết tài khoản, hạn mức đăng và quản lý buổi học. Đồng bộ với 13_FullVersionWorkflow.sql. */
+/* Liên kết tài khoản, hạn mức đăng và quản lý buổi học.  */
 
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;
@@ -1670,7 +1668,7 @@ GO
 
 GO
 
-/* Đánh giá, báo cáo và quản trị. Đồng bộ với 14_DanhGiaBaoCaoQuanTri.sql. */
+/* Đánh giá, báo cáo và quản trị.  */
 
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;
@@ -2080,10 +2078,6 @@ BEGIN
 END;
 GO
 
-SELECT DB_NAME() AS DatabaseDaTao,COUNT(*) AS SoBang FROM sys.tables WHERE is_ms_shipped=0;
-GO
-SET NOEXEC OFF;
-GO
 
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
@@ -2522,4 +2516,11 @@ BEGIN
     WHERE d.KetQuaBuoiHoc IS NOT NULL AND d.GhiNhanLuc IS NOT NULL;
 END;');
 COMMIT;
+GO
+
+IF (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped=0) <> 50
+    THROW 51211,N'Bộ cài chưa tạo đủ 50 bảng. Kiểm tra lỗi ở các batch trước.',1;
+SELECT DB_NAME() AS DatabaseDaTao,COUNT(*) AS SoBang FROM sys.tables WHERE is_ms_shipped=0;
+GO
+SET NOEXEC OFF;
 GO

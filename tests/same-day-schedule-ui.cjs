@@ -1,8 +1,8 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process'),signIn=require('./sign-in.cjs'),crypto=require('node:crypto');
 const ids=JSON.parse(fs.readFileSync('.uc3-build/fixture.json'));assert.ok(ids.database.startsWith('EduConnect_Verification_'));
-const base='http://127.0.0.1:5299',out='.codex-local/same-day-schedule';fs.mkdirSync(out,{recursive:true});
-const sql=q=>execFileSync('sqlcmd',['-S','lpc:CONGVJP','-d',ids.database,'-E','-C','-I','-b','-h','-1','-W','-Q','SET NOCOUNT ON; '+q],{encoding:'utf8'}).trim();
+const base='http://127.0.0.1:5299',out='artifacts/same-day-schedule';fs.mkdirSync(out,{recursive:true});
+const sql=q=>execFileSync('sqlcmd',['-S',(process.env.EDU_TEST_SQL_SERVER || 'localhost'),'-d',ids.database,'-E','-C','-I','-b','-h','-1','-W','-Q','SET NOCOUNT ON; '+q],{encoding:'utf8'}).trim();
 const day=sql(`SELECT ISNULL(CONVERT(varchar(10),DATEADD(day,2,MAX(BatDauLuc)),23),'2035-01-05') FROM LichHoc WHERE LopHocId='${ids.classroom}' AND BatDauLuc>'2035-01-01'`);
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'}),page=await browser.newPage({viewport:{width:1440,height:1000}}),checks=[],errors=[];

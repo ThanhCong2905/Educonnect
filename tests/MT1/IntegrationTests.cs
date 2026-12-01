@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.FileProviders;
 
+[Trait("Category", "Integration")]
 public class IntegrationTests
 {
     public static IEnumerable<object[]> Cases => Enumerable.Range(1,59).Concat([60,76,77,78,79,80,81,83,84]).Concat(Enumerable.Range(147,21)).Select(n=>new object[]{n});
@@ -200,7 +201,12 @@ public class IntegrationTests
             actual="Các kiểm tra trong ca đều đạt. "+JsonSerializer.Serialize(proof);
         }
         catch(Exception ex){status="Fail";actual=ex.ToString();throw;}
-        finally{var dir=Environment.GetEnvironmentVariable("MT1_EVIDENCE")!;File.AppendAllText(Path.Combine(dir,"integration-details.jsonl"),JsonSerializer.Serialize(new{caseId=id,status,actual,proof,elapsedMs=watch.ElapsedMilliseconds,utc=DateTimeOffset.UtcNow})+Environment.NewLine);}
+        finally
+        {
+            var dir = Environment.GetEnvironmentVariable("MT1_EVIDENCE") ?? Path.Combine(AppContext.BaseDirectory, "evidence");
+            Directory.CreateDirectory(dir);
+            File.AppendAllText(Path.Combine(dir, "integration-details.jsonl"), JsonSerializer.Serialize(new { caseId = id, status, actual, proof, elapsedMs = watch.ElapsedMilliseconds, utc = DateTimeOffset.UtcNow }) + Environment.NewLine);
+        }
     }
 }
 internal sealed class MemorySession:ISession

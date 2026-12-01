@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
+[Trait("Category", "Integration")]
 public sealed class ReviewOnceTests
 {
     private static DanhGiaDoiTacService Service(AppDbContext db, Guid actor)

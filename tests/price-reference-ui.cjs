@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
-const base=process.env.EDU_TEST_URL||'http://127.0.0.1:5299',out='.codex-local/price-reference';fs.mkdirSync(out,{recursive:true});
+const base=process.env.EDU_TEST_URL||'http://127.0.0.1:5299',out='artifacts/price-reference';fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],checks=[];page.on('pageerror',e=>errors.push(e.message));

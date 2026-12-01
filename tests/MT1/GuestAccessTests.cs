@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
+[Trait("Category", "Integration")]
 public sealed class GuestAccessTests
 {
     private static NguoiDungHienTaiService Reader(EduConnect.Mvc.Data.AppDbContext db, Guid? actor = null)
