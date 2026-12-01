@@ -25,7 +25,10 @@ public sealed class BaiTapController(BaiTapService service, LopHocService classe
                 await service.GiaoAsync(m);
                 Success();
                 if (m.BuoiHocId.HasValue)
-                    return RedirectToAction("Buoi", "LichHoc", new { id = await service.LichCuaBuoiAsync(m.BuoiHocId.Value) });
+                    return RedirectToAction("Buoi", "LichHoc", new
+                    {
+                        id = await service.LichCuaBuoiAsync(m.BuoiHocId.Value)
+                    });
                 return RedirectToAction("ChiTiet", "LopHoc", new
                 {
                     id = m.LopHocId,
@@ -43,7 +46,10 @@ public sealed class BaiTapController(BaiTapService service, LopHocService classe
         await service.CongBoAsync(id, rowVersion);
         var task = await service.ChiTietAsync(id);
         Success("Đã giao bài tập.");
-        return RedirectToAction("Buoi", "LichHoc", new { id = await service.LichCuaBuoiAsync(task.BuoiHocId!.Value) });
+        return RedirectToAction("Buoi", "LichHoc", new
+        {
+            id = await service.LichCuaBuoiAsync(task.BuoiHocId!.Value)
+        });
     }
     [HttpGet]
     public async Task<IActionResult> GanBuoi(Guid id)
@@ -69,7 +75,10 @@ public sealed class BaiTapController(BaiTapService service, LopHocService classe
         {
             await service.GanBuoiAsync(id, buoiHocId, rowVersion);
             Success("Đã gắn bài tập với buổi học.");
-            return RedirectToAction("Buoi", "LichHoc", new { id = await service.LichCuaBuoiAsync(buoiHocId) });
+            return RedirectToAction("Buoi", "LichHoc", new
+            {
+                id = await service.LichCuaBuoiAsync(buoiHocId)
+            });
         }
         catch (Exception ex) when (Rules.ErrorStatus(ex) < 500)
         {
@@ -97,7 +106,10 @@ public sealed class BaiTapController(BaiTapService service, LopHocService classe
             {
                 await service.NopAsync(m);
                 Success("Đã lưu bài nộp.");
-                return RedirectToAction(nameof(ChiTiet), new { id = m.BaiTapGiaoId });
+                return RedirectToAction(nameof(ChiTiet), new
+                {
+                    id = m.BaiTapGiaoId
+                });
             }
             catch (Exception ex) when (Rules.ErrorStatus(ex) < 500) { ModelState.AddModelError((ex as LoiNghiepVu)?.Truong ?? "", Rules.ErrorMessage(ex)); Response.StatusCode = Rules.ErrorStatus(ex); }
         ViewBag.NopInput = m;
@@ -111,7 +123,10 @@ public sealed class BaiTapController(BaiTapService service, LopHocService classe
             {
                 await service.ChamAsync(m);
                 Success();
-                return m.BaiTapGiaoId == Guid.Empty ? RedirectToAction("Index", "LopHoc") : RedirectToAction(nameof(ChiTiet), new { id = m.BaiTapGiaoId });
+                return m.BaiTapGiaoId == Guid.Empty ? RedirectToAction("Index", "LopHoc") : RedirectToAction(nameof(ChiTiet), new
+                {
+                    id = m.BaiTapGiaoId
+                });
             }
             catch (Exception ex) when (Rules.ErrorStatus(ex) < 500) { ModelState.AddModelError("", Rules.ErrorMessage(ex)); Response.StatusCode = Rules.ErrorStatus(ex); }
         ViewBag.ChamInput = m;

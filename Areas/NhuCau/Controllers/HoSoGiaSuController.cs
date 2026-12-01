@@ -30,13 +30,15 @@ public sealed class HoSoGiaSuController(HoSoGiaSuService service, NhuCauService 
     [HttpPost]
     public async Task<IActionResult> TrangThai(string operation, string rowVersion)
     {
-        await service.DoiTrangThaiAsync(operation,rowVersion);
-        Success();return RedirectToAction(nameof(Sua));
+        await service.DoiTrangThaiAsync(operation, rowVersion);
+        Success();
+        return RedirectToAction(nameof(Sua));
     }
     public async Task<IActionResult> XemTruoc()
     {
-        ViewBag.Preview=true;ViewBag.Related=new List<EduConnect.Mvc.Areas.TimKiem.ViewModels.UngVienViewModel>();
-        return View("~/Areas/TimKiem/Views/TimKiem/ChiTiet.cshtml",await search.XemTruocAsync());
+        ViewBag.Preview = true;
+        ViewBag.Related = new List<EduConnect.Mvc.Areas.TimKiem.ViewModels.UngVienViewModel>();
+        return View("~/Areas/TimKiem/Views/TimKiem/ChiTiet.cshtml", await search.XemTruocAsync());
     }
     public async Task<IActionResult> Sua()
     {

@@ -20,7 +20,8 @@ public sealed class KetQua<T>
 
     public void BaoLoiNeuThatBai()
     {
-        if (loi != null) throw loi;
+        if (loi != null)
+            throw loi;
     }
 
     public static async Task<KetQua<T>> ThucHienAsync(Func<Task<T>> action)

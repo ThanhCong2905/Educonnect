@@ -25,8 +25,10 @@ public sealed partial class TimKiemService
                 .ToListAsync(huy);
             result.AddRange(groups.Select(group => new HocPhiThamChieuViewModel
             {
-                MonHocId = subject.MonHocId, DonVi = group.Unit,
-                TrungBinh = decimal.Round(group.Average, 0, MidpointRounding.AwayFromZero), SoHoSo = group.Count
+                MonHocId = subject.MonHocId,
+                DonVi = group.Unit,
+                TrungBinh = decimal.Round(group.Average, 0, MidpointRounding.AwayFromZero),
+                SoHoSo = group.Count
             }));
         }
         return result;

@@ -27,7 +27,10 @@ public sealed class UiResponseFilter(ITempDataDictionaryFactory tempDataFactory)
                 errors = context.ModelState.Where(x => x.Value?.Errors.Count > 0)
                     .ToDictionary(x => x.Key, x => x.Value!.Errors.Select(e =>
                         string.IsNullOrEmpty(e.ErrorMessage) ? "Giá trị chưa đúng định dạng." : e.ErrorMessage).ToArray())
-            }) { StatusCode = StatusCodes.Status422UnprocessableEntity };
+            })
+            {
+                StatusCode = StatusCodes.Status422UnprocessableEntity
+            };
             context.ExceptionHandled = true;
             return;
         }

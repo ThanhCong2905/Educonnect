@@ -44,8 +44,12 @@ public sealed partial class TaiKhoanService(AppDbContext db, UserManager<TaiKhoa
         await using var tx = await db.Database.BeginTransactionAsync();
         var user = new TaiKhoan
         {
-            Id = Guid.NewGuid(), HoTen = input.HoTen.Trim(), Email = address, UserName = address,
-            PhienBanChinhSach = PhienBanChinhSach, DongYChinhSachLuc = DateTimeOffset.UtcNow
+            Id = Guid.NewGuid(),
+            HoTen = input.HoTen.Trim(),
+            Email = address,
+            UserName = address,
+            PhienBanChinhSach = PhienBanChinhSach,
+            DongYChinhSachLuc = DateTimeOffset.UtcNow
         };
         try
         {

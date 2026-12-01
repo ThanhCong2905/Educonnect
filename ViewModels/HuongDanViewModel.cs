@@ -10,7 +10,10 @@ public sealed record BangHocPhi(string DonVi, int? MonHocId, IReadOnlyList<(int 
 
 public sealed record HuongDanViewModel(HuongDanMuc Muc, string? EmailHoTro, int? NgayLamViecDuyetHoSo)
 {
-    public static IReadOnlyList<HuongDanMuc> DanhMuc { get; } =
+    public static IReadOnlyList<HuongDanMuc> DanhMuc
+    {
+        get;
+    } =
     [
         new("cach-hoat-dong", "Cách hoạt động", "Tìm người học hoặc gia sư, rồi trao đổi để thống nhất lịch học.", "people"),
         new("hoc-phi", "Học phí gia sư", "Xem khoảng giá và cách so sánh học phí theo giờ hoặc theo buổi.", "collection"),

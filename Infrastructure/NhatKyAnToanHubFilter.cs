@@ -26,7 +26,10 @@ public sealed class NhatKyAnToanHubFilter(IServiceScopeFactory scopes, ILogger<N
 
     public async Task OnConnectedAsync(HubLifetimeContext context, Func<HubLifetimeContext, Task> next)
     {
-        try { await next(context); }
+        try
+        {
+            await next(context);
+        }
         catch (HubException)
         {
             await GhiAsync(context.Context, "KetNoi", "TuChoi", category: "Authentication");
@@ -40,9 +43,14 @@ public sealed class NhatKyAnToanHubFilter(IServiceScopeFactory scopes, ILogger<N
         var actor = Guid.TryParse(caller.User?.FindFirstValue(ClaimTypes.NameIdentifier), out var user) ? user : (Guid?)null;
         var record = new NhatKyAnToan
         {
-            Nhom = category, SuKien = "SignalR." + method, KetQua = result,
-            TaiKhoanId = actor, DiaChiIp = http?.Connection.RemoteIpAddress?.ToString() ?? "",
-            DuongDan = "/cap-nhat", PhuongThuc = "SignalR", MaYeuCau = Guid.NewGuid().ToString("D"),
+            Nhom = category,
+            SuKien = "SignalR." + method,
+            KetQua = result,
+            TaiKhoanId = actor,
+            DiaChiIp = http?.Connection.RemoteIpAddress?.ToString() ?? "",
+            DuongDan = "/cap-nhat",
+            PhuongThuc = "SignalR",
+            MaYeuCau = Guid.NewGuid().ToString("D"),
             LyDo = result == "TuChoi" ? "PhienHoacQuyenHoiThoaiKhongHopLe" : "",
             DoiTuongId = target?.ToString()
         };

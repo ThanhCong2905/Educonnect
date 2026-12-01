@@ -168,26 +168,34 @@ public sealed partial class LopHocService(AppDbContext db, NguoiDungHienTaiServi
             if (owner.LoaiNguoi == "PhuHuynh")
                 Rules.Check(await db.Set<LienKetPhuHuynhHocSinh>().AnyAsync(x => x.PhuHuynhId == owner.Id && x.HocSinhId == studentId && x.TrangThai == "DaLienKet" && x.KetThucLuc == null), "Bên học không còn liên kết phù hợp.", 409);
             var accounts = await (from memberRow in db.Set<ThanhVienLopHoc>() join person in db.Set<NguoiThamGia>() on memberRow.TaiKhoanId equals person.Id where memberRow.LopHocId == c.Id && memberRow.TrangThaiDuyet == "DaDuyet" && memberRow.RoiLopLuc == null select person.Id).ToListAsync();
-            accounts.Add(c.BenHocId); accounts.Add(c.GiaSuId); accounts.Add(m.TaiKhoanId);
+            accounts.Add(c.BenHocId);
+            accounts.Add(c.GiaSuId);
+            accounts.Add(m.TaiKhoanId);
             var people = await db.Set<NguoiThamGia>().Where(x => accounts.Contains(x.Id)).ToListAsync();
             Rules.Check(people.Count(x => x.LoaiNguoi == "HocSinh") <= 1 && people.Count(x => x.LoaiNguoi == "PhuHuynh") <= 2, "Lớp chỉ có một học sinh và tối đa hai phụ huynh.", 409);
             c.HocSinhLienKetId = studentId;
         }
         m.TrangThaiDuyet = action;
         m.MucQuyen = action == "DaDuyet" ? permission : m.MucQuyen;
-        if (action == "DaDuyet") m.ChoPhepNopBai = permission == "ChinhSua" && choPhepNopBai;
+        if (action == "DaDuyet")
+            m.ChoPhepNopBai = permission == "ChinhSua" && choPhepNopBai;
         if (action == "DaDuyet" && (oldPermission != m.MucQuyen || oldSubmission != m.ChoPhepNopBai))
         {
             var actor = await current.HienTaiAsync();
             db.Add(new LichSuQuyenThanhVien
             {
-                Id = Guid.NewGuid(), ThanhVienId = m.Id, NguoiThucHienId = actor.Id,
-                MucQuyenCu = oldPermission, MucQuyenMoi = m.MucQuyen!,
-                ChoPhepNopBaiCu = oldSubmission, ChoPhepNopBaiMoi = m.ChoPhepNopBai,
+                Id = Guid.NewGuid(),
+                ThanhVienId = m.Id,
+                NguoiThucHienId = actor.Id,
+                MucQuyenCu = oldPermission,
+                MucQuyenMoi = m.MucQuyen!,
+                ChoPhepNopBaiCu = oldSubmission,
+                ChoPhepNopBaiMoi = m.ChoPhepNopBai,
                 ThayDoiLuc = await GiaoDichNghiepVu.GioMayChuAsync(db)
             });
         }
-        if (m.DuyetLuc == null) m.DuyetLuc = DateTimeOffset.UtcNow;
+        if (m.DuyetLuc == null)
+            m.DuyetLuc = DateTimeOffset.UtcNow;
         if (action == "DaRoiLop")
             m.RoiLopLuc = DateTimeOffset.UtcNow;
         notices.Tao(m.TaiKhoanId, action == "DaDuyet" ? "ThanhVien" : "LoiMoiLop", action == "DaDuyet" ? c.Id : m.Id,

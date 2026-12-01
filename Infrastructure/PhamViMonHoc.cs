@@ -26,7 +26,8 @@ public static class PhamViMonHoc
 
     public static long BoLocPhan(int grade, int part)
     {
-        if (part is < 1 or > 3) return 0;
+        if (part is < 1 or > 3)
+            return 0;
         return grade > 0 ? BitPhan(grade, part - 1)
             : Enumerable.Range(6, 4).Aggregate(0L, (mask, lop) => mask | BitPhan(lop, part - 1));
     }
@@ -35,8 +36,10 @@ public static class PhamViMonHoc
 
     public static bool PhuHop(int grade, byte requestedParts, long? gradeMask, long offeredParts)
     {
-        if (grade == 0) return requestedParts == 0;
-        if (gradeMask is long scope && (scope & BitKhoi(grade)) == 0) return false;
+        if (grade == 0)
+            return requestedParts == 0;
+        if (gradeMask is long scope && (scope & BitKhoi(grade)) == 0)
+            return false;
         var requested = (long)requestedParts << ((grade - 1) * 3);
         return (offeredParts & requested) == requested;
     }

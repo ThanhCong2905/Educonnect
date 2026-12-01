@@ -48,7 +48,11 @@ public sealed class TimKiemController(TimKiemService service, NhuCauService need
         {
             var n = await service.ChiTietAsync(id);
             if (n.LoaiNguoi == "GiaSu")
-                return RedirectToAction("ChiTiet", "HoSoGiaSu", new { area = "NhuCau", maHoSo = id });
+                return RedirectToAction("ChiTiet", "HoSoGiaSu", new
+                {
+                    area = "NhuCau",
+                    maHoSo = id
+                });
             var contact = User.Identity?.IsAuthenticated == true ? await contacts.LienHeVoiAsync(n.ChuSoHuuId) : null;
             ViewBag.Contact = contact;
             ViewBag.ContactChat = contact?.TrangThai == "ChapNhan" ? await contacts.HoiThoaiAsync(contact.Id) : null;

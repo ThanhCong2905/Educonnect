@@ -13,11 +13,11 @@ $env:ConnectionStrings__EduConnect = "Server=$eduSqlServer;Database=KLTN_Full_V2
 dotnet run --project EduConnect.Mvc.csproj
 ```
 
-File `00_EduConnect_Full.sql` tạo database mới với 50 bảng. Database đã đến script 27 chạy `Database/28_HinhThucNhuCau.sql` để nhu cầu có thể chọn cả học trực tuyến và trực tiếp. Database cũ hơn xem [hướng dẫn nâng cấp](Database/README.md). Tài khoản Windows chạy ứng dụng cần có quyền truy cập database.
+File `00_EduConnect_Full.sql` tạo database mới với 50 bảng, gồm các nâng cấp đến script 29. Database đã đến script 27 chạy lần lượt `28_HinhThucNhuCau.sql` và `29_LichSuGhiNhanNhanXetTuyChon.sql`: cho phép nhu cầu chọn cả hai hình thức học và sửa ghi nhận buổi học khi nhận xét để trống. Database cũ hơn xem [hướng dẫn nâng cấp](Database/README.md). Tài khoản Windows chạy ứng dụng cần có quyền truy cập database.
 
 Mở http://127.0.0.1:5280 và đăng ký tài khoản Học sinh, Phụ huynh hoặc Gia sư. Biến môi trường trên chỉ áp dụng cho phiên PowerShell đang mở. Git lưu mã nguồn và script SQL. Nếu cần dữ liệu đã nhập, chuyển bản sao SQL Server và thư mục `uploads` riêng.
 
-Trong Development, quên mật khẩu lưu thư nội bộ trong `.local-mail` để kiểm thử. Hồ sơ gia sư cần đủ thông tin, minh chứng và được quản trị duyệt trước khi bật hiển thị. Đặt `Authentication:PublicOrigin` đúng URL truy cập.
+Trong Development, `Authentication:DevelopmentMailbox=true` lưu thư vào `.local-mail` để kiểm thử và được ưu tiên trước SMTP. Muốn gửi thư thật ở Development, đặt `Authentication__DevelopmentMailbox=false` và cấu hình SMTP. Hồ sơ gia sư cần đủ thông tin, minh chứng và được quản trị duyệt trước khi bật hiển thị. Đặt `Authentication:PublicOrigin` đúng URL truy cập.
 
 Khi đưa hệ thống lên môi trường chạy thật, cấu hình SMTP qua `Smtp__Host`, `Smtp__Port`, `Smtp__From`, `Smtp__Username` và `Smtp__Password`. Máy chủ gửi phải hỗ trợ STARTTLS. Lưu mật khẩu SMTP trong kho bí mật của môi trường chạy. Khi SMTP được cấu hình, tài khoản đăng ký mới cần xác minh email trước lần đăng nhập đầu tiên. Tài khoản đã tồn tại tiếp tục đăng nhập như trước. Chức năng Quên mật khẩu chỉ gửi thư cho tài khoản có email đã xác minh.
 
@@ -25,13 +25,13 @@ SignalR cập nhật tin nhắn, thông báo và trạng thái nghiệp vụ. Ph
 
 ## Kiểm thử phiên bản Identity
 
-Xem [cách chạy kiểm thử tài khoản](tests/Authentication/README.md). Các bộ kiểm thử dùng người dùng mẫu Session bên dưới thuộc phiên bản trước, cần chuyển fixture sang Identity trước khi chạy với database mới.
+Xem [cách chạy kiểm thử tài khoản](tests/Authentication/README.md). Bảy fixture dịch vụ lịch sử đã được chuyển sang tài khoản Identity và chạy lại ngày 26/11/2026. Một số script giao diện cũ vẫn dùng bộ chọn tài khoản hoặc selector đã bỏ; không dùng chúng làm bằng chứng cho phiên bản hiện tại.
 
 ## Kiểm thử
 
 Kiểm thử biên đầu vào (độ dài, miền giá trị, mật khẩu Unicode) chạy bằng `dotnet run --project tests/InputContracts/InputContracts.csproj`. Nếu web đang chạy, thêm `--artifacts-path .codex-local/input-contracts-build` để build riêng, tránh khóa tệp. Bộ này không ghi dữ liệu vào SQL Server.
 
-Kết quả thực tế trong `docs/integration-results.json` và `docs/qa/browser-results.json`. Các kiểm thử tích hợp sử dụng database riêng `EduConnect_Verification_20261025`, không dùng database của dự án cũ. Bộ cài một file đã vượt qua 38 kiểm thử trên database mới riêng biệt; kết quả lưu tại `docs/qa/bootstrap-integration-results.json`.
+Đợt hồi quy ngày 26/11/2026 đạt 501 lượt kiểm tra .NET/dịch vụ và 147 lượt kiểm tra trình duyệt trên database riêng; xem [báo cáo có phạm vi và giới hạn](docs/qa/regression-20261126.md). Ngày 29/11/2026 đã kiểm tra lại build (0 cảnh báo, 0 lỗi) và 30/30 ca InputContracts; đây không phải lần chạy lại toàn bộ hồi quy. Các JSON cũ trong `docs/qa` và `docs/integration-results.json` là kết quả tại thời điểm ghi nhận.
 
 ```powershell
 dotnet run --project tests\Integration\Integration.csproj --no-restore
@@ -39,7 +39,7 @@ dotnet run --project tests\Integration\Integration.csproj --no-restore
 
 Harness từ chối database không có tiền tố `EduConnect_Verification_`. Mỗi lần chạy tạo fixture GUID mới, không xóa dữ liệu. Muốn dùng database kiểm thử mới, đổi tên database trong **bản sao** script `00` rồi chạy bản sao đó; không cần thêm script `01`. Đặt `EDU_TEST_CONNECTION` trước khi chạy. Các tệp `tests/fixture.sql` và `tests/permission.sql` ghi lại lần chuẩn bị kiểm thử đầu tiên.
 
-Kiểm thử trình duyệt dùng Node >=20 và Playwright, Edge cài tại đường dẫn Windows mặc định. Trước tiên chạy app trên cổng `5281` với connection string database kiểm thử; sau đó chạy `tests/browser.cjs`. Kiểm tra AJAX bằng `tests/ajax-pages.cjs`, modal và giữ dữ liệu bằng `tests/ui-modernization.cjs`; luồng học tập bằng `tests/workflow.cjs`. Có thể đặt `EDU_PLAYWRIGHT` trỏ tới package Playwright hiện có. Screenshot được lưu trong `docs/qa`. Không chạy kịch bản ghi dữ liệu trên database đang sử dụng thật.
+Kiểm thử trình duyệt dùng Node >=20, Playwright và Edge. Các bộ Authentication, Full system, Fullver0, DesignContracts, UC3, Chat attachments và Realtime đã chạy trong đợt 26/11; tên script và log nằm trong báo cáo hồi quy. Cấu hình URL, cổng và database theo từng bộ. Có thể đặt `EDU_PLAYWRIGHT` trỏ tới package Playwright hiện có. Không chạy kịch bản ghi dữ liệu trên database đang sử dụng thật.
 
 ## Phạm vi và giới hạn
 
@@ -48,13 +48,13 @@ Kiểm thử trình duyệt dùng Node >=20 và Playwright, Edge cài tại đư
 - Có tiến độ học tập trong Tổng quan lớp. Sau khi lớp kết thúc và có buổi thực tế đã ghi nhận, Gia sư và Bên học đứng tên lớp mỗi bên được đánh giá một lần, gồm số sao và nhận xét. Phản hồi theo đợt cũ được giữ để xem lịch sử. Có báo cáo kèm bằng chứng và đề nghị xem lại. Quản trị có sáu quyền riêng cho hồ sơ, báo cáo, tài khoản, phân quyền, nhật ký và danh mục môn.
 - Tìm kiếm, lọc, sắp xếp và phân trang cập nhật bằng AJAX. Chat gửi bằng AJAX và nhận cập nhật qua SignalR, có kiểm tra định kỳ khi mất kết nối.
 - Tệp tải lên được kiểm tra số lượng, giới hạn **10.000.000 byte**, phần mở rộng và chữ ký nội dung, rồi quét bằng ClamAV. DOCX được kiểm tra cấu trúc ZIP và không nhận VBA. Cấu hình mặc định yêu cầu quét thành công, kể cả Development. Xem [cách chuẩn bị và cập nhật ClamAV](Database/README.md#tệp-đính-kèm-và-clamav).
-- Danh sách thông báo hiển thị 20 mục/trang, có lọc và đánh dấu tất cả đã đọc; lịch sử chat phân trang 50 tin/trang. Gợi ý trang chủ đối chiếu các nhu cầu đang mở và môn dạy trong hồ sơ gia sư, xếp theo số tiêu chí khớp rồi chọn tối đa 3 người.
+- Danh sách thông báo hiển thị 20 mục/trang, có lọc và đánh dấu tất cả đã đọc; lịch sử chat phân trang 50 tin/trang. Trang chủ lấy tối đa 3 gợi ý cá nhân theo môn, khối/phần kiến thức và khu vực; khi chưa có gợi ý, hiển thị tối đa 6 đối tượng công khai đúng vai trò, ưu tiên sao và số đánh giá.
 
 Đối chiếu cấu trúc và chức năng: `docs/MAPPING.md`, `docs/CHECKLIST.md`.
 
 ## Quản trị và các chức năng bổ sung
 
-SQL 00 đã tích hợp các nâng cấp đến 28. Cài mới chỉ chạy `00_EduConnect_Full.sql`. Database đang có dữ liệu chạy các bản nâng cấp còn thiếu theo thứ tự trong `Database/README.md`. Không chạy lại SQL 00 lên database đang sử dụng.
+SQL 00 đã tích hợp các nâng cấp đến 29. Cài mới chỉ chạy `00_EduConnect_Full.sql`. Database đang có dữ liệu chạy các bản nâng cấp còn thiếu theo thứ tự trong `Database/README.md`. Không chạy lại SQL 00 lên database đang sử dụng.
 
 Tạo quản trị đầu tiên từ thư mục gốc dự án, với cùng connection string của web.
 

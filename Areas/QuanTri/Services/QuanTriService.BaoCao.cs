@@ -45,8 +45,11 @@ public sealed partial class QuanTriService
             "Bạn vừa gửi phản hồi. Hãy đợi một phút trước khi gửi tiếp.", 429);
         db.Add(new LichSuXuLyBaoCao
         {
-            BaoCaoId = id, NguoiThucHienId = actor, HanhDong = "PhanHoiNguoiBaoCao",
-            NoiDung = message!, TaoLuc = now
+            BaoCaoId = id,
+            NguoiThucHienId = actor,
+            HanhDong = "PhanHoiNguoiBaoCao",
+            NoiDung = message!,
+            TaoLuc = now
         });
         notices.Tao(report.NguoiBaoCaoId, "BaoCao", id, "Quản trị viên đã phản hồi báo cáo của bạn.");
         rights.GhiNhatKy(actor, "PhanHoiNguoiBaoCao", "BaoCaoViPham", id);
@@ -148,9 +151,13 @@ public sealed partial class QuanTriService
         foreach (var item in await db.Set<NhuCauHoc>().AsNoTracking().Where(x => needs.Contains(x.Id) && x.MucTieu != null).Select(x => new { x.Id, Name = x.MucTieu! }).ToListAsync())
             names[item.Id] = item.Name;
         foreach (var item in await (from profile in db.Set<HoSoGiaSu>().AsNoTracking()
-                                   join user in db.Users on profile.GiaSuId equals user.Id
-                                   where profiles.Contains(profile.Id)
-                                   select new { profile.Id, Name = user.HoTen }).ToListAsync())
+                                    join user in db.Users on profile.GiaSuId equals user.Id
+                                    where profiles.Contains(profile.Id)
+                                    select new
+                                    {
+                                        profile.Id,
+                                        Name = user.HoTen
+                                    }).ToListAsync())
             names[item.Id] = item.Name;
         return names;
     }

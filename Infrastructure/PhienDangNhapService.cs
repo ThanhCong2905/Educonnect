@@ -22,7 +22,8 @@ public sealed class PhienDangNhapService(AppDbContext db, PhienCapNhat realtime)
         command.Parameters.Add(new SqlParameter("TaiKhoanId", user));
         command.Parameters.Add(new SqlParameter("LaHoatDongChuDong", active));
         var valid = Convert.ToBoolean(await command.ExecuteScalarAsync(token));
-        if (!valid) await ThuHoiAsync(session, "Phiên hết hạn hoặc tài khoản không còn hoạt động");
+        if (!valid)
+            await ThuHoiAsync(session, "Phiên hết hạn hoặc tài khoản không còn hoạt động");
         return valid;
     }
 
@@ -37,7 +38,8 @@ public sealed class PhienDangNhapService(AppDbContext db, PhienCapNhat realtime)
     public async Task ThuHoiTatCaAsync(Guid user, string reason)
     {
         var sessions = await db.Set<PhienDangNhap>().Where(x => x.TaiKhoanId == user && x.ThuHoiLuc == null).Select(x => x.Id).ToListAsync();
-        foreach (var id in sessions) await ThuHoiAsync(id, reason);
+        foreach (var id in sessions)
+            await ThuHoiAsync(id, reason);
     }
 }
 
@@ -89,7 +91,11 @@ public sealed class KiemTraCookieTaiKhoan(AppDbContext db, PhienDangNhapService 
         if (IsApi(context.Request))
         {
             context.Response.StatusCode = 401;
-            return context.Response.WriteAsJsonAsync(new { ok = false, message = "Phiên đã hết hạn. Vui lòng đăng nhập lại." });
+            return context.Response.WriteAsJsonAsync(new
+            {
+                ok = false,
+                message = "Phiên đã hết hạn. Vui lòng đăng nhập lại."
+            });
         }
         context.Response.Redirect(context.RedirectUri);
         return Task.CompletedTask;
@@ -101,7 +107,11 @@ public sealed class KiemTraCookieTaiKhoan(AppDbContext db, PhienDangNhapService 
         if (IsApi(context.Request))
         {
             context.Response.StatusCode = 403;
-            return context.Response.WriteAsJsonAsync(new { ok = false, message = "Bạn không có quyền thực hiện thao tác này." });
+            return context.Response.WriteAsJsonAsync(new
+            {
+                ok = false,
+                message = "Bạn không có quyền thực hiện thao tác này."
+            });
         }
         context.Response.Redirect(context.RedirectUri);
         return Task.CompletedTask;

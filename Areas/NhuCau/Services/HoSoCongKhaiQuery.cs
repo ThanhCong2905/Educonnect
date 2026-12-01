@@ -28,15 +28,23 @@ internal sealed class HoSoCongKhaiQuery(AppDbContext db)
         var subjects = await (from d in db.Set<HoSoGiaSuMonDay>()
                               join m in db.Set<MonHoc>() on d.MonHocId equals m.Id
                               where ids.Contains(d.HoSoGiaSuId)
-                              select new { d.HoSoGiaSuId, Subject = d, m.TenMon }).ToListAsync(huy);
+                              select new
+                              {
+                                  d.HoSoGiaSuId,
+                                  Subject = d,
+                                  m.TenMon
+                              }).ToListAsync(huy);
         return hs.Select(h =>
         {
             var monDay = subjects.Where(s => s.HoSoGiaSuId == h.Id).OrderBy(s => s.TenMon).Select(s => new MonDayCongKhai
             {
-                MonHocId = s.Subject.MonHocId, TenMon = s.TenMon,
+                MonHocId = s.Subject.MonHocId,
+                TenMon = s.TenMon,
                 PhamViDay = PhamViMonHoc.MoTaPhamVi(s.Subject.PhamViDay, s.Subject.PhanKhoaHoc),
-                MatNaKhoi = s.Subject.MatNaKhoi, PhanKhoaHoc = s.Subject.PhanKhoaHoc,
-                HocPhi = s.Subject.HocPhiDeXuat, DonVi = s.Subject.DonViHocPhi
+                MatNaKhoi = s.Subject.MatNaKhoi,
+                PhanKhoaHoc = s.Subject.PhanKhoaHoc,
+                HocPhi = s.Subject.HocPhiDeXuat,
+                DonVi = s.Subject.DonViHocPhi
             }).ToList();
             return new HoSoGiaSuCongKhaiViewModel
             {

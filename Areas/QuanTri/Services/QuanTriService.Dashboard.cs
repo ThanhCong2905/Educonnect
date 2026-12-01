@@ -21,7 +21,11 @@ public sealed partial class QuanTriService
                            let time = user.DongYChinhSachLuc ?? (DateTimeOffset?)log.Luc
                            where (role.Name == "GiaSu" || role.Name == "HocSinh" || role.Name == "PhuHuynh")
                                && time >= first && time <= now
-                           select new { role.Name, Time = time!.Value }).ToListAsync(huy);
+                           select new
+                           {
+                               role.Name,
+                               Time = time!.Value
+                           }).ToListAsync(huy);
         var counts = users.ToLookup(entry =>
         {
             var date = entry.Time.ToOffset(first.Offset);
@@ -42,7 +46,9 @@ public sealed partial class QuanTriService
            where need.LoaiNhuCau == "TimGiaSu" && need.TrangThai != "BanNhap"
            select new NhuCauHauKiemRow
            {
-               NhuCau = need, HoTen = owner.HoTen, MonHoc = subject.TenMon,
+               NhuCau = need,
+               HoTen = owner.HoTen,
+               MonHoc = subject.TenMon,
                DangAn = db.Set<BienPhapQuanTri>().Any(b => b.LoaiDoiTuong == "NhuCauHoc" && b.DoiTuongId == need.Id && b.Loai == "AnNoiDung" && b.GoLuc == null),
                BaoCaoCho = db.Set<BaoCaoViPham>().Count(report => report.LoaiDoiTuong == "NhuCauHoc" && report.DoiTuongId == need.Id && report.TrangThai != "DaXuLy"),
                LuotDangGanDay = db.Set<LuotDangNhuCau>().Count(post => post.NhuCauId == need.Id && post.DangLuc >= tuNgay)
@@ -58,7 +64,9 @@ public sealed partial class QuanTriService
         var alerts = candidates.Where(row => row.DauHieu.Count > 0).ToList();
         return new Page<NhuCauHauKiemRow>
         {
-            Trang = trang, KichThuocTrang = kichThuoc, Total = alerts.Count,
+            Trang = trang,
+            KichThuocTrang = kichThuoc,
+            Total = alerts.Count,
             Items = alerts.OrderByDescending(row => row.DauHieu.Count).ThenByDescending(row => row.NhuCau.TaoLuc)
                 .ThenBy(row => row.NhuCau.Id).Skip((trang - 1) * kichThuoc).Take(kichThuoc).ToList()
         };
@@ -69,10 +77,15 @@ public sealed partial class QuanTriService
         var subjectIds = rows.Where(row => row.NhuCau.HocPhiDuKien > 0).Select(row => row.NhuCau.MonHocId).Distinct().ToList();
         var profiles = new HoSoCongKhaiQuery(db).CongKhai();
         var offers = subjectIds.Count == 0 ? [] : await (from lesson in db.Set<HoSoGiaSuMonDay>().AsNoTracking()
-            join profile in profiles on lesson.HoSoGiaSuId equals profile.Id
-            where subjectIds.Contains(lesson.MonHocId) && lesson.HocPhiDeXuat > 0
-                && (lesson.DonViHocPhi == "VND/Gio" || lesson.DonViHocPhi == "VND/Buoi")
-            select new { lesson.MonHocId, lesson.DonViHocPhi, Gia = lesson.HocPhiDeXuat!.Value }).ToListAsync(huy);
+                                                         join profile in profiles on lesson.HoSoGiaSuId equals profile.Id
+                                                         where subjectIds.Contains(lesson.MonHocId) && lesson.HocPhiDeXuat > 0
+                                                             && (lesson.DonViHocPhi == "VND/Gio" || lesson.DonViHocPhi == "VND/Buoi")
+                                                         select new
+                                                         {
+                                                             lesson.MonHocId,
+                                                             lesson.DonViHocPhi,
+                                                             Gia = lesson.HocPhiDeXuat!.Value
+                                                         }).ToListAsync(huy);
         var benchmarks = offers.GroupBy(offer => (offer.MonHocId, offer.DonViHocPhi)).Where(group => group.Count() >= 5)
             .ToDictionary(group => group.Key, group =>
             {
@@ -81,11 +94,14 @@ public sealed partial class QuanTriService
             });
         foreach (var row in rows)
         {
-            if (row.BaoCaoCho > 0) row.DauHieu.Add($"{row.BaoCaoCho} báo cáo chưa xử lý xong");
-            if (row.LuotDangGanDay >= 3) row.DauHieu.Add($"{row.LuotDangGanDay} lượt đăng hoặc mở lại trong 7 ngày");
+            if (row.BaoCaoCho > 0)
+                row.DauHieu.Add($"{row.BaoCaoCho} báo cáo chưa xử lý xong");
+            if (row.LuotDangGanDay >= 3)
+                row.DauHieu.Add($"{row.LuotDangGanDay} lượt đăng hoặc mở lại trong 7 ngày");
             var need = row.NhuCau;
             if (need.HocPhiDuKien is not > 0 || need.DonViHocPhi == null ||
-                !benchmarks.TryGetValue((need.MonHocId, need.DonViHocPhi), out var benchmark)) continue;
+                !benchmarks.TryGetValue((need.MonHocId, need.DonViHocPhi), out var benchmark))
+                continue;
             var price = need.HocPhiDuKien.Value;
             if (price < benchmark.Gia / 2 || price > benchmark.Gia * 2)
             {

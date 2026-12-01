@@ -35,7 +35,8 @@ internal static class TrangLoi
         var action = classPage ? "Về danh sách lớp" : tutorSearch ? "Tìm gia sư" : login ? "Đăng nhập" : "Về trang chủ";
         var home = Url("/");
         var secondary = classPage || tutorSearch || login ? $"<a class=\"error-link\" href=\"{home}\">Trang chủ</a>" : "";
-        if (tutorSearch) message = "Mục tìm nhu cầu học dành cho Gia sư. Bạn có thể tiếp tục ở mục Tìm gia sư.";
+        if (tutorSearch)
+            message = "Mục tìm nhu cầu học dành cho Gia sư. Bạn có thể tiếp tục ở mục Tìm gia sư.";
         var safeMessage = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(detail) ? message : detail);
         context.Response.ContentType = "text/html; charset=utf-8";
         context.Response.Headers.CacheControl = "no-store";

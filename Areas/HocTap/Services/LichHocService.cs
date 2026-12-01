@@ -77,7 +77,8 @@ public sealed partial class LichHocService(AppDbContext db, NguoiDungHienTaiServ
         s.TrangThai = m.TrangThai == "DaHuy" ? "DaHuy" : "DaLenLich";
         var lesson = await db.Set<BuoiHoc>().SingleAsync(x => x.LichHocId == s.Id);
         lesson.TieuDe = s.TieuDe;
-        if (m.TrangThai == "DaHuy") lesson.TrangThai = "DaHuy";
+        if (m.TrangThai == "DaHuy")
+            lesson.TrangThai = "DaHuy";
         lesson.PhienBan++;
         lesson.CapNhatLuc = DateTimeOffset.UtcNow;
         await notices.TaoChoLopAsync(c.Id, "LichHoc", c.Id, "Lịch học đã được " + (m.TrangThai == "DaHuy" ? "hủy." : "điều chỉnh."), u.Id);

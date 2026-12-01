@@ -23,7 +23,11 @@ public sealed class XuLySuKienWorker(IServiceScopeFactory scopes, IHubContext<Ca
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
             catch (Exception ex) { log.LogWarning(ex, "Chưa xử lý xong cập nhật; sẽ thử lại."); }
-            try { if (!await timer.WaitForNextTickAsync(token)) break; }
+            try
+            {
+                if (!await timer.WaitForNextTickAsync(token))
+                    break;
+            }
             catch (OperationCanceledException) { break; }
         }
     }
@@ -44,7 +48,7 @@ public sealed class XuLySuKienWorker(IServiceScopeFactory scopes, IHubContext<Ca
         List<SuKienChoXuLy> events;
         await using (var claim = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted, token))
         {
-        events = await db.Set<SuKienChoXuLy>().FromSqlInterpolated($"""
+            events = await db.Set<SuKienChoXuLy>().FromSqlInterpolated($"""
             ;WITH viec AS (
               SELECT TOP ({soLuong}) * FROM dbo.SuKienChoXuLy WITH (UPDLOCK, READPAST, READCOMMITTEDLOCK)
               WHERE (TrangThai IN ('ChoXuLy','ChoThuLai') AND (ThuLaiLuc IS NULL OR ThuLaiLuc<=SYSDATETIMEOFFSET()))
@@ -55,7 +59,7 @@ public sealed class XuLySuKienWorker(IServiceScopeFactory scopes, IHubContext<Ca
               LeaseHetHanLuc=DATEADD(second,60,SYSDATETIMEOFFSET()),SoLanThu=SoLanThu+1
             OUTPUT inserted.*;
             """).AsNoTracking().ToListAsync(token);
-        await claim.CommitAsync(token);
+            await claim.CommitAsync(token);
         }
         foreach (var ev in events)
         {
@@ -66,7 +70,8 @@ public sealed class XuLySuKienWorker(IServiceScopeFactory scopes, IHubContext<Ca
                     UPDATE dbo.SuKienChoXuLy SET LeaseHetHanLuc=DATEADD(second,60,SYSDATETIMEOFFSET())
                     WHERE Id={ev.Id} AND LeaseId={lease} AND TrangThai='DangXuLy' AND LeaseHetHanLuc>SYSDATETIMEOFFSET()
                     """, token);
-                if (owned == 0) continue;
+                if (owned == 0)
+                    continue;
                 await PhatCapNhatAsync(ev, db, messages, sessions, token);
                 await db.Database.ExecuteSqlInterpolatedAsync($"""
                     UPDATE dbo.SuKienChoXuLy SET TrangThai='HoanTat',XuLyXongLuc=SYSDATETIMEOFFSET(),
@@ -91,10 +96,16 @@ public sealed class XuLySuKienWorker(IServiceScopeFactory scopes, IHubContext<Ca
         {
             if (!phien.HopLe(c) || !Guid.TryParse(c.PhienId, out var session)
                 || !await sessions.HopLeAsync(session, c.Nguoi, false, token))
-            { phien.Xoa(c.Id, true); continue; }
+            {
+                phien.Xoa(c.Id, true);
+                continue;
+            }
             foreach (var room in c.HoiThoai.Keys)
             {
-                try { await messages.KiemTraAsync(room, c.Nguoi); }
+                try
+                {
+                    await messages.KiemTraAsync(room, c.Nguoi);
+                }
                 catch (LoiNghiepVu)
                 {
                     c.HoiThoai.TryRemove(room, out _);
@@ -112,14 +123,25 @@ public sealed class XuLySuKienWorker(IServiceScopeFactory scopes, IHubContext<Ca
         var recipient = room == null ? data.GetProperty("recipient").GetGuid() : (Guid?)null;
         foreach (var c in phien.DanhSach())
         {
-            if (!phien.HopLe(c)) { phien.Xoa(c.Id, true); continue; }
-            if (room.HasValue ? !c.HoiThoai.ContainsKey(room.Value) : c.Nguoi != recipient) continue;
+            if (!phien.HopLe(c))
+            {
+                phien.Xoa(c.Id, true);
+                continue;
+            }
+            if (room.HasValue ? !c.HoiThoai.ContainsKey(room.Value) : c.Nguoi != recipient)
+                continue;
             if (!Guid.TryParse(c.PhienId, out var session)
                 || !await sessions.HopLeAsync(session, c.Nguoi, false, token))
-            { phien.Xoa(c.Id, true); continue; }
+            {
+                phien.Xoa(c.Id, true);
+                continue;
+            }
             if (room.HasValue)
             {
-                try { await messages.KiemTraAsync(room.Value, c.Nguoi); }
+                try
+                {
+                    await messages.KiemTraAsync(room.Value, c.Nguoi);
+                }
                 catch (LoiNghiepVu)
                 {
                     c.HoiThoai.TryRemove(room.Value, out _);
@@ -127,10 +149,20 @@ public sealed class XuLySuKienWorker(IServiceScopeFactory scopes, IHubContext<Ca
                     continue;
                 }
             }
-            if (!phien.HopLe(c)) { phien.Xoa(c.Id, true); continue; }
+            if (!phien.HopLe(c))
+            {
+                phien.Xoa(c.Id, true);
+                continue;
+            }
             // Each group is scoped to a connection so stale permissions cannot inherit a broad broadcast.
             var group = room.HasValue ? c.NhomHoiThoai(room.Value) : c.NhomCaNhan;
-            await hub.Clients.Group(group).SendAsync("CapNhat", new { maSuKien = ev.Id, loai = ev.LoaiSuKien, doiTuongId = target, hoiThoaiId = room }, token);
+            await hub.Clients.Group(group).SendAsync("CapNhat", new
+            {
+                maSuKien = ev.Id,
+                loai = ev.LoaiSuKien,
+                doiTuongId = target,
+                hoiThoaiId = room
+            }, token);
         }
         // Successful transport dispatch is not a delivery/read receipt. Offline users reload from SQL.
     }

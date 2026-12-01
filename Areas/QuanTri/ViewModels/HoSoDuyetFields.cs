@@ -2,7 +2,10 @@ namespace EduConnect.Mvc.Areas.QuanTri.ViewModels;
 
 public static class HoSoDuyetFields
 {
-    public static IReadOnlyDictionary<string, string> Labels { get; } = new Dictionary<string, string>
+    public static IReadOnlyDictionary<string, string> Labels
+    {
+        get;
+    } = new Dictionary<string, string>
     {
         ["HoTen"] = "Họ tên",
         ["TrinhDo"] = "Trình độ và minh chứng",

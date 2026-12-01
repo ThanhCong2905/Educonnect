@@ -6,11 +6,26 @@ namespace EduConnect.Mvc.Areas.HocTap.ViewModels;
 public sealed class LichTuanViewModel
 {
     public LopHoc Lop { get; init; } = null!;
-    public DateOnly TuNgay { get; init; }
-    public DateOnly HomNay { get; init; }
-    public DateOnly? NgayBuoiTiepTheo { get; init; }
-    public int GioDau { get; init; }
-    public int GioCuoi { get; init; }
+    public DateOnly TuNgay
+    {
+        get; init;
+    }
+    public DateOnly HomNay
+    {
+        get; init;
+    }
+    public DateOnly? NgayBuoiTiepTheo
+    {
+        get; init;
+    }
+    public int GioDau
+    {
+        get; init;
+    }
+    public int GioCuoi
+    {
+        get; init;
+    }
     public List<SuKienLichViewModel> SuKien { get; init; } = [];
 
     public static LichTuanViewModel Tao(LopHoc lop, IEnumerable<LichHoc> lich,
@@ -37,7 +52,9 @@ public sealed class LichTuanViewModel
                 ghiNhan.TryGetValue(item.Id, out var record);
                 suKien.Add(new SuKienLichViewModel
                 {
-                    Lich = item, Buoi = record, Cot = cot,
+                    Lich = item,
+                    Buoi = record,
+                    Cot = cot,
                     PhutDau = (batDau - dauNgay).TotalMinutes,
                     PhutCuoi = (ketThuc - dauNgay).TotalMinutes,
                     TrangThai = SuKienLichViewModel.TrangThaiBuoi(item, record, bayGio)
@@ -49,7 +66,12 @@ public sealed class LichTuanViewModel
         var gioCuoi = suKien.Count == 0 ? 22 : Math.Clamp((int)Math.Ceiling(suKien.Max(x => x.PhutCuoi) / 60) + 1, gioDau + 4, 24);
         return new LichTuanViewModel
         {
-            Lop = lop, TuNgay = dauTuan, HomNay = homNay, GioDau = gioDau, GioCuoi = gioCuoi, SuKien = suKien,
+            Lop = lop,
+            TuNgay = dauTuan,
+            HomNay = homNay,
+            GioDau = gioDau,
+            GioCuoi = gioCuoi,
+            SuKien = suKien,
             NgayBuoiTiepTheo = buoiTiepTheo == null ? null : DateOnly.FromDateTime(buoiTiepTheo.BatDauLuc.ToOffset(TimeSpan.FromHours(7)).DateTime)
         };
     }
@@ -65,17 +87,24 @@ public sealed class LichTuanViewModel
                 var phutCuoiHienThi = Math.Max(item.PhutCuoi, item.PhutDau + 25);
                 if (hetHan.Count > 0 && item.PhutDau >= hetHan.Max())
                 {
-                    foreach (var old in nhom) old.SoCot = hetHan.Count;
+                    foreach (var old in nhom)
+                        old.SoCot = hetHan.Count;
                     nhom.Clear();
                     hetHan.Clear();
                 }
                 var cot = hetHan.FindIndex(x => x <= item.PhutDau);
-                if (cot < 0) { cot = hetHan.Count; hetHan.Add(phutCuoiHienThi); }
-                else hetHan[cot] = phutCuoiHienThi;
+                if (cot < 0)
+                {
+                    cot = hetHan.Count;
+                    hetHan.Add(phutCuoiHienThi);
+                }
+                else
+                    hetHan[cot] = phutCuoiHienThi;
                 item.CotTrongNgay = cot;
                 nhom.Add(item);
             }
-            foreach (var item in nhom) item.SoCot = hetHan.Count;
+            foreach (var item in nhom)
+                item.SoCot = hetHan.Count;
         }
     }
 }
@@ -83,12 +112,27 @@ public sealed class LichTuanViewModel
 public sealed class SuKienLichViewModel
 {
     public LichHoc Lich { get; init; } = null!;
-    public BuoiHoc? Buoi { get; init; }
-    public int Cot { get; init; }
-    public int CotTrongNgay { get; set; }
+    public BuoiHoc? Buoi
+    {
+        get; init;
+    }
+    public int Cot
+    {
+        get; init;
+    }
+    public int CotTrongNgay
+    {
+        get; set;
+    }
     public int SoCot { get; set; } = 1;
-    public double PhutDau { get; init; }
-    public double PhutCuoi { get; init; }
+    public double PhutDau
+    {
+        get; init;
+    }
+    public double PhutCuoi
+    {
+        get; init;
+    }
     public string TrangThai { get; init; } = "Dự kiến";
     public string Kieu => TrangThai switch
     {
@@ -102,8 +146,10 @@ public sealed class SuKienLichViewModel
 
     public static string TrangThaiBuoi(LichHoc lich, BuoiHoc? buoi, DateTimeOffset bayGio)
     {
-        if (lich.TrangThai == "DaHuy") return "Đã hủy";
-        if (lich.TrangThai == "DaDieuChinh") return "Đã đổi lịch";
+        if (lich.TrangThai == "DaHuy")
+            return "Đã hủy";
+        if (lich.TrangThai == "DaDieuChinh")
+            return "Đã đổi lịch";
         return buoi?.TrangThai switch
         {
             "DaNghi" => "Đã nghỉ",

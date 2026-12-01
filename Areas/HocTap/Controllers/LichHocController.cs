@@ -86,7 +86,12 @@ public sealed class LichHocController(LichHocService service, LopHocService clas
                 var s = await service.LayAsync(m.Id);
                 await service.TaoBuoiBuAsync(m);
                 Success("Đã thêm buổi học bù.");
-                return RedirectToAction("ChiTiet", "LopHoc", new { id = s.LopHocId, tab = "schedule", week = m.Lich.BatDauLuc.ToString("yyyy-MM-dd") });
+                return RedirectToAction("ChiTiet", "LopHoc", new
+                {
+                    id = s.LopHocId,
+                    tab = "schedule",
+                    week = m.Lich.BatDauLuc.ToString("yyyy-MM-dd")
+                });
             }
             catch (Exception ex) when (Rules.ErrorStatus(ex) < 500) { ThemLoi(ex); }
         ViewBag.Schedule = await service.LayAsync(m.Id);
@@ -112,7 +117,10 @@ public sealed class LichHocController(LichHocService service, LopHocService clas
     {
         await service.BatDauBuoiAsync(id, rowVersion);
         Success("Buổi học đã bắt đầu.");
-        return RedirectToAction(nameof(Buoi), new { id });
+        return RedirectToAction(nameof(Buoi), new
+        {
+            id
+        });
     }
 
     [HttpGet]
@@ -132,7 +140,10 @@ public sealed class LichHocController(LichHocService service, LopHocService clas
         {
             await service.ThongBaoNghiAsync(id, reason, canHocBu, rowVersion);
             Success("Đã thông báo nghỉ.");
-            return RedirectToAction(nameof(Buoi), new { id });
+            return RedirectToAction(nameof(Buoi), new
+            {
+                id
+            });
         }
         catch (Exception ex) when (Rules.ErrorStatus(ex) < 500)
         {
@@ -152,7 +163,10 @@ public sealed class LichHocController(LichHocService service, LopHocService clas
             {
                 await service.GhiNhanAsync(m);
                 Success();
-                return RedirectToAction(nameof(Buoi), new { id = m.LichHocId });
+                return RedirectToAction(nameof(Buoi), new
+                {
+                    id = m.LichHocId
+                });
             }
             catch (Exception ex) when (Rules.ErrorStatus(ex) < 500) { ThemLoi(ex); }
         await Buoi(m.LichHocId);

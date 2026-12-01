@@ -16,6 +16,6 @@ Máy kiểm thử dùng `sqlcmd` với Windows Authentication, server `lpc:CONGV
 
 Kết quả từng ca và ảnh màn hình nằm trong `.backups/login/auth-results`. Có thể đổi thư mục bằng `AUTH_TEST_EVIDENCE`. Bộ ca kiểm tra quyền khách, ba vai trò người dùng, quyền sở hữu nhu cầu, quy tắc một môn mỗi nhu cầu, điều kiện công khai hồ sơ, đặt lại mật khẩu, thu hồi phiên, SignalR khi đăng xuất và giao diện điện thoại.
 
-Bộ kiểm thử thao tác thời gian phiên, khóa tài khoản giả và xóa bộ đếm đăng nhập sai trong database thử. Chỉ chạy với dữ liệu kiểm thử. Các bộ fixture Session cũ cần chuyển sang tài khoản Identity trước khi dùng với schema mới.
+Bộ kiểm thử thao tác thời gian phiên, khóa tài khoản giả và xóa bộ đếm đăng nhập sai trong database thử. Chỉ chạy với dữ liệu kiểm thử. Bảy fixture dịch vụ lịch sử đã chuyển sang Identity và chạy lại ngày 26/11/2026. Các script giao diện lịch sử còn dùng bộ chọn tài khoản hoặc selector cũ không nằm trong kết quả đó; xem `docs/qa/regression-20261126.md` để phân biệt các bộ đã chạy.
 
 Kiểm tra thông báo tự tắt sau 5 giây, vị trí ngoài biểu mẫu, tạm dừng khi rê chuột và đóng thủ công bằng `node tests/Authentication/notifications.cjs`. Dùng `AUTH_TEST_URL` để chọn địa chỉ ứng dụng thử.

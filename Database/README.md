@@ -33,7 +33,7 @@ Các file `00_Original_DB02.sql` và script đánh số cũ phục vụ phiên b
 ## Cấu hình tài khoản
 
 - Đăng ký cấp một vai trò Học sinh, Phụ huynh hoặc Gia sư. Quyền Quản trị không được cấp qua đăng ký.
-- Development lưu thư trong `.local-mail`, ngoài thư mục web và Git. Liên kết đặt mật khẩu hết hạn sau 30 phút.
+- Khi chạy Development với `Authentication:DevelopmentMailbox=true`, thư được lưu trong `.local-mail`, ngoài webroot và Git; cấu hình này ưu tiên trước SMTP. Muốn gửi thư thật trong Development, đặt `Authentication__DevelopmentMailbox=false` và cấu hình SMTP. Liên kết xác minh/đặt lại mật khẩu hết hạn sau 30 phút.
 - `Authentication:PublicOrigin` phải đúng địa chỉ người dùng truy cập để liên kết đặt lại mật khẩu hoạt động.
 - Hồ sơ gia sư cần được quản trị duyệt cùng minh chứng trước khi công khai. `Authentication:DemoPublishProfiles` đã tắt trong Development.
 - Khi triển khai, cấu hình SMTP qua biến môi trường `Smtp__Host`, `Smtp__Port`, `Smtp__From`, `Smtp__Username`, `Smtp__Password` và dùng HTTPS. Giữ thông tin bí mật ngoài Git.
@@ -61,11 +61,11 @@ Tệp chương trình và bộ nhận diện cài riêng trên máy chạy web. 
 
 Bên học chính chọn tài khoản đủ điều kiện trong danh sách đã liên kết. Người được mời xác nhận trước, sau đó Gia sư duyệt quyền xem, trao đổi và nộp bài thay. Thành viên bổ sung cần có liên kết còn hiệu lực để truy cập lớp. Người học chính và Gia sư tiếp tục dùng quyền của họ trong lớp.
 
-## Nhu cầu nhiều môn
+## Một môn cho mỗi nhu cầu
 
-`NhuCauMonHoc` liên kết nhu cầu với các môn bằng khóa chính ghép `(NhuCauId, MonHocId)` và hai khóa ngoại. Một nhu cầu dùng chung mục tiêu, học phí, lịch. Cột `NhuCauHoc.MonHocId` giữ môn đại diện để tương thích các procedure và dữ liệu cũ, danh sách môn nằm trong bảng liên kết.
+Biểu mẫu chọn một môn theo khối lớp. `NhuCauHoc.MonHocId` lưu môn đã chọn; `NhuCauMonHoc` giữ quan hệ tương thích, với quy tắc một môn cho mỗi nhu cầu. Môn Khoa học tự nhiên có mặt nạ phần kiến thức 0–7. Biểu mẫu không thu thập Học lực; cột cũ được giữ cho dữ liệu lịch sử.
 
-Script cài mới 00 đã tích hợp phần nhiều môn. `11_MultiSubjectNeeds.sql` là bản nâng cấp cho database trước khi có bảng `NhuCauMonHoc`.
+Script 21 chuyển nhu cầu nhiều môn cũ về môn đại diện và áp dụng luồng đề xuất hiện hành. Script 11 là bước nâng cấp lịch sử; không dùng mô tả nhiều môn của phiên bản đó làm quy tắc hiện tại. SQL 00 đã tích hợp cả hai bước và các nâng cấp tiếp theo đến 29.
 
 ## Nâng cấp database 38 bảng
 
@@ -75,11 +75,11 @@ Sao lưu database, rồi chạy `13_FullVersionWorkflow.sql` trên database đã
 sqlcmd -S lpc:CONGVJP -d KLTN_Full_V2 -E -C -I -b -f 65001 -i Database\13_FullVersionWorkflow.sql
 ```
 
-Script thêm ba bảng `LuotDangNhuCau`, `LienKetPhuHuynhHocSinh` và `LichSuDieuChinhLich`. Lịch cũ chưa ghi nhận có bản ghi buổi tương ứng với tham dự để trống. Bài tập cũ chưa có buổi vẫn hiện ở mục **Bài tập** với trạng thái **Chưa gắn buổi** để Gia sư chọn lại. Bài mới phải có buổi.
+Script thêm ba bảng `LuotDangNhuCau`, `LienKetPhuHuynhHocSinh` và `LichSuDieuChinhLich`. Lịch cũ chưa ghi nhận có bản ghi buổi tương ứng với tham dự để trống. Bài tập cũ chưa có buổi hiện ở danh sách **Buổi học**, mục **Chưa gắn buổi**, để Gia sư chọn lại. Bài mới phải có buổi.
 
 ## Quản trị và các chức năng bổ sung
 
-SQL 00 đã tích hợp các nâng cấp đến 21. Cài mới chỉ chạy `00_EduConnect_Full.sql`. Database 41 bảng đang có dữ liệu chạy lần lượt các nâng cấp từ 14 đến 21 sau khi sao lưu. Bản đã đến 20 chỉ chạy `21_SingleSubjectProposalFlow.sql`. Script 21 chuyển nhu cầu cũ về môn đại diện, giới hạn một môn và bổ sung tên người học trong đề xuất lớp. Không chạy lại SQL 00 lên database đang sử dụng.
+SQL 00 đã tích hợp các nâng cấp đến 29. Cài mới chỉ chạy `00_EduConnect_Full.sql`. Database 41 bảng đang có dữ liệu chạy lần lượt các nâng cấp còn thiếu từ 14 đến 29 sau khi sao lưu và thử trên bản sao. Bản đã đến 28 chỉ chạy `29_LichSuGhiNhanNhanXetTuyChon.sql`. Script 21 chuyển nhu cầu cũ về môn đại diện, giới hạn một môn và bổ sung tên người học trong đề xuất lớp. Không chạy lại SQL 00 lên database đang sử dụng.
 
 Tạo quản trị đầu tiên từ thư mục gốc dự án, với cùng connection string của web.
 
@@ -91,13 +91,13 @@ Công cụ hỏi email, họ tên và mật khẩu, tạo tài khoản mới v�
 
 Tiến độ nằm trong Tổng quan lớp. Gia sư và Bên học đứng tên lớp mỗi bên được gửi một đánh giá gồm 1–5 sao và nhận xét sau khi lớp kết thúc, có buổi thực tế đã ghi nhận đã học. Phản hồi theo đợt cũ được giữ để xem lịch sử. Báo cáo xuất hiện cạnh hồ sơ, nhu cầu, lớp, tin nhắn và đánh giá. Bằng chứng riêng chỉ người gửi và quản trị được cấp quyền xem.
 
-Sơ đồ ERD 49 bảng nằm tại `docs/database/EduConnect-ERD-49-Bang.drawio`. Thiết kế dữ liệu bổ sung nằm tại `docs/database/ThietKe-DanhGia-BaoCao-QuanTri.md`. Sơ đồ lớp tổng thể một trang, tám nhóm nằm tại `docs/diagrams/ClassDesign/FullSystem/EduConnect-ClassDesign-Full.drawio`.
+Sơ đồ ERD hiện hành có 50 bảng tại `docs/database/EduConnect-ERD-50-Bang.drawio`. Các bản 41/48/49 bảng được giữ để đối chiếu lịch sử, không dùng làm lược đồ hiện tại. Thiết kế dữ liệu bổ sung nằm tại `docs/database/ThietKe-DanhGia-BaoCao-QuanTri.md`. Sơ đồ lớp tổng thể một trang, tám nhóm nằm tại `docs/diagrams/ClassDesign/FullSystem/EduConnect-ClassDesign-Full.drawio`.
 
 ## Tiền kiểm và hậu kiểm
 
 Nhu cầu hợp lệ được đăng ngay sau khi kiểm tra dữ liệu, hạn mức và trùng bài. Quản trị có quyền `XuLyBaoCao` mở **Kiểm duyệt → Hậu kiểm nhu cầu** để yêu cầu chỉnh sửa hoặc ẩn bài kèm lý do. Chủ bài xem lý do, sửa và đề nghị xem lại. Biện pháp ẩn được giữ đến khi quản trị gỡ.
 
-`19_NeedModeration.sql` cập nhật ba procedure gửi/chấp nhận đề xuất để kiểm tra nhu cầu bị ẩn trong giao dịch. Các bảng `BienPhapQuanTri`, `NhatKyQuanTri`, `ThongBao` và `SuKienChoXuLy` lưu xử lý và thông báo. Database giữ 49 bảng. SQL 00 đã tích hợp phần này để cài mới.
+`19_NeedModeration.sql` cập nhật ba procedure gửi/chấp nhận đề xuất để kiểm tra nhu cầu bị ẩn trong giao dịch. Các bảng `BienPhapQuanTri`, `NhatKyQuanTri`, `ThongBao` và `SuKienChoXuLy` lưu xử lý và thông báo. Ở thời điểm nâng cấp 19, database có 49 bảng; lược đồ hiện hành có 50 bảng. SQL 00 đã tích hợp phần này và các nâng cấp tiếp theo đến 29 để cài mới.
 
 ## Nhật ký an toàn AAA
 

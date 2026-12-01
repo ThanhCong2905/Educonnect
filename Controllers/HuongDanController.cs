@@ -27,9 +27,18 @@ public sealed class HuongDanController(IConfiguration configuration, AppDbContex
                      join mon in db.Set<MonHoc>() on subject.MonHocId equals mon.Id
                      where subject.HocPhiDeXuat > 0 && subject.MatNaKhoi > 0 && mon.DangSuDung
                          && (subject.DonViHocPhi == "VND/Gio" || subject.DonViHocPhi == "VND/Buoi")
-                     select new { subject.HocPhiDeXuat, subject.MatNaKhoi, subject.MonHocId, subject.DonViHocPhi, mon.TenMon, profile.TrinhDo };
+                     select new
+                     {
+                         subject.HocPhiDeXuat,
+                         subject.MatNaKhoi,
+                         subject.MonHocId,
+                         subject.DonViHocPhi,
+                         mon.TenMon,
+                         profile.TrinhDo
+                     };
         var subjects = await offers.Select(x => new { x.MonHocId, x.TenMon }).Distinct().OrderBy(x => x.TenMon).ToListAsync(huy);
-        if (!subjects.Any(x => x.MonHocId == monHocId)) monHocId = null;
+        if (!subjects.Any(x => x.MonHocId == monHocId))
+            monHocId = null;
         var selectedOffers = offers.Where(x => monHocId == null || x.MonHocId == monHocId);
         var currentPrices = await selectedOffers.GroupBy(x => x.DonViHocPhi)
             .Select(g => new { Unit = g.Key!, Min = g.Min(x => x.HocPhiDeXuat!.Value), Max = g.Max(x => x.HocPhiDeXuat!.Value), Count = g.Count() })
@@ -59,7 +68,8 @@ public sealed class HuongDanController(IConfiguration configuration, AppDbContex
     public IActionResult Trang(string muc)
     {
         var item = HuongDanViewModel.DanhMuc.FirstOrDefault(page => page.Ma == muc);
-        if (item == null) return NotFound();
+        if (item == null)
+            return NotFound();
 
         return View("Index", new HuongDanViewModel(item, configuration["HoTro:Email"],
             configuration.GetValue<int?>("HoTro:NgayLamViecDuyetHoSo")));

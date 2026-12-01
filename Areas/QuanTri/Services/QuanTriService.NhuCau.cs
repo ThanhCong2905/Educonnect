@@ -16,16 +16,23 @@ public sealed partial class QuanTriService
         Rules.Check(state == null || state is "DangMo" or "DaDong", "Chọn trạng thái đang mở hoặc đã đóng.");
         q = q?.Trim();
         var query = LayHangHauKiem(DateTimeOffset.UtcNow.AddDays(-7));
-        if (q?.Length > 0) query = query.Where(row => row.HoTen.Contains(q) || row.NhuCau.MucTieu!.Contains(q));
-        if (state != null) query = query.Where(row => row.NhuCau.TrangThai == state);
-        if (dangAn.HasValue) query = query.Where(row => row.DangAn == dangAn.Value);
-        if (canXemXet) return await LayNhuCauCanXemXetAsync(query, trang, 20, huy);
+        if (q?.Length > 0)
+            query = query.Where(row => row.HoTen.Contains(q) || row.NhuCau.MucTieu!.Contains(q));
+        if (state != null)
+            query = query.Where(row => row.NhuCau.TrangThai == state);
+        if (dangAn.HasValue)
+            query = query.Where(row => row.DangAn == dangAn.Value);
+        if (canXemXet)
+            return await LayNhuCauCanXemXetAsync(query, trang, 20, huy);
         var items = await query.OrderByDescending(row => row.NhuCau.TaoLuc).ThenBy(row => row.NhuCau.Id)
             .Skip((trang - 1) * 20).Take(20).ToListAsync(huy);
         await DanhDauNhuCauAsync(items, huy);
         return new Page<NhuCauHauKiemRow>
         {
-            Trang = trang, KichThuocTrang = 20, Total = await query.CountAsync(huy), Items = items
+            Trang = trang,
+            KichThuocTrang = 20,
+            Total = await query.CountAsync(huy),
+            Items = items
         };
     }
 
@@ -69,8 +76,12 @@ public sealed partial class QuanTriService
                 "Nhu cầu đã được ẩn. Xem lại biện pháp đang áp dụng.", 409);
             db.Add(new BienPhapQuanTri
             {
-                LoaiDoiTuong = "NhuCauHoc", DoiTuongId = need.Id, Loai = "AnNoiDung",
-                LyDo = input.LyDo.Trim(), NguoiApDungId = actor, ApDungLuc = now
+                LoaiDoiTuong = "NhuCauHoc",
+                DoiTuongId = need.Id,
+                Loai = "AnNoiDung",
+                LyDo = input.LyDo.Trim(),
+                NguoiApDungId = actor,
+                ApDungLuc = now
             });
         }
         db.Entry(need).Property(x => x.MucTieu).IsModified = true;

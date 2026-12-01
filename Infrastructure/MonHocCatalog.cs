@@ -9,7 +9,8 @@ public sealed class MonHocCatalog(AppDbContext db)
         "Lịch Sử", "Địa Lý", "Lịch sử và Địa lí", "Sinh học", "Hóa Học", "Vật Lý", "GDCD"];
     public static int ThuTuHienThi(string tenMon)
     {
-        if (tenMon.Equals("Tiếng Việt", StringComparison.OrdinalIgnoreCase)) return 1;
+        if (tenMon.Equals("Tiếng Việt", StringComparison.OrdinalIgnoreCase))
+            return 1;
         var index = Array.FindIndex(PhoThong, name => name.Equals(tenMon, StringComparison.OrdinalIgnoreCase));
         return index >= 0 ? index : 99;
     }

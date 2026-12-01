@@ -29,7 +29,8 @@ public sealed partial class TimKiemService
                 .ToListAsync(huy);
             matches.AddRange(rows.Select(row => (row.Profile, row.Offer, subject)));
         }
-        if (matches.Count == 0) return [];
+        if (matches.Count == 0)
+            return [];
         var profiles = matches.Select(match => match.Profile).DistinctBy(profile => profile.Id).ToList();
         var publicRows = (await HoSoRowsAsync(profiles, huy)).ToDictionary(profile => profile.Id);
         var candidates = matches.Select(match =>
@@ -44,8 +45,13 @@ public sealed partial class TimKiemService
             var offer = profile.MonTheoHoSo.Single(subject => subject.MonHocId == match.Offer.MonHocId);
             return new GiaSuLienQuanViewModel
             {
-                HoSo = profile, MonHocId = offer.MonHocId, TenMon = offer.TenMon, PhamViDay = offer.PhamViDay,
-                HocPhi = offer.HocPhi, DonVi = offer.DonVi, HocPhiGoc = match.Source.HocPhiDeXuat,
+                HoSo = profile,
+                MonHocId = offer.MonHocId,
+                TenMon = offer.TenMon,
+                PhamViDay = offer.PhamViDay,
+                HocPhi = offer.HocPhi,
+                DonVi = offer.DonVi,
+                HocPhiGoc = match.Source.HocPhiDeXuat,
                 ChenhLech = priceMatches ? offer.HocPhi - match.Source.HocPhiDeXuat : null,
                 TrungPhamVi = scopeMatches,
                 CungKhuVuc = !string.IsNullOrWhiteSpace(source.KhuVuc) && source.KhuVuc == profile.KhuVuc
@@ -56,7 +62,8 @@ public sealed partial class TimKiemService
             .ThenBy(item => item.HoSo.Id).DistinctBy(item => item.HoSo.Id).ToList();
         var result = new List<GiaSuLienQuanViewModel>();
         foreach (var alternative in new[] { candidates.FirstOrDefault(item => item.ChenhLech < 0), candidates.FirstOrDefault(item => item.ChenhLech > 0) })
-            if (alternative != null && result.All(item => item.HoSo.Id != alternative.HoSo.Id)) result.Add(alternative);
+            if (alternative != null && result.All(item => item.HoSo.Id != alternative.HoSo.Id))
+                result.Add(alternative);
         result.AddRange(candidates.Where(candidate => result.All(item => item.HoSo.Id != candidate.HoSo.Id)).Take(3 - result.Count));
         return result;
     }

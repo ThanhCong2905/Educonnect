@@ -17,7 +17,11 @@ public sealed class TaoBaoCaoViewModel
     [Required, StringLength(2000)] public string LyDo { get; set; } = "";
     [Required, StringLength(4000, MinimumLength = 10)] public string MoTa { get; set; } = "";
     public List<IFormFile> Files { get; set; } = [];
-    [BindNever] public NoiDungBaoCao? NoiDungGanKem { get; set; }
+    [BindNever]
+    public NoiDungBaoCao? NoiDungGanKem
+    {
+        get; set;
+    }
 }
 
 public sealed record TepNguonBaoCao(Guid Id, string Ten);
@@ -54,9 +58,15 @@ public sealed class BaoCaoChiTietViewModel
     public BaoCaoViPham BaoCao { get; set; } = null!;
     public List<LichSuXuLyBaoCao> LichSu { get; set; } = [];
     public List<TepDinhKem> Tep { get; set; } = [];
-    public NoiDungBaoCao? NoiDungGanKem { get; set; }
+    public NoiDungBaoCao? NoiDungGanKem
+    {
+        get; set;
+    }
     public IReadOnlyDictionary<Guid, TaiKhoanBaoCao> TaiKhoan { get; set; } = new Dictionary<Guid, TaiKhoanBaoCao>();
-    public int SoBaoCaoCuaNguoiGui { get; set; }
+    public int SoBaoCaoCuaNguoiGui
+    {
+        get; set;
+    }
     public List<BienPhapQuanTri> BienPhap { get; set; } = [];
     public bool CoTheXuLy
     {

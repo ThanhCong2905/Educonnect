@@ -18,9 +18,12 @@ public sealed class NhatKyAnToanQuery(AppDbContext db, QuyenQuanTriService right
             && (string.IsNullOrEmpty(filter.Nhom) || new[] { "Authentication", "Authorization", "Accounting" }.Contains(filter.Nhom))
             && (string.IsNullOrEmpty(filter.KetQua) || new[] { "ThanhCong", "ThatBai", "TuChoi" }.Contains(filter.KetQua)), "Bộ lọc nhật ký chưa hợp lệ.");
         var records = db.Set<NhatKyAnToan>().AsNoTracking();
-        if (!string.IsNullOrWhiteSpace(filter.Ip)) records = records.Where(x => x.DiaChiIp == filter.Ip.Trim());
-        if (!string.IsNullOrEmpty(filter.Nhom)) records = records.Where(x => x.Nhom == filter.Nhom);
-        if (!string.IsNullOrEmpty(filter.KetQua)) records = records.Where(x => x.KetQua == filter.KetQua);
+        if (!string.IsNullOrWhiteSpace(filter.Ip))
+            records = records.Where(x => x.DiaChiIp == filter.Ip.Trim());
+        if (!string.IsNullOrEmpty(filter.Nhom))
+            records = records.Where(x => x.Nhom == filter.Nhom);
+        if (!string.IsNullOrEmpty(filter.KetQua))
+            records = records.Where(x => x.KetQua == filter.KetQua);
         if (filter.TuNgay is { } start)
         {
             var since = new DateTimeOffset(start.ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(7));
@@ -46,7 +49,9 @@ public sealed class NhatKyAnToanQuery(AppDbContext db, QuyenQuanTriService right
         }
         return new Page<NhatKyAnToanRow>
         {
-            Trang = filter.Trang, KichThuocTrang = 20, Total = await rows.CountAsync(token),
+            Trang = filter.Trang,
+            KichThuocTrang = 20,
+            Total = await rows.CountAsync(token),
             Items = await rows.OrderByDescending(x => x.BanGhi.ThoiDiem).ThenBy(x => x.BanGhi.Id)
                 .Skip((filter.Trang - 1) * 20).Take(20).ToListAsync(token)
         };

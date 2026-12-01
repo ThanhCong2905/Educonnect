@@ -15,7 +15,11 @@ public sealed class LichHangLoatInput
 }
 public sealed class SuaLichInput
 {
-    [StringLength(2000)] public string? LyDo { get; set; }
+    [StringLength(2000)]
+    public string? LyDo
+    {
+        get; set;
+    }
     public Guid Id
     {
         get; set;
@@ -24,7 +28,10 @@ public sealed class SuaLichInput
 }
 public sealed class GhiNhanBuoiHocViewModel
 {
-    public bool CanHocBu { get; set; }
+    public bool CanHocBu
+    {
+        get; set;
+    }
     public Guid LichHocId
     {
         get; set;
@@ -38,11 +45,19 @@ public sealed class GhiNhanBuoiHocViewModel
     {
         get; set;
     }
-    [StringLength(2000)] public string? NhanXet { get; set; } public string TrangThaiGiaSu { get; set; } = "CoMat"; public string TrangThaiBenHoc { get; set; } = "CoMat";
+    [StringLength(2000)]
+    public string? NhanXet
+    {
+        get; set;
+    }
+    public string TrangThaiGiaSu { get; set; } = "CoMat"; public string TrangThaiBenHoc { get; set; } = "CoMat";
 }
 public sealed class GiaoBaiTapViewModel
 {
-    public bool LuuNhap { get; set; }
+    public bool LuuNhap
+    {
+        get; set;
+    }
     public Guid LopHocId
     {
         get; set;
@@ -73,7 +88,10 @@ public sealed class NopBaiViewModel
 }
 public sealed class ChamBaiViewModel
 {
-    public Guid BaiTapGiaoId { get; set; }
+    public Guid BaiTapGiaoId
+    {
+        get; set;
+    }
     public Guid BaiTapNopId
     {
         get; set;
@@ -95,6 +113,10 @@ public sealed class GuiTinNhanViewModel
     {
         get; set;
     }
-    public Guid MaThaoTac { get; set; } = Guid.NewGuid(); [StringLength(10000)] public string? NoiDung { get; set; }
+    public Guid MaThaoTac { get; set; } = Guid.NewGuid(); [StringLength(10000)]
+    public string? NoiDung
+    {
+        get; set;
+    }
     public List<IFormFile> Files { get; set; } = [];
 }

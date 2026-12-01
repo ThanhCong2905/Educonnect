@@ -7,7 +7,10 @@ namespace EduConnect.Mvc.Infrastructure;
 
 public sealed class LoiNghiepVu(string message, int status = 400) : Exception(message)
 {
-    public string? Truong { get; init; }
+    public string? Truong
+    {
+        get; init;
+    }
     public int Status { get; } = status;
 }
 public static class Rules
@@ -16,7 +19,8 @@ public static class Rules
     public static void ValidateInput(object input)
     {
         var errors = new List<ValidationResult>();
-        if (Validator.TryValidateObject(input, new ValidationContext(input), errors, true)) return;
+        if (Validator.TryValidateObject(input, new ValidationContext(input), errors, true))
+            return;
         var error = errors[0];
         throw new LoiNghiepVu(error.ErrorMessage ?? "Dữ liệu nhập chưa hợp lệ.")
         {
@@ -25,8 +29,10 @@ public static class Rules
     }
     public static int ErrorStatus(Exception ex)
     {
-        if (ex is LoiNghiepVu business) return business.Status;
-        if (ex is DbUpdateConcurrencyException) return 409;
+        if (ex is LoiNghiepVu business)
+            return business.Status;
+        if (ex is DbUpdateConcurrencyException)
+            return 409;
         var sql = ex as Microsoft.Data.SqlClient.SqlException ?? ex.InnerException as Microsoft.Data.SqlClient.SqlException;
         return sql?.Number switch
         {
@@ -38,7 +44,12 @@ public static class Rules
         };
     }
 
-    public static string ErrorMessage(Exception ex) => ex is LoiNghiepVu ? ex.Message : ex is DbUpdateConcurrencyException ? "Dữ liệu đã thay đổi. Hãy tải lại trước khi sửa." : (ex as Microsoft.Data.SqlClient.SqlException ?? ex.InnerException as Microsoft.Data.SqlClient.SqlException) is { Number: >= 51000 } sql ? sql.Message : ErrorStatus(ex) == 409 ? "Dữ liệu đã thay đổi hoặc thao tác bị trùng. Hãy tải lại." : "Chưa thể xử lý yêu cầu. Vui lòng thử lại sau.";
+    public static string ErrorMessage(Exception ex) =>
+        ex is LoiNghiepVu ? ex.Message
+        : ex is DbUpdateConcurrencyException ? "Dữ liệu đã thay đổi. Hãy tải lại trước khi sửa."
+        : (ex as Microsoft.Data.SqlClient.SqlException ?? ex.InnerException as Microsoft.Data.SqlClient.SqlException) is { Number: >= 51000 } sql ? sql.Message
+        : ErrorStatus(ex) == 409 ? "Dữ liệu đã thay đổi hoặc thao tác bị trùng. Hãy tải lại."
+        : "Chưa thể xử lý yêu cầu. Vui lòng thử lại sau.";
 
     public static Microsoft.Data.SqlClient.SqlParameter SqlVersion(string? version) => new("RowVersionValue", System.Data.SqlDbType.Binary, 8) { Value = string.IsNullOrEmpty(version) ? DBNull.Value : Version(version) };
     public static void Check(bool condition, string message, int status = 400, string? field = null)

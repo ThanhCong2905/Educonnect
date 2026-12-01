@@ -12,8 +12,8 @@ public sealed class VietnameseValidationMetadataProvider : IValidationMetadataPr
     }
     static VietnameseValidationMetadataProvider()
     {
-        foreach(var (key,label) in new[]{("Ten","Tên đợt"),("TuNgay","Từ ngày"),("DenNgay","Đến ngày"),("HanGui","Hạn phản hồi"),("MucDoHaiLong","Mức hài lòng"),("SoSao","Điểm sao"),("LyDo","Lý do"),("KetLuan","Kết luận"),("KetQua","Kết quả"),("QuyetDinh","Hướng xử lý"),("GhiChu","Ghi chú"),("TenMon","Tên môn"),("SoDienThoai","Số điện thoại"),("MatKhauHienTai","Mật khẩu hiện tại"),("MatKhau","Mật khẩu"),("XacNhanMatKhau","Xác nhận mật khẩu")})
-            Labels[key]=label;
+        foreach (var (key, label) in new[] { ("Ten", "Tên đợt"), ("TuNgay", "Từ ngày"), ("DenNgay", "Đến ngày"), ("HanGui", "Hạn phản hồi"), ("MucDoHaiLong", "Mức hài lòng"), ("SoSao", "Điểm sao"), ("LyDo", "Lý do"), ("KetLuan", "Kết luận"), ("KetQua", "Kết quả"), ("QuyetDinh", "Hướng xử lý"), ("GhiChu", "Ghi chú"), ("TenMon", "Tên môn"), ("SoDienThoai", "Số điện thoại"), ("MatKhauHienTai", "Mật khẩu hiện tại"), ("MatKhau", "Mật khẩu"), ("XacNhanMatKhau", "Xác nhận mật khẩu") })
+            Labels[key] = label;
     }
     public void CreateValidationMetadata(ValidationMetadataProviderContext context)
     {

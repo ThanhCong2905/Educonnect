@@ -21,7 +21,9 @@ public sealed partial class NhuCauService
             .OrderByDescending(x => x.ApDungLuc).ToListAsync();
         var result = hidden.GroupBy(x => x.DoiTuongId).ToDictionary(g => g.Key, g => new NhuCauKiemDuyetViewModel
         {
-            DangAn = true, LyDo = g.First().LyDo, ThoiDiem = g.First().ApDungLuc
+            DangAn = true,
+            LyDo = g.First().LyDo,
+            ThoiDiem = g.First().ApDungLuc
         });
         var comments = await db.Set<NhatKyQuanTri>().AsNoTracking()
             .Where(x => x.LoaiDoiTuong == "NhuCauHoc" && x.HanhDong == "YeuCauChinhSuaNhuCau" && owned.Any(n => n.Id.ToString() == x.DoiTuongId)
@@ -63,9 +65,11 @@ public sealed partial class NhuCauService
             Id = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"NhuCauXemLai:{id}:{cycle}:{reviewer}")).AsSpan(0, 16))
         }).ToList();
         var eventIds = events.Select(x => x.Id).ToList();
-        if (await db.Set<ThongBao>().AnyAsync(x => eventIds.Contains(x.MaSuKien))) return false;
+        if (await db.Set<ThongBao>().AnyAsync(x => eventIds.Contains(x.MaSuKien)))
+            return false;
         var notices = new ThongBaoService(db, current);
-        foreach (var item in events) notices.Tao(item.Recipient, "NhuCau", id, DeNghiXemLai, item.Id);
+        foreach (var item in events)
+            notices.Tao(item.Recipient, "NhuCau", id, DeNghiXemLai, item.Id);
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return true;

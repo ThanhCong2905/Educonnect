@@ -60,7 +60,8 @@ public sealed partial class BaiTapService(AppDbContext db, NguoiDungHienTaiServi
             db.Add(new BaiTapGiao { Id = id, LopHocId = c.Id, BuoiHocId = m.BuoiHocId, TrangThai = m.LuuNhap ? "BanNhap" : "DaGiao", NguoiGiaoId = u.Id, TieuDe = m.TieuDe, NoiDung = m.NoiDung, HanNopLuc = Rules.Local(m.HanNopLuc), TieuChiCham = m.TieuChiCham });
             await db.SaveChangesAsync();
             written = await files.LuuAsync(checkedFiles, giao: id);
-            if (!m.LuuNhap) await notices.TaoChoLopAsync(c.Id, "BaiTap", id, "Có bài tập mới.", u.Id);
+            if (!m.LuuNhap)
+                await notices.TaoChoLopAsync(c.Id, "BaiTap", id, "Có bài tập mới.", u.Id);
             await db.SaveChangesAsync();
             await tx.CommitAsync();
         }

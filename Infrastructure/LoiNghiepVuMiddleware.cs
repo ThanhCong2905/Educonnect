@@ -17,7 +17,11 @@ public sealed class LoiNghiepVuMiddleware(RequestDelegate next, ILogger<LoiNghie
             if (TrangLoi.LaTrangWeb(c.Request))
                 await TrangLoi.HienThiAsync(c, message);
             else if (UiResponseFilter.IsAjax(c.Request))
-                await c.Response.WriteAsJsonAsync(new { ok = false, message });
+                await c.Response.WriteAsJsonAsync(new
+                {
+                    ok = false,
+                    message
+                });
         }
     }
 }

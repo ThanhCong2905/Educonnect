@@ -17,19 +17,25 @@ public sealed class NhatKyAnToanService(IHttpContextAccessor accessor)
     public void Ghi(string nhom, string suKien, string ketQua, string lyDo = "", Guid? taiKhoan = null,
         Guid? dich = null, string? dinhDanh = null)
     {
-        if (accessor.HttpContext is not { } http) return;
+        if (accessor.HttpContext is not { } http)
+            return;
         var events = Events(http);
-        if (events.Any(x => x.Nhom == nhom && x.SuKien == suKien)) return;
+        if (events.Any(x => x.Nhom == nhom && x.SuKien == suKien))
+            return;
         var actor = Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : (Guid?)null;
         events.Add(new NhatKyAnToan
         {
-            Nhom = nhom, SuKien = Clean(suKien, 160), KetQua = ketQua,
-            TaiKhoanId = taiKhoan ?? actor, TaiKhoanDichId = dich,
+            Nhom = nhom,
+            SuKien = Clean(suKien, 160),
+            KetQua = ketQua,
+            TaiKhoanId = taiKhoan ?? actor,
+            TaiKhoanDichId = dich,
             DinhDanhBam = dinhDanh == null ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dinhDanh.Trim().ToUpperInvariant()))),
             DiaChiIp = Clean(http.Connection.RemoteIpAddress?.ToString() ?? "", 45),
             DuongDan = Clean(http.Request.Path.Value ?? "", 512),
             PhuongThuc = Clean(http.Request.Method, 16),
-            MaYeuCau = Clean(http.TraceIdentifier, 128), LyDo = Clean(lyDo, 100),
+            MaYeuCau = Clean(http.TraceIdentifier, 128),
+            LyDo = Clean(lyDo, 100),
             DoiTuongId = http.Items[ObjectKey] as string
         });
     }
@@ -53,7 +59,10 @@ public sealed class NhatKyAnToanMiddleware(RequestDelegate next, IServiceScopeFa
     public async Task InvokeAsync(HttpContext http, NhatKyAnToanService audit)
     {
         Exception? failure = null;
-        try { await next(http); }
+        try
+        {
+            await next(http);
+        }
         catch (Exception ex) { failure = ex; throw; }
         finally
         {

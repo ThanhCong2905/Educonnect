@@ -30,7 +30,10 @@ public sealed class DieuHuongSauDangNhap(RequestDelegate next)
             return;
         }
 
-        try { await next(context); }
+        try
+        {
+            await next(context);
+        }
         catch (LoiNghiepVu error) when (error.Status is 403 or 404 && !context.Response.HasStarted)
         {
             context.Response.Redirect(context.Request.PathBase.Add(new PathString("/")).Value!);

@@ -21,8 +21,8 @@ public sealed class TinNhanController(TinNhanService service) : BaseController
         ViewBag.Conversation = room;
         ViewBag.MessageQuery = message;
         ViewBag.Page = page;
-        var messages=await service.LichSuAsync(id,message,page);
-        ViewBag.Attachments=await service.TepTheoTinAsync(id,messages.Select(m=>m.Id).ToList());
+        var messages = await service.LichSuAsync(id, message, page);
+        ViewBag.Attachments = await service.TepTheoTinAsync(id, messages.Select(m => m.Id).ToList());
         return View("Index", messages);
     }
     public async Task<IActionResult> Index(Guid? id, string? q, string? message, int page = 1)
@@ -47,8 +47,8 @@ public sealed class TinNhanController(TinNhanService service) : BaseController
         if (id == null)
             id = cs.FirstOrDefault()?.Id;
         ViewBag.Conversation = id == null ? null : await service.KiemTraAsync(id.Value);
-        var messages=id==null?new List<EduConnect.Mvc.Models.TinNhan>():await service.LichSuAsync(id.Value,message,page);
-        ViewBag.Attachments=id==null?new Dictionary<Guid,List<EduConnect.Mvc.Models.TepDinhKem>>():await service.TepTheoTinAsync(id.Value,messages.Select(m=>m.Id).ToList());
+        var messages = id == null ? new List<EduConnect.Mvc.Models.TinNhan>() : await service.LichSuAsync(id.Value, message, page);
+        ViewBag.Attachments = id == null ? new Dictionary<Guid, List<EduConnect.Mvc.Models.TepDinhKem>>() : await service.TepTheoTinAsync(id.Value, messages.Select(m => m.Id).ToList());
         return View(messages);
     }
     [HttpGet]
@@ -70,9 +70,9 @@ public sealed class TinNhanController(TinNhanService service) : BaseController
         });
     }
     [HttpGet]
-    public async Task<IActionResult> Tai(Guid id,bool xem=false)
+    public async Task<IActionResult> Tai(Guid id, bool xem = false)
     {
-        var (file,path)=await service.TaiTepAsync(id);
+        var (file, path) = await service.TaiTepAsync(id);
         return TraTep(file, path, xem);
     }
 }

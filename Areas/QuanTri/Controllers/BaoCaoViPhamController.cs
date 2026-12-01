@@ -62,7 +62,10 @@ public sealed class BaoCaoViPhamController(BaoCaoViPhamService service, QuanTriS
             }
             ModelState.AddModelError(result.Truong ?? "", result.ThongBao!);
         }
-        try { model.NoiDungGanKem = await service.XemTruocAsync(model.LoaiDoiTuong, model.DoiTuongId); }
+        try
+        {
+            model.NoiDungGanKem = await service.XemTruocAsync(model.LoaiDoiTuong, model.DoiTuongId);
+        }
         catch (LoiNghiepVu) { }
         return View(model);
     }
@@ -81,7 +84,8 @@ public sealed class BaoCaoViPhamController(BaoCaoViPhamService service, QuanTriS
         Success("Đã gửi thông tin bổ sung.");
         return reporter ? RedirectToAction(nameof(ChiTiet), new
         {
-            maBaoCao = id, quayLai = ReportListUrl(quayLai)
+            maBaoCao = id,
+            quayLai = ReportListUrl(quayLai)
         }) : RedirectToAction(nameof(KetQua), new
         {
             id
@@ -95,7 +99,8 @@ public sealed class BaoCaoViPhamController(BaoCaoViPhamService service, QuanTriS
         Success("Bạn đã nhận xử lý báo cáo.");
         return RedirectToAction(nameof(ChiTiet), new
         {
-            maBaoCao = id, quayLai = ReportListUrl(quayLai)
+            maBaoCao = id,
+            quayLai = ReportListUrl(quayLai)
         });
     }
 
@@ -108,7 +113,11 @@ public sealed class BaoCaoViPhamController(BaoCaoViPhamService service, QuanTriS
         {
             await admin.PhanHoiNguoiBaoCaoAsync(id, text, HttpContext.RequestAborted);
             Success("Đã gửi phản hồi cho người báo cáo.");
-            return RedirectToAction(nameof(ChiTiet), new { maBaoCao = id, quayLai = back });
+            return RedirectToAction(nameof(ChiTiet), new
+            {
+                maBaoCao = id,
+                quayLai = back
+            });
         }
         catch (LoiNghiepVu error) when ((error.Status is 400 or 429) && !UiResponseFilter.IsAjax(Request))
         {
@@ -130,7 +139,8 @@ public sealed class BaoCaoViPhamController(BaoCaoViPhamService service, QuanTriS
                 Success("Đã lưu kết quả xử lý.");
                 return RedirectToAction(nameof(ChiTiet), new
                 {
-                    maBaoCao = model.Id, quayLai = ReportListUrl(quayLai)
+                    maBaoCao = model.Id,
+                    quayLai = ReportListUrl(quayLai)
                 });
             }
             catch (LoiNghiepVu ex) { ModelState.AddModelError(ex.Truong ?? "", ex.Message); }

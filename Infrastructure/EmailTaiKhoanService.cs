@@ -27,7 +27,8 @@ public sealed class EmailTaiKhoanService(IWebHostEnvironment environment, IConfi
 
     private async Task<bool> GuiAsync(string email, string link, string subject, string body)
     {
-        if (!SanSang || !ChapNhanDiaChi(email)) return false;
+        if (!SanSang || !ChapNhanDiaChi(email))
+            return false;
         try
         {
             if (HopThuThu)
@@ -42,7 +43,8 @@ public sealed class EmailTaiKhoanService(IWebHostEnvironment environment, IConfi
 
             using var smtp = new SmtpClient(configuration["Smtp:Host"]!, configuration.GetValue("Smtp:Port", 587)) { EnableSsl = true };
             var username = configuration["Smtp:Username"];
-            if (!string.IsNullOrWhiteSpace(username)) smtp.Credentials = new NetworkCredential(username, configuration["Smtp:Password"]);
+            if (!string.IsNullOrWhiteSpace(username))
+                smtp.Credentials = new NetworkCredential(username, configuration["Smtp:Password"]);
             using var message = new MailMessage(configuration["Smtp:From"]!, email, subject, body + "\n\n" + link);
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             await smtp.SendMailAsync(message, timeout.Token);

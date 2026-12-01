@@ -55,7 +55,10 @@ public sealed class QuanTriController(QuanTriService service, QuyenQuanTriServic
             {
                 await service.XuLyNhuCauAsync(model);
                 Success(model.QuyetDinh == "AnNoiDung" ? "Đã ẩn nhu cầu và thông báo cho người đăng." : "Đã gửi yêu cầu chỉnh sửa cho người đăng.");
-                return RedirectToAction(nameof(NhuCauChiTiet), new { id = model.Id });
+                return RedirectToAction(nameof(NhuCauChiTiet), new
+                {
+                    id = model.Id
+                });
             }
             catch (LoiNghiepVu error) { ModelState.AddModelError(error.Truong ?? "", error.Message); }
         }

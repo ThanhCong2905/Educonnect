@@ -22,10 +22,18 @@ public sealed class CapNhatThoiGianThucHub(PhienCapNhat phien, TinNhanService me
     public async Task ThamGiaHoiThoai(Guid id)
     {
         var c = await HienTaiAsync();
-        try { await messages.KiemTraAsync(id, c.Nguoi); }
+        try
+        {
+            await messages.KiemTraAsync(id, c.Nguoi);
+        }
         catch (LoiNghiepVu) { throw new HubException("Bạn không có quyền xem hội thoại này."); }
-        if (c.HoiThoai.Count >= 10 && !c.HoiThoai.ContainsKey(id)) throw new HubException("Đã mở quá nhiều hội thoại.");
-        if (!phien.HopLe(c)) { Context.Abort(); throw new HubException("Phiên đã thay đổi."); }
+        if (c.HoiThoai.Count >= 10 && !c.HoiThoai.ContainsKey(id))
+            throw new HubException("Đã mở quá nhiều hội thoại.");
+        if (!phien.HopLe(c))
+        {
+            Context.Abort();
+            throw new HubException("Phiên đã thay đổi.");
+        }
         c.HoiThoai[id] = 0;
         await Groups.AddToGroupAsync(c.Id, c.NhomHoiThoai(id));
     }

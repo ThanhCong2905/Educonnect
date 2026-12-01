@@ -115,7 +115,10 @@ app.Use(async (context, next) =>
         var origin = context.Request.Headers.Origin.ToString();
         if (origin.Length > 0 && (!Uri.TryCreate(origin, UriKind.Absolute, out var uri)
             || !string.Equals(uri.GetLeftPart(UriPartial.Authority), $"{context.Request.Scheme}://{context.Request.Host}", StringComparison.OrdinalIgnoreCase)))
-        { context.Response.StatusCode = 403; return; }
+        {
+            context.Response.StatusCode = 403;
+            return;
+        }
     }
     await next();
 });

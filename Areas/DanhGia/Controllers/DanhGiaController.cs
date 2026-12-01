@@ -10,7 +10,14 @@ public sealed class DanhGiaController(DanhGiaService service, TienDoService prog
     public async Task<IActionResult> DanhSach(Guid maLop, DateTimeOffset? tuNgay = null, DateTimeOffset? denNgay = null, int trang = 1)
     {
         await progress.LayAsync(maLop, tuNgay, denNgay, trang);
-        return RedirectToAction("ChiTiet", "LopHoc", new { area = "HocTap", id = maLop, tuNgay, denNgay, trang });
+        return RedirectToAction("ChiTiet", "LopHoc", new
+        {
+            area = "HocTap",
+            id = maLop,
+            tuNgay,
+            denNgay,
+            trang
+        });
     }
 
     public async Task<IActionResult> LichSu(Guid id) => View(await service.LichSuAsync(id));

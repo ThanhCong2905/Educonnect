@@ -63,7 +63,8 @@ public sealed partial class TinNhanService(AppDbContext db, NguoiDungHienTaiServ
             query = after.HasValue
                 ? db.Set<TinNhan>().Where(x => x.CuocHoiThoaiId == id && x.GuiLuc > pivot.GuiLuc)
                 : db.Set<TinNhan>().FromSqlInterpolated($"SELECT * FROM dbo.TinNhan WHERE CuocHoiThoaiId={id} AND (GuiLuc<{pivot.GuiLuc} OR (GuiLuc={pivot.GuiLuc} AND Id<{pivot.Id}))");
-            if (after.HasValue) overlapTime = pivot.GuiLuc;
+            if (after.HasValue)
+                overlapTime = pivot.GuiLuc;
         }
         query = query.AsNoTracking().Where(x => x.CuocHoiThoaiId == id && x.GuiLuc >= visibleFrom && (q == null || x.NoiDung.Contains(q)));
         var ordered = after.HasValue ? query.OrderBy(x => x.GuiLuc).ThenBy(x => x.Id)
@@ -71,7 +72,8 @@ public sealed partial class TinNhanService(AppDbContext db, NguoiDungHienTaiServ
         var rows = await ordered.Take(51).ToListAsync();
         var hasMore = rows.Count > 50;
         rows = rows.Take(50).ToList();
-        if (!after.HasValue) rows.Reverse();
+        if (!after.HasValue)
+            rows.Reverse();
         // GuiLuc has second precision; include ties so a later insert with a smaller Guid is not missed.
         if (overlapTime.HasValue)
         {
@@ -82,10 +84,10 @@ public sealed partial class TinNhanService(AppDbContext db, NguoiDungHienTaiServ
         }
         var senders = rows.Select(x => x.NguoiGuiId).Distinct().ToList();
         var names = await db.Set<NguoiThamGia>().Where(x => senders.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.HoTen);
-        var attachments=await TepTheoTinAsync(id,rows.Select(x=>x.Id).ToList());
+        var attachments = await TepTheoTinAsync(id, rows.Select(x => x.Id).ToList());
         return new
         {
-            items = rows.Select(x => new { id = x.Id, text = x.NoiDung, sender = names.GetValueOrDefault(x.NguoiGuiId, ""), mine = x.NguoiGuiId == me.Id, time = Rules.Date(x.GuiLuc), attachments=attachments.GetValueOrDefault(x.Id,[]).Select(f=>new{id=f.Id,name=f.TenGoc,size=f.KichThuoc,mime=f.LoaiNoiDung}) }),
+            items = rows.Select(x => new { id = x.Id, text = x.NoiDung, sender = names.GetValueOrDefault(x.NguoiGuiId, ""), mine = x.NguoiGuiId == me.Id, time = Rules.Date(x.GuiLuc), attachments = attachments.GetValueOrDefault(x.Id, []).Select(f => new { id = f.Id, name = f.TenGoc, size = f.KichThuoc, mime = f.LoaiNoiDung }) }),
             hasMore,
             canSend = await CoTheGuiAsync(id)
         };
@@ -93,47 +95,49 @@ public sealed partial class TinNhanService(AppDbContext db, NguoiDungHienTaiServ
     public async Task GuiAsync(GuiTinNhanViewModel m)
     {
         Rules.Check(m.MaThaoTac != Guid.Empty, "Mã thao tác không hợp lệ.");
-        var text=m.NoiDung?.Trim()??"";
-        Rules.Check(text.Length<=10000&&(text.Length>0||m.Files.Count>0), "Nhập nội dung hoặc chọn ít nhất một tệp, tối đa 10000 ký tự.");
+        var text = m.NoiDung?.Trim() ?? "";
+        Rules.Check(text.Length <= 10000 && (text.Length > 0 || m.Files.Count > 0), "Nhập nội dung hoặc chọn ít nhất một tệp, tối đa 10000 ký tự.");
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var c = await KiemTraAsync(m.MaHoiThoai);
         if (c.LoaiHoiThoai == "TheoLop")
             Rules.Check(await CoTheGuiAsync(c.Id), "Bạn không có quyền nhắn tin trong lớp này.", 403);
         var u = await current.HienTaiAsync();
-        var checkedFiles=await files.KiemTraAsync(m.Files);
+        var checkedFiles = await files.KiemTraAsync(m.Files);
         var old = await db.Set<TinNhan>().SingleOrDefaultAsync(x => x.NguoiGuiId == u.Id && x.MaThaoTac == m.MaThaoTac);
         if (old != null)
         {
-            var prior=await db.Set<TepDinhKem>().Where(f=>f.TinNhanId==old.Id).ToListAsync();
-            var expected=checkedFiles.Select(f=>f.Name+"|"+Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(f.Bytes))).Order().ToList();
-            Rules.Check(old.CuocHoiThoaiId == c.Id && old.NoiDung == text && prior.Select(f=>f.TenGoc+"|"+f.Checksum).Order().SequenceEqual(expected), "Mã thao tác đã dùng cho tin nhắn khác.", 409);
+            var prior = await db.Set<TepDinhKem>().Where(f => f.TinNhanId == old.Id).ToListAsync();
+            var expected = checkedFiles.Select(f => f.Name + "|" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(f.Bytes))).Order().ToList();
+            Rules.Check(old.CuocHoiThoaiId == c.Id && old.NoiDung == text && prior.Select(f => f.TenGoc + "|" + f.Checksum).Order().SequenceEqual(expected), "Mã thao tác đã dùng cho tin nhắn khác.", 409);
             return;
         }
-        var messageId=Guid.NewGuid();List<string> written=[];
+        var messageId = Guid.NewGuid();
+        List<string> written = [];
         try
         {
             db.Add(new TinNhan { Id = messageId, CuocHoiThoaiId = c.Id, NguoiGuiId = u.Id, NoiDung = text, GuiLuc = DateTimeOffset.UtcNow, MaThaoTac = m.MaThaoTac });
             await db.SaveChangesAsync();
-            written=await files.LuuAsync(checkedFiles,tinNhan:messageId);
+            written = await files.LuuAsync(checkedFiles, tinNhan: messageId);
             db.Add(new SuKienChoXuLy { Id = Guid.NewGuid(), LoaiSuKien = "TinNhan", DuLieuToiThieu = System.Text.Json.JsonSerializer.Serialize(new { room = c.Id, target = messageId }), TaoLuc = DateTimeOffset.UtcNow, TrangThai = "ChoXuLy" });
-            await db.SaveChangesAsync();await tx.CommitAsync();
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
         }
-        catch{TepService.DonDep(written);throw;}
+        catch { TepService.DonDep(written); throw; }
     }
-    public async Task<Dictionary<Guid,List<TepDinhKem>>> TepTheoTinAsync(Guid room,List<Guid> ids)
+    public async Task<Dictionary<Guid, List<TepDinhKem>>> TepTheoTinAsync(Guid room, List<Guid> ids)
     {
         var visibleFrom = await BatDauXemAsync(room);
-        var rows=await (from f in db.Set<TepDinhKem>().AsNoTracking() join m in db.Set<TinNhan>() on f.TinNhanId equals (Guid?)m.Id where m.CuocHoiThoaiId==room&&m.GuiLuc>=visibleFrom&&ids.Contains(m.Id)&&(f.TrangThaiQuet=="Sach"||(files.ChoPhepTepChuaQuet&&f.TrangThaiQuet=="ChoQuet")) select f).OrderBy(f=>f.TaoLuc).ThenBy(f=>f.Id).ToListAsync();
-        return rows.GroupBy(f=>f.TinNhanId!.Value).ToDictionary(g=>g.Key,g=>g.ToList());
+        var rows = await (from f in db.Set<TepDinhKem>().AsNoTracking() join m in db.Set<TinNhan>() on f.TinNhanId equals (Guid?)m.Id where m.CuocHoiThoaiId == room && m.GuiLuc >= visibleFrom && ids.Contains(m.Id) && (f.TrangThaiQuet == "Sach" || (files.ChoPhepTepChuaQuet && f.TrangThaiQuet == "ChoQuet")) select f).OrderBy(f => f.TaoLuc).ThenBy(f => f.Id).ToListAsync();
+        return rows.GroupBy(f => f.TinNhanId!.Value).ToDictionary(g => g.Key, g => g.ToList());
     }
-    public async Task<(TepDinhKem File,string Path)> TaiTepAsync(Guid id)
+    public async Task<(TepDinhKem File, string Path)> TaiTepAsync(Guid id)
     {
-        var f=await db.Set<TepDinhKem>().AsNoTracking().SingleOrDefaultAsync(f=>f.Id==id&&f.TinNhanId!=null&&(f.TrangThaiQuet=="Sach"||(files.ChoPhepTepChuaQuet&&f.TrangThaiQuet=="ChoQuet")))??throw new LoiNghiepVu("Không tìm thấy tệp tin nhắn.",404);
-        var room=await db.Set<TinNhan>().Where(m=>m.Id==f.TinNhanId).Select(m=>(Guid?)m.CuocHoiThoaiId).SingleOrDefaultAsync()
-            ??throw new LoiNghiepVu("Tệp thuộc nội dung đã được ẩn.",404);
+        var f = await db.Set<TepDinhKem>().AsNoTracking().SingleOrDefaultAsync(f => f.Id == id && f.TinNhanId != null && (f.TrangThaiQuet == "Sach" || (files.ChoPhepTepChuaQuet && f.TrangThaiQuet == "ChoQuet"))) ?? throw new LoiNghiepVu("Không tìm thấy tệp tin nhắn.", 404);
+        var room = await db.Set<TinNhan>().Where(m => m.Id == f.TinNhanId).Select(m => (Guid?)m.CuocHoiThoaiId).SingleOrDefaultAsync()
+            ?? throw new LoiNghiepVu("Tệp thuộc nội dung đã được ẩn.", 404);
         var visibleFrom = await BatDauXemAsync(room);
-        Rules.Check(await db.Set<TinNhan>().AnyAsync(x=>x.Id==f.TinNhanId&&x.GuiLuc>=visibleFrom),"Bạn không được xem tệp thuộc lịch sử trước khi tham gia.",403);
-        return(f,files.DuongDan(f));
+        Rules.Check(await db.Set<TinNhan>().AnyAsync(x => x.Id == f.TinNhanId && x.GuiLuc >= visibleFrom), "Bạn không được xem tệp thuộc lịch sử trước khi tham gia.", 403);
+        return (f, files.DuongDan(f));
     }
     public async Task<Guid?> TheoLopAsync(Guid id)
     {

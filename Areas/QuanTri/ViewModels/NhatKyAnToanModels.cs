@@ -5,20 +5,47 @@ namespace EduConnect.Mvc.Areas.QuanTri.ViewModels;
 public sealed class NhatKyAnToanFilter
 {
     public int Trang { get; set; } = 1;
-    public string? Q { get; set; }
-    public string? Ip { get; set; }
-    public string? Nhom { get; set; }
-    public string? KetQua { get; set; }
-    public DateOnly? TuNgay { get; set; }
-    public DateOnly? DenNgay { get; set; }
+    public string? Q
+    {
+        get; set;
+    }
+    public string? Ip
+    {
+        get; set;
+    }
+    public string? Nhom
+    {
+        get; set;
+    }
+    public string? KetQua
+    {
+        get; set;
+    }
+    public DateOnly? TuNgay
+    {
+        get; set;
+    }
+    public DateOnly? DenNgay
+    {
+        get; set;
+    }
 }
 
 public sealed class NhatKyAnToanRow
 {
     public NhatKyAnToan BanGhi { get; set; } = null!;
-    public string? HoTen { get; set; }
-    public string? Email { get; set; }
-    public string? TaiKhoanDich { get; set; }
+    public string? HoTen
+    {
+        get; set;
+    }
+    public string? Email
+    {
+        get; set;
+    }
+    public string? TaiKhoanDich
+    {
+        get; set;
+    }
     public string TenSuKien => BanGhi.SuKien switch
     {
         "TaiKhoan.DangNhap" => "Đăng nhập",

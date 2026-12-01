@@ -147,7 +147,11 @@ public sealed class TaiKhoanController(TaiKhoanService accounts) : Controller
             return NoContent();
 
         var status = await accounts.LayTrangThaiXacMinhEmailAsync(address);
-        return Json(new { daXacMinh = status.DaXacMinh, giayCho = status.GiayCho });
+        return Json(new
+        {
+            daXacMinh = status.DaXacMinh,
+            giayCho = status.GiayCho
+        });
     }
 
     [AllowAnonymous, HttpGet]
@@ -156,7 +160,8 @@ public sealed class TaiKhoanController(TaiKhoanService accounts) : Controller
     [AllowAnonymous, HttpPost, EnableRateLimiting("account")]
     public async Task<IActionResult> GuiLaiXacMinhEmail(QuenMatKhauInput model)
     {
-        if (!ModelState.IsValid) return View(model);
+        if (!ModelState.IsValid)
+            return View(model);
         if (!accounts.CoTheGuiEmailTaiKhoan)
         {
             ModelState.AddModelError("", "Chưa thể gửi email lúc này. Bạn thử lại sau nhé.");

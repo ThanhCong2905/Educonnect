@@ -67,17 +67,27 @@ public sealed partial class BaoTriWorker(IServiceScopeFactory scopes, ILogger<Ba
                          && !db.Set<BuoiHoc>().Any(b => b.LichHocId == s.Id && b.GhiNhanLuc != null)
                          && !db.Set<ThongBao>().Any(n => n.LoaiThongBao == "NhacViec" && n.DoiTuongId == s.Id && n.NguoiNhanId == c.GiaSuId && n.NoiDungTomTat == message)
                          orderby s.KetThucLuc
-                         select new { s.Id, c.GiaSuId }).Take(200).ToListAsync(huy);
+                         select new
+                         {
+                             s.Id,
+                             c.GiaSuId
+                         }).Take(200).ToListAsync(huy);
         foreach (var item in due)
             notices.Tao(item.GiaSuId, "NhacViec", item.Id, message);
-        const string overdueMessage="Bài tập đã quá hạn và chưa có bài nộp.";
-        var overdue=await (from a in db.Set<BaiTapGiao>() join c in db.Set<LopHoc>() on a.LopHocId equals c.Id
-            where a.TrangThai=="DaGiao"&&c.TrangThai=="DangHoatDong"&&a.HanNopLuc<now
-                &&!db.Set<BaiTapNop>().Any(n=>n.BaiTapGiaoId==a.Id)
-                &&!db.Set<ThongBao>().Any(n=>n.DoiTuongId==a.Id&&n.NoiDungTomTat==overdueMessage)
-            orderby a.HanNopLuc select new { a.Id,a.LopHocId }).Take(100).ToListAsync(huy);
-        foreach(var item in overdue)
-            await notices.TaoChoLopAsync(item.LopHocId,"BaiTap",item.Id,overdueMessage);
+        const string overdueMessage = "Bài tập đã quá hạn và chưa có bài nộp.";
+        var overdue = await (from a in db.Set<BaiTapGiao>()
+                             join c in db.Set<LopHoc>() on a.LopHocId equals c.Id
+                             where a.TrangThai == "DaGiao" && c.TrangThai == "DangHoatDong" && a.HanNopLuc < now
+                                 && !db.Set<BaiTapNop>().Any(n => n.BaiTapGiaoId == a.Id)
+                                 && !db.Set<ThongBao>().Any(n => n.DoiTuongId == a.Id && n.NoiDungTomTat == overdueMessage)
+                             orderby a.HanNopLuc
+                             select new
+                             {
+                                 a.Id,
+                                 a.LopHocId
+                             }).Take(100).ToListAsync(huy);
+        foreach (var item in overdue)
+            await notices.TaoChoLopAsync(item.LopHocId, "BaiTap", item.Id, overdueMessage);
         await db.SaveChangesAsync(huy);
         await tx.CommitAsync(huy);
     }

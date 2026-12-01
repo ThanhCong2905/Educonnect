@@ -8,9 +8,18 @@ public sealed class NhuCauHauKiemRow
     public NhuCauHoc NhuCau { get; set; } = null!;
     public string HoTen { get; set; } = "";
     public string MonHoc { get; set; } = "";
-    public bool DangAn { get; set; }
-    public int BaoCaoCho { get; set; }
-    public int LuotDangGanDay { get; set; }
+    public bool DangAn
+    {
+        get; set;
+    }
+    public int BaoCaoCho
+    {
+        get; set;
+    }
+    public int LuotDangGanDay
+    {
+        get; set;
+    }
     public List<string> DauHieu { get; set; } = [];
 }
 
@@ -28,7 +37,10 @@ public sealed class NhuCauHauKiemViewModel
 
 public sealed class XuLyNhuCauViewModel
 {
-    public Guid Id { get; set; }
+    public Guid Id
+    {
+        get; set;
+    }
     [Required(ErrorMessage = "Tải lại nhu cầu trước khi xử lý.")]
     public string RowVersion { get; set; } = "";
     [Required, RegularExpression("YeuCauChinhSua|AnNoiDung")]

@@ -22,7 +22,8 @@ public sealed class NhuCauController(NhuCauService service, NguoiDungHienTaiServ
     {
         Rules.Check(state is "DangMo" or "DaDong" or "BanNhap", "Trạng thái nhu cầu không hợp lệ.");
         ViewData["SelectedNeedState"] = state;
-        if ((await current.HienTaiAsync()).LoaiNguoi == "GiaSu") return RedirectToAction("Sua", "HoSoGiaSu");
+        if ((await current.HienTaiAsync()).LoaiNguoi == "GiaSu")
+            return RedirectToAction("Sua", "HoSoGiaSu");
         ViewBag.Subjects = await service.MonTenAsync();
         ViewBag.Linked = await service.DaKetNoiAsync();
         ViewBag.Slots = await service.LichRanhAsync();
@@ -80,7 +81,10 @@ public sealed class NhuCauController(NhuCauService service, NguoiDungHienTaiServ
             if (result.ThanhCong)
             {
                 Success(vm.MaNhuCau.HasValue ? "Cập nhật nhu cầu thành công" : vm.BanNhap ? "Đã lưu nháp" : "Tạo nhu cầu thành công");
-                return RedirectToAction(nameof(Index), new { state = vm.BanNhap ? "BanNhap" : "DangMo" });
+                return RedirectToAction(nameof(Index), new
+                {
+                    state = vm.BanNhap ? "BanNhap" : "DangMo"
+                });
             }
             ModelState.AddModelError(result.Truong ?? "", result.ThongBao!);
         }

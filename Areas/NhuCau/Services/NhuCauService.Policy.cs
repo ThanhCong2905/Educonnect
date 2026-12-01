@@ -27,7 +27,8 @@ public sealed partial class NhuCauService
                 (candidate.KhuVuc, area), (candidate.PhuongXa, input.CoHocTrucTiep ? input.PhuongXa : null), (candidate.DiaChiChiTiet, address)
             }.All(pair => string.Equals(HoSoGiaSuService.ChuanHoa(pair.Item1).Normalize(),
                 HoSoGiaSuService.ChuanHoa(pair.Item2).Normalize(), StringComparison.OrdinalIgnoreCase));
-            if (!sameText || !candidate.CacMonHocId.ToHashSet().SetEquals(ids)) continue;
+            if (!sameText || !candidate.CacMonHocId.ToHashSet().SetEquals(ids))
+                continue;
             var slots = await db.Set<KhungGioRanh>().Where(x => x.NhuCauId == candidate.Id).ToListAsync(huy);
             var existing = slots.Select(x => (x.ThuTrongTuan, x.GioBatDau, x.GioKetThuc)).OrderBy(x => x.ThuTrongTuan).ThenBy(x => x.GioBatDau).ToArray();
             Rules.Check(!wanted.SequenceEqual(existing), "Bạn đã có nhu cầu cùng thông tin đang mở hoặc đã có lớp hoạt động. Hãy cập nhật nhu cầu đó.", 409);

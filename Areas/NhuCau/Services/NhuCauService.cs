@@ -71,9 +71,11 @@ public sealed partial class NhuCauService(AppDbContext db, NguoiDungHienTaiServi
         }
         var previous = m.Id == null ? null : await db.Set<NhuCauHoc>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == m.Id && x.ChuSoHuuId == user.Id, huy);
         var giuDong = previous != null && await DaCoLopDangHoatDongAsync(previous.Id, huy);
-        if (!giuDong) await KiemTraHanMucAsync(user.Id, m.BanNhap, previous?.Id, huy);
+        if (!giuDong)
+            await KiemTraHanMucAsync(user.Id, m.BanNhap, previous?.Id, huy);
         var posting = !giuDong && !m.BanNhap && previous?.TrangThai != "DangMo";
-        if (posting) await KiemTraLuotDangAsync(user.Id, huy);
+        if (posting)
+            await KiemTraLuotDangAsync(user.Id, huy);
         Rules.Check(!m.ChonMonKhac && m.MonHocIds.Distinct().Count() <= 1, "Mỗi nhu cầu chỉ chọn một môn trong danh sách.", field: nameof(m.MonHocId));
         var subjects = new List<int> { m.MonHocIds.Count == 1 ? m.MonHocIds[0] : m.MonHocId };
         Rules.Check(await db.Set<MonHoc>().CountAsync(x => subjects.Contains(x.Id) && x.DangSuDung, huy) == subjects.Count, "Môn học không hợp lệ.");
@@ -84,9 +86,11 @@ public sealed partial class NhuCauService(AppDbContext db, NguoiDungHienTaiServi
             m.TenNguoiHoc = null;
             m.TuoiNguoiHoc = null;
         }
-        if (!m.BanNhap && !giuDong) await KiemTraTrungAsync(m, user.Id, huy);
+        if (!m.BanNhap && !giuDong)
+            await KiemTraTrungAsync(m, user.Id, huy);
         var id = await LuuMotAsync(m, user, huy, giuDong);
-        if (posting) GhiLuotDang(id, user.Id, previous == null ? "Dang" : "MoLai", m.MaThaoTac);
+        if (posting)
+            GhiLuotDang(id, user.Id, previous == null ? "Dang" : "MoLai", m.MaThaoTac);
         var links = await db.Set<NhuCauMonHoc>().Where(x => x.NhuCauId == id).ToListAsync(huy);
         db.RemoveRange(links.Where(x => !subjects.Contains(x.MonHocId)));
         await db.SaveChangesAsync(huy);
@@ -144,14 +148,20 @@ public sealed partial class NhuCauService(AppDbContext db, NguoiDungHienTaiServi
     private async Task KiemTraDuLieuAsync(NhuCauInput m, NguoiThamGia u, CancellationToken huy, bool kiemTraTrungLich = true)
     {
         Rules.ValidateInput(m);
-        try { Rules.FeeCheck(m.HocPhiDuKien, m.DonViHocPhi); }
+        try
+        {
+            Rules.FeeCheck(m.HocPhiDuKien, m.DonViHocPhi);
+        }
         catch (LoiNghiepVu error) { throw new LoiNghiepVu(error.Message, error.Status) { Truong = string.IsNullOrEmpty(m.DonViHocPhi) ? nameof(m.DonViHocPhi) : nameof(m.HocPhiDuKien) }; }
-        Rules.Check(string.IsNullOrWhiteSpace(m.KhoiLop) || Enumerable.Range(1,12).Any(grade => m.KhoiLop == $"Lớp {grade}"), "Chọn khối lớp từ lớp 1 đến lớp 12.", field: nameof(m.KhoiLop));
+        Rules.Check(string.IsNullOrWhiteSpace(m.KhoiLop) || Enumerable.Range(1, 12).Any(grade => m.KhoiLop == $"Lớp {grade}"), "Chọn khối lớp từ lớp 1 đến lớp 12.", field: nameof(m.KhoiLop));
         Rules.Check(!m.CoHocTrucTiep || string.IsNullOrWhiteSpace(m.KhuVuc) || HoSoLuaChon.KhuVuc.Contains(m.KhuVuc), "Chọn tỉnh / thành phố trong danh sách.", field: nameof(m.KhuVuc));
         Rules.Check(!m.CoHocTrucTiep || DiaGioiHanhChinh.HopLe(m.KhuVuc, m.PhuongXa), "Chọn phường / xã thuộc tỉnh / thành phố đã chọn.", field: nameof(m.PhuongXa));
         if (!m.BanNhap || m.LichRanh.Count > 0)
         {
-            try { Rules.Slots(m.LichRanh); }
+            try
+            {
+                Rules.Slots(m.LichRanh);
+            }
             catch (LoiNghiepVu error) { throw new LoiNghiepVu(error.Message, error.Status) { Truong = nameof(m.LichRanh) }; }
         }
         var subject = await db.Set<MonHoc>().SingleOrDefaultAsync(x => x.Id == m.MonHocId && x.DangSuDung, huy)
@@ -170,9 +180,9 @@ public sealed partial class NhuCauService(AppDbContext db, NguoiDungHienTaiServi
             if (kiemTraTrungLich)
             {
                 var otherSlots = await (from slot in db.Set<KhungGioRanh>()
-                    join need in db.Set<NhuCauHoc>() on slot.NhuCauId equals need.Id
-                    where need.ChuSoHuuId == u.Id && need.TrangThai == "DangMo" && need.Id != m.Id
-                    select slot).ToListAsync(huy);
+                                        join need in db.Set<NhuCauHoc>() on slot.NhuCauId equals need.Id
+                                        where need.ChuSoHuuId == u.Id && need.TrangThai == "DangMo" && need.Id != m.Id
+                                        select slot).ToListAsync(huy);
                 Rules.Check(!m.LichRanh.Any(slot => otherSlots.Any(other => other.ThuTrongTuan == slot.ThuTrongTuan
                     && slot.GioBatDau < other.GioKetThuc && other.GioBatDau < slot.GioKetThuc)),
                     "Khung giờ này trùng với một nhu cầu đang mở của bạn. Hãy chọn giờ khác hoặc đóng nhu cầu cũ.", field: nameof(m.LichRanh));
@@ -217,7 +227,8 @@ public sealed partial class NhuCauService(AppDbContext db, NguoiDungHienTaiServi
         n.TenNguoiHoc = u.LoaiNguoi == "PhuHuynh" ? m.TenNguoiHoc : null;
         n.TuoiNguoiHoc = u.LoaiNguoi == "PhuHuynh" ? m.TuoiNguoiHoc : null;
         n.TrangThai = giuDong ? "DaDong" : m.BanNhap ? "BanNhap" : "DangMo";
-        if (giuDong) n.LyDoDong = "DaKetNoi";
+        if (giuDong)
+            n.LyDoDong = "DaKetNoi";
         if (!m.BanNhap && !giuDong)
         {
             n.XacNhanConNhuCauLuc = DateTimeOffset.UtcNow;
@@ -262,7 +273,8 @@ public sealed partial class NhuCauService(AppDbContext db, NguoiDungHienTaiServi
             n.NhacXacNhanLuc = null;
             n.LyDoDong = null;
         }
-        else n.LyDoDong = "ChuNhuCauDong";
+        else
+            n.LyDoDong = "ChuNhuCauDong";
         await db.SaveChangesAsync();
         await tx.CommitAsync();
     }

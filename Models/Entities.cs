@@ -16,14 +16,38 @@ public sealed class MonHoc
 }
 public sealed class HoSoGiaSu
 {
-    public Guid? MinhChungTrinhDoId { get; set; }
-    public Guid? MinhChungKinhNghiemId { get; set; }
-    public bool DangHienThi { get; set; }
-    public bool DayTrucTuyen { get; set; }
-    public bool DayTrucTiep { get; set; }
-    public DateTimeOffset? GuiDuyetLuc { get; set; }
-    public DateTimeOffset? DuyetLuc { get; set; }
-    public Guid? NguoiDuyetId { get; set; }
+    public Guid? MinhChungTrinhDoId
+    {
+        get; set;
+    }
+    public Guid? MinhChungKinhNghiemId
+    {
+        get; set;
+    }
+    public bool DangHienThi
+    {
+        get; set;
+    }
+    public bool DayTrucTuyen
+    {
+        get; set;
+    }
+    public bool DayTrucTiep
+    {
+        get; set;
+    }
+    public DateTimeOffset? GuiDuyetLuc
+    {
+        get; set;
+    }
+    public DateTimeOffset? DuyetLuc
+    {
+        get; set;
+    }
+    public Guid? NguoiDuyetId
+    {
+        get; set;
+    }
     public Guid Id
     {
         get; set;
@@ -37,8 +61,16 @@ public sealed class HoSoGiaSu
     public string KinhNghiem { get; set; } = "";
     public string MoTa { get; set; } = "";
     public string KhuVuc { get; set; } = "";
-    [StringLength(256)] public string? PhuongXa { get; set; }
-    [StringLength(500)] public string? DiaChiChiTiet { get; set; }
+    [StringLength(256)]
+    public string? PhuongXa
+    {
+        get; set;
+    }
+    [StringLength(500)]
+    public string? DiaChiChiTiet
+    {
+        get; set;
+    }
     public string TrangThaiDuyet { get; set; } = "";
     public string? LyDoTuChoi
     {
@@ -48,11 +80,26 @@ public sealed class HoSoGiaSu
 }
 public sealed class HoSoGiaSuMonDay
 {
-    public long? MatNaKhoi { get; set; }
-    public long PhanKhoaHoc { get; set; }
-    public Guid? MinhChungId { get; set; }
-    public decimal? HocPhiDeXuat { get; set; }
-    public string? DonViHocPhi { get; set; }
+    public long? MatNaKhoi
+    {
+        get; set;
+    }
+    public long PhanKhoaHoc
+    {
+        get; set;
+    }
+    public Guid? MinhChungId
+    {
+        get; set;
+    }
+    public decimal? HocPhiDeXuat
+    {
+        get; set;
+    }
+    public string? DonViHocPhi
+    {
+        get; set;
+    }
     public Guid HoSoGiaSuId
     {
         get; set;
@@ -65,15 +112,33 @@ public sealed class HoSoGiaSuMonDay
 }
 public sealed class NhuCauMonHoc
 {
-    public Guid NhuCauId { get; set; }
-    public int MonHocId { get; set; }
+    public Guid NhuCauId
+    {
+        get; set;
+    }
+    public int MonHocId
+    {
+        get; set;
+    }
 }
 public sealed class NhuCauHoc
 {
-    public byte PhanKhoaHoc { get; set; }
-    public DateTimeOffset? XacNhanConNhuCauLuc { get; set; }
-    public DateTimeOffset? NhacXacNhanLuc { get; set; }
-    public string? LyDoDong { get; set; }
+    public byte PhanKhoaHoc
+    {
+        get; set;
+    }
+    public DateTimeOffset? XacNhanConNhuCauLuc
+    {
+        get; set;
+    }
+    public DateTimeOffset? NhacXacNhanLuc
+    {
+        get; set;
+    }
+    public string? LyDoDong
+    {
+        get; set;
+    }
     public List<NhuCauMonHoc> MonHocs { get; set; } = [];
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public IEnumerable<int> CacMonHocId => MonHocs.Select(x => x.MonHocId).Append(MonHocId).Distinct();
@@ -111,7 +176,11 @@ public sealed class NhuCauHoc
     {
         get; set;
     }
-    [StringLength(256)] public string? PhuongXa { get; set; }
+    [StringLength(256)]
+    public string? PhuongXa
+    {
+        get; set;
+    }
     public string? DiaChiChiTiet
     {
         get; set;
@@ -164,7 +233,10 @@ public sealed class KhungGioRanh
 }
 public sealed class YeuCauKetNoiLopHoc
 {
-    public string? TenNguoiHoc { get; set; }
+    public string? TenNguoiHoc
+    {
+        get; set;
+    }
     public Guid Id
     {
         get; set;
@@ -254,7 +326,10 @@ public sealed class YeuCauKetNoiLopHoc
 }
 public sealed class YeuCauHuyKetNoi
 {
-    public Guid? NguoiPhanHoiId { get; set; }
+    public Guid? NguoiPhanHoiId
+    {
+        get; set;
+    }
     public Guid Id
     {
         get; set;
@@ -341,9 +416,18 @@ public sealed class TinNhan
 }
 public sealed class LopHoc
 {
-    public Guid? HocSinhLienKetId { get; set; }
-    public DateTimeOffset? KetThucLuc { get; set; }
-    public string? CachKetThuc { get; set; }
+    public Guid? HocSinhLienKetId
+    {
+        get; set;
+    }
+    public DateTimeOffset? KetThucLuc
+    {
+        get; set;
+    }
+    public string? CachKetThuc
+    {
+        get; set;
+    }
     public Guid Id
     {
         get; set;
@@ -402,9 +486,18 @@ public sealed class LopHoc
 }
 public sealed class ThanhVienLopHoc
 {
-    public Guid? LienKetId { get; set; }
-    public bool ChoPhepNopBai { get; set; }
-    public DateTimeOffset? DongYThamGiaLuc { get; set; }
+    public Guid? LienKetId
+    {
+        get; set;
+    }
+    public bool ChoPhepNopBai
+    {
+        get; set;
+    }
+    public DateTimeOffset? DongYThamGiaLuc
+    {
+        get; set;
+    }
     public Guid Id
     {
         get; set;
@@ -473,10 +566,22 @@ public sealed class LichHoc
 public sealed class BuoiHoc
 {
     public string TrangThai { get; set; } = "DuKien";
-    public bool CanHocBu { get; set; }
-    public string? LyDoNghi { get; set; }
-    public Guid? NguoiThongBaoNghiId { get; set; }
-    public DateTimeOffset? ThongBaoNghiLuc { get; set; }
+    public bool CanHocBu
+    {
+        get; set;
+    }
+    public string? LyDoNghi
+    {
+        get; set;
+    }
+    public Guid? NguoiThongBaoNghiId
+    {
+        get; set;
+    }
+    public DateTimeOffset? ThongBaoNghiLuc
+    {
+        get; set;
+    }
     public Guid Id
     {
         get; set;
@@ -610,7 +715,10 @@ public sealed class GiaSu
 }
 public sealed class TepDinhKem
 {
-    public Guid? BaoCaoViPhamId { get; set; }
+    public Guid? BaoCaoViPhamId
+    {
+        get; set;
+    }
     public Guid Id
     {
         get; set;

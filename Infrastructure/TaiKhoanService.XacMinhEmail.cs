@@ -26,11 +26,13 @@ public sealed partial class TaiKhoanService
 
     public async Task GuiLaiXacMinhEmailAsync(string address)
     {
-        if (!CoTheGuiEmailTaiKhoan) return;
+        if (!CoTheGuiEmailTaiKhoan)
+            return;
         var normalized = users.NormalizeEmail(address.Trim());
         var id = await db.Users.AsNoTracking().Where(user => user.NormalizedEmail == normalized)
             .Select(user => (Guid?)user.Id).SingleOrDefaultAsync();
-        if (id == null) return;
+        if (id == null)
+            return;
 
         TaiKhoan? account;
         await using (var tx = await db.Database.BeginTransactionAsync())
@@ -42,7 +44,8 @@ public sealed partial class TaiKhoanService
 
             var claim = await db.UserClaims.SingleOrDefaultAsync(c => c.UserId == id.Value && c.ClaimType == LanThuGuiXacMinh);
             var now = DateTimeOffset.UtcNow;
-            if (SoGiayCho(claim?.ClaimValue, now) > 0) return;
+            if (SoGiayCho(claim?.ClaimValue, now) > 0)
+                return;
             if (claim == null)
                 db.UserClaims.Add(new IdentityUserClaim<Guid> { UserId = id.Value, ClaimType = LanThuGuiXacMinh, ClaimValue = now.ToString("O") });
             else
@@ -75,7 +78,10 @@ public sealed partial class TaiKhoanService
     public async Task<bool> XacMinhEmailAsync(Guid id, string encodedToken)
     {
         string token;
-        try { token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(encodedToken)); }
+        try
+        {
+            token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(encodedToken));
+        }
         catch (FormatException) { return false; }
 
         var user = await users.FindByIdAsync(id.ToString("D"));

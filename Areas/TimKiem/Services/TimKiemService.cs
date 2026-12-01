@@ -12,18 +12,21 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
     private readonly HoSoCongKhaiQuery profiles = new(db);
     public IQueryable<HoSoGiaSu> HoSoCongKhai() => profiles.CongKhai();
     internal static IQueryable<UngVienViewModel> NhuCauCongKhai(AppDbContext db) => from n in db.Set<NhuCauHoc>()
-                                                             join u in db.Set<NguoiThamGia>() on n.ChuSoHuuId equals u.Id
-                                                             join account in db.Users on u.Id equals account.Id
-                                                             join m in db.Set<MonHoc>() on n.MonHocId equals m.Id
-                                                             where n.LoaiNhuCau == "TimGiaSu" && n.TrangThai == "DangMo" && !db.Set<BienPhapQuanTri>().Any(b => b.LoaiDoiTuong == "NhuCauHoc" && b.DoiTuongId == n.Id && b.GoLuc == null && b.Loai == "AnNoiDung") && (u.LoaiNguoi == "HocSinh" || u.LoaiNguoi == "PhuHuynh")
-                                                             select new NhuCauCongKhaiViewModel { AnhDaiDienUrl = account.AnhDaiDien == null ? null : "/TaiKhoan/Anh/" + account.Id, Id = n.Id, ChuSoHuuId = u.Id, HoTen = u.HoTen, LoaiNguoi = u.LoaiNguoi, TenMon = m.TenMon, MonHocId = m.Id, KhoiLop = n.KhoiLop, PhanKhoaHoc = n.PhanKhoaHoc, MucTieu = n.MucTieu, HinhThucHoc = n.HinhThucHoc, KhuVuc = n.KhuVuc, PhuongXa = n.PhuongXa, HocPhiDuKien = n.HocPhiDuKien, DonViHocPhi = n.DonViHocPhi, TaoLuc = n.TaoLuc };
+                                                                                    join u in db.Set<NguoiThamGia>() on n.ChuSoHuuId equals u.Id
+                                                                                    join account in db.Users on u.Id equals account.Id
+                                                                                    join m in db.Set<MonHoc>() on n.MonHocId equals m.Id
+                                                                                    where n.LoaiNhuCau == "TimGiaSu" && n.TrangThai == "DangMo" && !db.Set<BienPhapQuanTri>().Any(b => b.LoaiDoiTuong == "NhuCauHoc" && b.DoiTuongId == n.Id && b.GoLuc == null && b.Loai == "AnNoiDung") && (u.LoaiNguoi == "HocSinh" || u.LoaiNguoi == "PhuHuynh")
+                                                                                    select new NhuCauCongKhaiViewModel { AnhDaiDienUrl = account.AnhDaiDien == null ? null : "/TaiKhoan/Anh/" + account.Id, Id = n.Id, ChuSoHuuId = u.Id, HoTen = u.HoTen, LoaiNguoi = u.LoaiNguoi, TenMon = m.TenMon, MonHocId = m.Id, KhoiLop = n.KhoiLop, PhanKhoaHoc = n.PhanKhoaHoc, MucTieu = n.MucTieu, HinhThucHoc = n.HinhThucHoc, KhuVuc = n.KhuVuc, PhuongXa = n.PhuongXa, HocPhiDuKien = n.HocPhiDuKien, DonViHocPhi = n.DonViHocPhi, TaoLuc = n.TaoLuc };
     private async Task ApDungTenMonThuongGoiAsync(BoLocTimKiemViewModel filter, CancellationToken huy)
     {
-        if (filter.MonHocId.HasValue || filter.MonHocIds.Count != 0 || filter.PhanKhoaHoc.HasValue || filter.TuKhoa is null) return;
+        if (filter.MonHocId.HasValue || filter.MonHocIds.Count != 0 || filter.PhanKhoaHoc.HasValue || filter.TuKhoa is null)
+            return;
         var keyword = filter.TuKhoa.Trim().ToLowerInvariant().Replace("hoá", "hóa");
         var separator = keyword.LastIndexOf(" lớp ", StringComparison.Ordinal);
-        if (separator < 0 || !int.TryParse(keyword.AsSpan(separator + 5), out var grade) || grade is < 6 or > 12) return;
-        if (filter.KhoiLop != null && PhamViMonHoc.DocKhoi(filter.KhoiLop) != grade) return;
+        if (separator < 0 || !int.TryParse(keyword.AsSpan(separator + 5), out var grade) || grade is < 6 or > 12)
+            return;
+        if (filter.KhoiLop != null && PhamViMonHoc.DocKhoi(filter.KhoiLop) != grade)
+            return;
         var part = keyword[..separator] switch
         {
             "lý" or "lí" or "vật lý" or "vật lí" => 1,
@@ -31,12 +34,14 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
             "sinh" or "sinh học" => 3,
             _ => 0
         };
-        if (part == 0) return;
+        if (part == 0)
+            return;
         var candidates = await db.Set<MonHoc>().Where(x => x.DangSuDung).OrderBy(x => x.Id).ToListAsync(huy);
         var subject = candidates.FirstOrDefault(x => grade <= 9 ? PhamViMonHoc.LaKhoaHocTuNhien(x.TenMon) : PhamViMonHoc.Khoi(x.TenMon) == (10, 12)
             && (x.TenMon.Equals(PhamViMonHoc.TenPhan[part - 1], StringComparison.OrdinalIgnoreCase)
                 || part == 1 && x.TenMon.Equals("Vật Lý", StringComparison.OrdinalIgnoreCase)));
-        if (subject == null) return;
+        if (subject == null)
+            return;
         filter.MonHocId = subject.Id;
         filter.KhoiLop = $"Lớp {grade}";
         filter.PhanKhoaHoc = grade <= 9 ? part : null;
@@ -112,7 +117,8 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
             Rules.Check(grade == 0 || grade >= from && grade <= to, "Môn học không phù hợp với khối lớp.", field: nameof(f.MonHocId));
             Rules.Check(f.PhanKhoaHoc == null || PhamViMonHoc.LaKhoaHocTuNhien(subjectName!), "Bộ lọc phần kiến thức áp dụng cho Khoa học tự nhiên.", field: nameof(f.PhanKhoaHoc));
         }
-        else Rules.Check(f.PhanKhoaHoc == null, "Chọn môn Khoa học tự nhiên trước.", field: nameof(f.PhanKhoaHoc));
+        else
+            Rules.Check(f.PhanKhoaHoc == null, "Chọn môn Khoa học tự nhiên trước.", field: nameof(f.PhanKhoaHoc));
         Rules.Check(DiaGioiHanhChinh.HopLe(f.KhuVuc, f.PhuongXa), "Chọn phường / xã thuộc tỉnh / thành phố đã chọn.", field: nameof(f.PhuongXa));
         Rules.Check(f.Trang is >= 1 and <= 100000, "Trang không hợp lệ.");
         Rules.Check(f.HocPhiToiDa == null || (f.HocPhiToiDa >= 0 && f.HocPhiToiDa <= 9999999999999999m && decimal.Truncate(f.HocPhiToiDa.Value) == f.HocPhiToiDa), "Học phí tối đa phải là số VND nguyên không âm.", field: nameof(f.HocPhiToiDa));
@@ -134,7 +140,8 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
         if (!needs)
         {
             var q = LocHoSo(f);
-            if (personal) q = q.Where(h => matching.Contains(h.Id));
+            if (personal)
+                q = q.Where(h => matching.Contains(h.Id));
             if (stars.HasValue)
                 q = q.Where(h => publicReviews.Where(r => r.NguoiNhanId == h.GiaSuId).Average(r => (decimal?)r.SoSao) >= stars.Value);
             var total = await q.CountAsync(huy);
@@ -184,7 +191,8 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
         Rules.Check(f.ThuTrongTuan == null || f.ThuTrongTuan <= 6, "Thứ không hợp lệ.");
         Rules.Check(f.GioBatDau == null || f.GioKetThuc == null || f.GioBatDau < f.GioKetThuc, "Giờ bắt đầu phải trước giờ kết thúc.");
         var n = NhuCauCongKhai(db);
-        if (me != null) n = n.Where(x => x.ChuSoHuuId != me.Id);
+        if (me != null)
+            n = n.Where(x => x.ChuSoHuuId != me.Id);
         if (!string.IsNullOrWhiteSpace(f.TuKhoa))
             n = n.Where(x => x.HoTen.Contains(f.TuKhoa) || (x.TenMon.Contains(f.TuKhoa) || db.Set<NhuCauMonHoc>().Any(d => d.NhuCauId == x.Id && db.Set<MonHoc>().Any(m => m.Id == d.MonHocId && m.TenMon.Contains(f.TuKhoa)))) || (x.MucTieu != null && x.MucTieu.Contains(f.TuKhoa)));
         var subjectIds = f.MonHocIds.Concat(f.MonHocId.HasValue ? [f.MonHocId.Value] : Array.Empty<int>()).Distinct().ToList();
@@ -209,7 +217,8 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
             n = n.Where(x => db.Set<KhungGioRanh>().Any(s => s.NhuCauId == x.Id && (f.ThuTrongTuan == null || s.ThuTrongTuan == f.ThuTrongTuan) && (f.GioBatDau == null || s.GioBatDau <= f.GioBatDau) && (f.GioKetThuc == null || s.GioKetThuc >= f.GioKetThuc)));
         if (f.SapXep is "HocPhiTang" or "HocPhiGiam")
             n = n.Where(x => x.HocPhiDuKien != null && x.DonViHocPhi == f.DonViHocPhi);
-        if (personal) n = n.Where(x => matching.Contains(x.Id));
+        if (personal)
+            n = n.Where(x => matching.Contains(x.Id));
         if (stars.HasValue)
             n = n.Where(x => publicReviews.Where(r => r.NguoiNhanId == x.ChuSoHuuId).Average(r => (decimal?)r.SoSao) >= stars.Value);
         var count = await n.CountAsync(huy);
@@ -238,7 +247,8 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
     }
     private async Task DiemNguoiDangAsync(List<UngVienViewModel> rows, CancellationToken huy = default)
     {
-        if (rows.Count == 0) return;
+        if (rows.Count == 0)
+            return;
         var owners = rows.Select(row => row.ChuSoHuuId).Distinct().ToList();
         var ratings = await EduConnect.Mvc.Areas.DanhGia.Services.DanhGiaDoiTacService.CongKhai(db)
             .Where(review => owners.Contains(review.NguoiNhanId))
@@ -247,7 +257,8 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
             .ToDictionaryAsync(group => group.Id, huy);
         foreach (var row in rows)
         {
-            if (!ratings.TryGetValue(row.ChuSoHuuId, out var rating)) continue;
+            if (!ratings.TryGetValue(row.ChuSoHuuId, out var rating))
+                continue;
             row.DiemDanhGia = rating.Rating;
             row.SoDanhGia = rating.Count;
         }
@@ -346,11 +357,18 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
             var subjects = await (from profile in db.Set<HoSoGiaSu>()
                                   join subject in db.Set<HoSoGiaSuMonDay>() on profile.Id equals subject.HoSoGiaSuId
                                   where profile.GiaSuId == viewer.Id
-                                  select new { subject, profile.KhuVuc, profile.PhuongXa, profile.DayTrucTiep })
+                                  select new
+                                  {
+                                      subject,
+                                      profile.KhuVuc,
+                                      profile.PhuongXa,
+                                      profile.DayTrucTiep
+                                  })
                 .AsNoTracking().ToListAsync(token);
             var taught = subjects.ToLookup(x => x.subject.MonHocId);
             var ids = taught.Select(x => x.Key).ToArray();
-            if (ids.Length == 0) return ranks;
+            if (ids.Length == 0)
+                return ranks;
             var candidates = NhuCauCongKhai(db).Where(x => x.ChuSoHuuId != viewer.Id && ids.Contains(x.MonHocId))
                 .Select(x => new { x.Id, x.MonHocId, x.KhoiLop, x.PhanKhoaHoc, x.HinhThucHoc, x.KhuVuc, x.PhuongXa });
             await foreach (var need in candidates.AsAsyncEnumerable().WithCancellation(token))
@@ -365,12 +383,22 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
             .ToListAsync(token);
         var wanted = ownNeeds.SelectMany(need => need.CacMonHocId.Select(id => new { id, need })).ToLookup(x => x.id);
         var wantedIds = wanted.Select(x => x.Key).ToArray();
-        if (wantedIds.Length == 0) return ranks;
+        if (wantedIds.Length == 0)
+            return ranks;
         var tutors = from profile in HoSoCongKhai()
                      join subject in db.Set<HoSoGiaSuMonDay>() on profile.Id equals subject.HoSoGiaSuId
                      where wantedIds.Contains(subject.MonHocId)
-                     select new { profile.Id, profile.KhuVuc, profile.PhuongXa, profile.DayTrucTiep, subject.MonHocId,
-                         subject.PhamViDay, subject.MatNaKhoi, subject.PhanKhoaHoc };
+                     select new
+                     {
+                         profile.Id,
+                         profile.KhuVuc,
+                         profile.PhuongXa,
+                         profile.DayTrucTiep,
+                         subject.MonHocId,
+                         subject.PhamViDay,
+                         subject.MatNaKhoi,
+                         subject.PhanKhoaHoc
+                     };
         await foreach (var tutor in tutors.AsAsyncEnumerable().WithCancellation(token))
         {
             var rank = wanted[tutor.MonHocId].Max(x => XepMuc(x.need.KhoiLop, x.need.PhanKhoaHoc,
@@ -387,8 +415,10 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
         var grade = PhamViMonHoc.DocKhoi(khoiLop);
         var gradeMatches = grade != 0 && (matNaKhoi.HasValue || HoSoLuaChon.LopDay(phamViDay).Contains(khoiLop)) &&
             PhamViMonHoc.PhuHop(grade, phanKhoaHoc, matNaKhoi, phanDay);
-        if (!gradeMatches) return 1;
-        if (hinhThucHoc is not ("TrucTiep" or "CaHai") || !dayTrucTiep || !CungDiaGioi(khuVucHoc, khuVucDay)) return 2;
+        if (!gradeMatches)
+            return 1;
+        if (hinhThucHoc is not ("TrucTiep" or "CaHai") || !dayTrucTiep || !CungDiaGioi(khuVucHoc, khuVucDay))
+            return 2;
         return CungDiaGioi(phuongHoc, phuongDay) ? 4 : 3;
     }
 
@@ -402,10 +432,18 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
             row.MucPhuHop = matches.GetValueOrDefault(row.Id);
             switch (matches.GetValueOrDefault(row.Id))
             {
-                case 1: row.LyDo = ["Trùng môn"]; break;
-                case 2: row.LyDo = ["Trùng môn và khối lớp"]; break;
-                case 3: row.LyDo = ["Trùng môn, khối lớp và tỉnh/thành"]; break;
-                case 4: row.LyDo = ["Trùng môn, khối lớp và phường/xã"]; break;
+                case 1:
+                    row.LyDo = ["Trùng môn"];
+                    break;
+                case 2:
+                    row.LyDo = ["Trùng môn và khối lớp"];
+                    break;
+                case 3:
+                    row.LyDo = ["Trùng môn, khối lớp và tỉnh/thành"];
+                    break;
+                case 4:
+                    row.LyDo = ["Trùng môn, khối lớp và phường/xã"];
+                    break;
             }
         }
     }

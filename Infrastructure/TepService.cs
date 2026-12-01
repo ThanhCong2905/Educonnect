@@ -164,14 +164,16 @@ public sealed class TepService(AppDbContext db, NguoiDungHienTaiService current,
             while (used < response.Length)
             {
                 var read = await stream.ReadAsync(response.AsMemory(used), timeout.Token);
-                if (read == 0) break;
+                if (read == 0)
+                    break;
                 var end = Array.IndexOf(response, (byte)0, used, read);
                 if (end >= 0)
                 {
                     var result = Encoding.UTF8.GetString(response, 0, end);
                     Rules.Check(!result.EndsWith(" FOUND", StringComparison.Ordinal),
                         "Tệp bị từ chối vì không an toàn.", field: "Files");
-                    if (result == "stream: OK") return true;
+                    if (result == "stream: OK")
+                        return true;
                     break;
                 }
                 used += read;
