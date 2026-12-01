@@ -1,0 +1,24 @@
+@model Guid
+@inject EduConnect.Mvc.Areas.DanhGia.Services.DanhGiaDoiTacService Reviews
+@{ var summary = await Reviews.LayAsync(Model, noiBat: true); }
+<partial name="_PhanBoDanhGia" model="summary" />
+@if (summary.DanhGia.Items.Count > 0)
+{
+    <div class="review-list">
+        @foreach (var review in summary.DanhGia.Items)
+        {
+            <article class="review-entry" data-review-id="@review.Id">
+                <div class="review-entry-heading">
+                    <partial name="_SaoDanhGia" model="@((decimal)review.SoSao)" />
+                    <time datetime="@review.GuiLuc.ToString("O")">@Rules.Date(review.GuiLuc)</time>
+                </div>
+                <p class="pre">@review.NhanXet</p>
+                @if (!string.IsNullOrWhiteSpace(review.PhanHoi))
+                {
+                    <div class="review-reply"><strong>Phản hồi</strong><p class="pre">@review.PhanHoi</p></div>
+                }
+            </article>
+        }
+    </div>
+    <a class="btn btn-outline-primary mt-3" asp-area="DanhGia" asp-controller="DoiTac" asp-action="ChiTiet" asp-route-id="@Model">Xem tất cả @summary.DanhGia.Total đánh giá</a>
+}

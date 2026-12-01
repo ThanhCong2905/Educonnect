@@ -1,0 +1,80 @@
+@model List<TinNhan>
+@inject NguoiDungHienTaiService Current
+@{
+    ViewData["Title"] = "Tin nhắn";
+    var inClass = ViewBag.InClass is true;
+    var canSend = ViewBag.CanSend is true;
+    var me = await Current.HienTaiAsync();
+    var people = await Current.DanhSachAsync();
+    var conversations = (List<CuocHoiThoai>)ViewBag.Conversations;
+    var c = (CuocHoiThoai?)ViewBag.Conversation;
+    var attachments=(Dictionary<Guid,List<TepDinhKem>>)ViewBag.Attachments;
+    var partnerId = c == null ? null : (c.GiaSuId == me.Id ? c.BenHocId : c.GiaSuId);
+    var partner = people.FirstOrDefault(x => x.Id == partnerId)?.HoTen ?? "Người liên hệ";
+}
+<div id="chat-content" class="@(inClass ? "in-class-chat" : null)" data-ajax-page="chat" data-chat-id="@c?.Id" data-chat-page="@ViewBag.Page" data-message-query="@ViewBag.MessageQuery" data-chat-feed="@Url.Action("DuLieu")">
+<h1>@(inClass ? "Tin nhắn trong lớp" : "Tin nhắn riêng")</h1>
+<div class="@(inClass ? "class-chat-layout" : "chat-layout")">
+@if (!inClass)
+{
+    <aside class="card chat-sidebar">
+        <form method="get" class="conversation-search"><label>Tìm người liên hệ<input class="form-control" name="q" value="@ViewBag.Query" placeholder="Nhập tên..."></label><button class="btn btn-outline-primary" aria-label="Tìm cuộc hội thoại">Tìm</button></form>
+        <nav class="conversation-list" aria-label="Cuộc hội thoại">
+        @foreach (var room in conversations)
+        {
+            var name = people.FirstOrDefault(x => x.Id == (room.GiaSuId == me.Id ? room.BenHocId : room.GiaSuId))?.HoTen ?? "Người liên hệ";
+            <a class="@(room.Id == c?.Id ? "selected" : "")" asp-action="Index" asp-route-id="@room.Id"><span class="avatar" aria-hidden="true">@name[..1]</span><span><strong>@name</strong></span></a>
+        }
+        @if (conversations.Count == 0) { <p class="muted p-3">Chưa có cuộc hội thoại.</p> }
+        </nav>
+    </aside>
+}
+<section class="card chat-panel">
+@if (c != null)
+{
+    <div class="chat-header"><div class="person"><span class="avatar" aria-hidden="true">@(inClass ? "L" : partner[..1])</span><div><h2>@(inClass ? "Trao đổi trong lớp" : partner)</h2></div></div>
+        @if (c.LopHocId != null) { <a class="btn btn-outline-primary" asp-controller="LopHoc" asp-action="ChiTiet" asp-route-id="@c.LopHocId">Về lớp →</a> }
+        else if (partnerId is Guid accountId)
+        {
+            <a class="report-icon" aria-label="Báo cáo vi phạm tài khoản" title="Báo cáo vi phạm" data-modal href="/QuanTri/BaoCaoViPham/Gui?loaiDoiTuong=TaiKhoan&doiTuongId=@accountId"></a>
+        }
+    </div>
+    <form method="get" asp-action="@(inClass ? "Lop" : "Index")" class="inline chat-search"><input name="id" value="@c.Id" type="hidden"><input class="form-control" name="message" value="@ViewBag.MessageQuery" aria-label="Tìm nội dung tin nhắn" placeholder="Tìm trong cuộc trò chuyện"><button class="btn btn-outline-primary">Tìm</button></form>
+    <div class="chat-stream" role="log" aria-label="Nội dung cuộc trò chuyện" aria-live="off">
+        <div class="chat-history"><button type="button" class="btn btn-outline-primary btn-sm" data-chat-older hidden="@(Model.Count < 50)">Xem tin nhắn trước</button><span class="muted" data-chat-history-status role="status"></span></div>
+        <div class="chat-messages">
+        @foreach (var m in Model)
+        {
+            <article data-message-id="@m.Id" class="bubble @(m.NguoiGuiId == me.Id ? "mine" : "")"><small>@people.FirstOrDefault(x => x.Id == m.NguoiGuiId)?.HoTen</small>@if(!string.IsNullOrEmpty(m.NoiDung)){<p class="pre">@m.NoiDung</p>}<partial name="_Attachments" model="@(attachments.GetValueOrDefault(m.Id,[]))"/><time>@Rules.Date(m.GuiLuc)</time>@if(m.NguoiGuiId!=me.Id){<a data-modal class="report-icon message-report" aria-label="Báo cáo vi phạm tin nhắn" title="Báo cáo vi phạm" href="/QuanTri/BaoCaoViPham/Gui?loaiDoiTuong=TinNhan&doiTuongId=@m.Id"></a>}</article>
+        }
+        @if (Model.Count == 0) { <div class="chat-empty"><strong>@(string.IsNullOrWhiteSpace((string?)ViewBag.MessageQuery) ? "Bắt đầu cuộc trò chuyện" : "Không tìm thấy tin nhắn")</strong><p class="muted">@(string.IsNullOrWhiteSpace((string?)ViewBag.MessageQuery) ? "Gửi lời chào và trao đổi về việc học tại đây." : "Thử tìm bằng từ khóa khác.")</p></div> }
+        </div>
+    </div>
+    <button type="button" class="btn btn-outline-primary new-messages" data-new-messages hidden>Tin nhắn mới ↓</button>
+
+    <form method="post" asp-action="Gui" enctype="multipart/form-data" class="compose" data-chat-send hidden="@(!canSend)">
+        <input name="MaHoiThoai" value="@c.Id" type="hidden">
+        <input name="MaThaoTac" value="@Guid.NewGuid()" type="hidden">
+        <ul class="chat-file-selection" data-chat-file-selection aria-label="Tệp đã chọn" aria-live="polite"></ul>
+        <div class="chat-compose-row">
+            <div class="chat-attach">
+                <input id="chat-files" class="visually-hidden" type="file" name="Files" multiple
+                       accept=".pdf,.jpg,.jpeg,.png,.docx" data-chat-files aria-describedby="chat-file-help">
+                <label for="chat-files" class="btn btn-outline-primary chat-attach-button" title="Đính kèm tệp hoặc ảnh">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11.5-8.4 8.4a5 5 0 0 1-7.1-7.1l9-9a3.5 3.5 0 0 1 5 5l-9.1 9.1a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+                    <span class="visually-hidden">Đính kèm tệp hoặc ảnh</span>
+                </label>
+            </div>
+            <textarea class="form-control" name="NoiDung" maxlength="10000" rows="1"
+                      aria-label="Nội dung tin nhắn" placeholder="Viết tin nhắn…"></textarea>
+            <button type="submit" class="btn btn-primary">Gửi ↑</button>
+        </div>
+        <span id="chat-file-help" class="visually-hidden">Tối đa 5 tệp, 10 MB mỗi tệp. Hỗ trợ PDF, JPG, PNG và DOCX.</span>
+    </form>
+    <p class="chat-readonly muted p-3" hidden="@canSend">Bạn có thể đọc cuộc trò chuyện. Quyền gửi tin phụ thuộc quyền thành viên và trạng thái lớp.</p>
+}
+else
+{
+    <div class="empty">Chấp nhận liên hệ để bắt đầu trò chuyện riêng.</div>
+}
+</section></div></div>

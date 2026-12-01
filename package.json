@@ -1,0 +1,10 @@
+{
+  "name": "educonnect-mvc-browser-tests",
+  "private": true,
+  "scripts": {
+    "test:browser": "node tests/Authentication/browser.cjs",
+    "test:workflow": "node tests/full-system.cjs"
+  },
+  "devDependencies": { "playwright": "1.64.1" },
+  "dependencies": { "@microsoft/signalr": "10.0.0" }
+}

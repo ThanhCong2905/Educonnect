@@ -1,0 +1,19 @@
+@model UngVienViewModel
+<div class="need-summary">
+    <div class="chips">
+        <span>@Model.TenMon</span>
+        @if (Model.PhanKhoaHoc != 0)
+        {
+            <span>@(Model.PhanKhoaHoc == 7 ? "Toàn bộ môn" : PhamViMonHoc.MoTaPhan(Model.PhanKhoaHoc))</span>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.KhoiLop))
+        {
+            <span>@(int.TryParse(Model.KhoiLop, out _) ? "Lớp " + Model.KhoiLop : Model.KhoiLop)</span>
+        }
+        <span>@Rules.Label(Model.HinhThucHoc)</span>
+    </div>
+    <p class="candidate-goal">@Model.MucTieu</p>
+    <small class="candidate-location">@(string.IsNullOrWhiteSpace(Model.KhuVuc) ? Model.HinhThucHoc == "TrucTuyen" ? "Học trực tuyến" : "Trao đổi địa điểm khi liên hệ" : string.Join(", ", new[] { Model.PhuongXa, Model.KhuVuc }.Where(value => !string.IsNullOrWhiteSpace(value))))</small>
+    <strong class="price">@Rules.Fee(Model.HocPhiDuKien, Model.DonViHocPhi)</strong>
+    <p class="slot-text">@string.Join(" · ", Model.Slots.OrderBy(slot => slot.ThuTrongTuan).ThenBy(slot => slot.GioBatDau).Select(slot => $"{(slot.ThuTrongTuan == 0 ? "CN" : "T" + (slot.ThuTrongTuan + 1))} {slot.GioBatDau:HH:mm}–{slot.GioKetThuc:HH:mm}"))</p>
+</div>
