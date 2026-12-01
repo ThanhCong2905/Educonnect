@@ -160,4 +160,3 @@ public sealed partial class LichHocService(AppDbContext db, NguoiDungHienTaiServ
             .OrderByDescending(x => x.ThayDoiLuc).ToListAsync();
     }
 }
-

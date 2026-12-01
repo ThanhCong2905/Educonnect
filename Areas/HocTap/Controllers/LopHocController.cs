@@ -142,4 +142,3 @@ public sealed class LopHocController(LopHocService service, BaiTapService tasks,
         return RedirectToAction(nameof(Index));
     }
 }
-

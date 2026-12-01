@@ -65,4 +65,3 @@ public sealed class HoSoController(HoSoGiaSuService service, AppDbContext db) : 
         }
     }
 }
-

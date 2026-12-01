@@ -153,4 +153,3 @@ public sealed class KetNoiController(KetNoiService service, NhuCauService needs)
         return Redirect("/HocTap/LopHoc");
     }
 }
-
