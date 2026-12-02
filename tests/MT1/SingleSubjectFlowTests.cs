@@ -58,7 +58,7 @@ public sealed class SingleSubjectFlowTests
         edit.KhoiLop = "Lớp 12";
         var updated = await service.CapNhatAsync(created.DuLieu, edit, edit.RowVersion!, seed.Learner, default);
         Assert.True(updated.ThanhCong, updated.ThongBao);
-        Assert.Equal(2, (await db.Set<NhuCauMonHoc>().SingleAsync(n => n.NhuCauId == created.DuLieu)).MonHocId);
+        Assert.Equal(2, (await db.Set<NhuCauHoc>().SingleAsync(n => n.Id == created.DuLieu)).MonHocId);
         var stored = await db.Set<NhuCauHoc>().SingleAsync(n => n.Id == created.DuLieu);
         await service.TrangThaiAsync(stored.Id, "DaDong", Convert.ToBase64String(stored.RowVersion));
         var second = await service.TaoNhuCauHocAsync(Input(19, 0, "Nhu cầu học tiếp theo"), seed.Learner, default);

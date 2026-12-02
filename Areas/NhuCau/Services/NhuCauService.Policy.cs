@@ -16,7 +16,7 @@ public sealed partial class NhuCauService
         var candidates = await db.Set<NhuCauHoc>().Where(x => x.ChuSoHuuId == owner && x.Id != input.Id && (x.TrangThai == "DangMo" || db.Set<YeuCauKetNoiLopHoc>().Any(r => r.NhuCauId == x.Id && db.Set<LopHoc>().Any(c => c.YeuCauKetNoiId == r.Id && c.TrangThai == "DangHoatDong")))
             && x.PhanKhoaHoc == input.PhanKhoaHoc && x.TuoiNguoiHoc == input.TuoiNguoiHoc && x.HinhThucHoc == input.HinhThucHoc && x.HocPhiDuKien == input.HocPhiDuKien
             && x.DonViHocPhi == input.DonViHocPhi && x.SoBuoiTuan == input.SoBuoiTuan)
-            .Include(x => x.MonHocs).AsNoTracking().ToListAsync(huy);
+            .AsNoTracking().ToListAsync(huy);
         var wanted = input.LichRanh.Select(x => (x.ThuTrongTuan, x.GioBatDau, x.GioKetThuc)).OrderBy(x => x.ThuTrongTuan).ThenBy(x => x.GioBatDau).ToArray();
         foreach (var candidate in candidates)
         {

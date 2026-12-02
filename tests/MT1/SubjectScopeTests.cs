@@ -20,7 +20,7 @@ public sealed class SubjectScopeTests
         var seed = await ProposalRegressionTests.Seed(db);
         var profile = await db.Set<HoSoGiaSu>().SingleAsync(value => value.GiaSuId == seed.Tutor);
         var subject = await db.Set<MonHoc>().SingleAsync(value => value.TenMon == PhamViMonHoc.KhoaHocTuNhien);
-        db.Add(new HoSoGiaSuMonDay
+        MonDayFixture.Add(db, new HoSoGiaSuMonDay
         {
             HoSoGiaSuId = profile.Id, MonHocId = subject.Id, PhamViDay = "Lớp 6, Lớp 7",
             MatNaKhoi = PhamViMonHoc.BitKhoi(6) | PhamViMonHoc.BitKhoi(7),
@@ -66,7 +66,7 @@ public sealed class SubjectScopeTests
         Assert.True(saved.ThanhCong, saved.ThongBao);
         var stored = await db.Set<NhuCauHoc>().SingleAsync(x => x.Id == saved.DuLieu);
         Assert.Equal((byte)2, stored.PhanKhoaHoc);
-        Assert.Single(await db.Set<NhuCauMonHoc>().Where(x => x.NhuCauId == stored.Id).ToListAsync());
+        Assert.Equal(input.MonHocId, stored.MonHocId);
 
         var search = new TimKiemService(db, Current(db));
         var matching = await search.TimKiemAsync(new() { LoaiDoiTuong = "NhuCau", MonHocId = input.MonHocId, KhoiLop = "Lớp 6", PhanKhoaHoc = 2 }, null, default);
@@ -85,14 +85,14 @@ public sealed class SubjectScopeTests
         profile.DuyetLuc = DateTimeOffset.UtcNow;
         var subjects = await db.Set<MonHoc>().ToDictionaryAsync(x => x.TenMon, x => x.Id);
         var scienceId = subjects[PhamViMonHoc.KhoaHocTuNhien];
-        db.Add(new HoSoGiaSuMonDay
+        MonDayFixture.Add(db, new HoSoGiaSuMonDay
         {
             HoSoGiaSuId = profile.Id, MonHocId = scienceId, PhamViDay = "Lớp 6, Lớp 8",
             MatNaKhoi = PhamViMonHoc.BitKhoi(6) | PhamViMonHoc.BitKhoi(8),
             PhanKhoaHoc = PhamViMonHoc.BitPhan(6, 1) | PhamViMonHoc.BitPhan(8, 2),
             HocPhiDeXuat = 150000, DonViHocPhi = "VND/Gio"
         });
-        db.Add(new HoSoGiaSuMonDay
+        MonDayFixture.Add(db, new HoSoGiaSuMonDay
         {
             HoSoGiaSuId = profile.Id, MonHocId = subjects["Hóa Học"], PhamViDay = "Lớp 10",
             MatNaKhoi = PhamViMonHoc.BitKhoi(10), HocPhiDeXuat = 180000, DonViHocPhi = "VND/Gio"

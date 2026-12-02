@@ -19,6 +19,7 @@ internal static class DanhGiaQuanTriMapping
         Map<BienPhapQuanTri>(b);
         b.Entity<BienPhapQuanTri>().HasOne<BienPhapQuanTri>().WithMany().HasForeignKey(x => x.NguonBienPhapId).OnDelete(DeleteBehavior.Restrict);
         Map<NhatKyQuanTri>(b, version: false);
+        b.Entity<NhatKyQuanTri>().Property(x => x.ThoiDiem).HasColumnType("datetimeoffset(7)");
         b.Entity<DotPhanHoi>().HasIndex(x => new { x.LopHocId, x.TuNgay, x.DenNgay }).IsUnique();
         b.Entity<PhieuDanhGia>().HasIndex(x => new { x.DotPhanHoiId, x.NguoiGuiId }).IsUnique().HasFilter("[DotPhanHoiId] IS NOT NULL");
         b.Entity<QuyetDinhSauPhanHoi>().HasIndex(x => new { x.DotPhanHoiId, x.NguoiQuyetDinhId }).IsUnique();

@@ -57,7 +57,7 @@ public class IntegrationTests
             await AddAccount(tutor, tag+" gia sư", "GiaSu");
             await db.SaveChangesAsync();db.Add(new GiaSu{TaiKhoanId=tutor});await db.SaveChangesAsync();
             db.Add(new HoSoGiaSu{Id=profile,GiaSuId=tutor,TrinhDo="Đại học",ChuyenMon=tag+" Toán",KinhNghiem="3 năm",MoTa="Ôn tập tiếng Việt",KhuVuc="Hà Nội",DangHienThi=true,TrangThaiDuyet="DaDuyet",DayTrucTuyen=true,DayTrucTiep=true});await db.SaveChangesAsync();
-            db.Add(new HoSoGiaSuMonDay{HoSoGiaSuId=profile,MonHocId=1,PhamViDay="Lớp 10–12",HocPhiDeXuat=150000,DonViHocPhi="VND/Gio"});await db.SaveChangesAsync();
+            MonDayFixture.Add(db, new HoSoGiaSuMonDay{HoSoGiaSuId=profile,MonHocId=1,PhamViDay="Lớp 10–12",HocPhiDeXuat=150000,DonViHocPhi="VND/Gio"});await db.SaveChangesAsync();
             await SelectUser(learner);
             TaoNhuCauBenHocViewModel Input()=>new(){MonHocIds=[1],MucTieu=tag,KhoiLop="Lớp 10",SoBuoiTuan=2,HocPhiDuKien=150000,DonViHocPhi="VND/Gio",LichRanh=[new(){ThuTrongTuan=1,GioBatDau=new(18,0),GioKetThuc=new(20,0)}]};
             async Task<Guid> Create(TaoNhuCauBenHocViewModel? m=null,Guid? actor=null){var r=await needs.TaoNhuCauHocAsync(m??Input(),actor??learner,default);Assert.True(r.ThanhCong,$"Tạo thất bại: status={r.MaTrangThai}");return r.DuLieu;}
@@ -84,8 +84,8 @@ public class IntegrationTests
                     db.Add(new HoSoGiaSu{Id=h,GiaSuId=u,TrinhDo="Đại học",ChuyenMon=label=="P3"?"Văn":"Toán",KinhNghiem="3 năm",MoTa=tag,KhuVuc=label is "P2" or "P3"?"Hà Nội":"Thủ Đức",DayTrucTuyen=label!="P2",DayTrucTiep=label=="P2",DangHienThi=label!="P4"&&label!="P5",TrangThaiDuyet=label=="P5"?"ChoDuyet":"DaDuyet"});await db.SaveChangesAsync();
                     var monId=label=="P3"?2:1;
                     if(label=="P6"){var mon=new MonHoc{TenMon=tag+" ngừng dùng",DangSuDung=false};db.Add(mon);await db.SaveChangesAsync();monId=mon.Id;}
-                    db.Add(new HoSoGiaSuMonDay{HoSoGiaSuId=h,MonHocId=monId,PhamViDay="Lớp 10–12",HocPhiDeXuat=label=="P2"?200000:label=="P7"?300000:120000,DonViHocPhi=label=="P2"?"VND/Buoi":"VND/Gio"});await db.SaveChangesAsync();
-                    if(label=="P7"){db.Add(new HoSoGiaSuMonDay{HoSoGiaSuId=h,MonHocId=2,PhamViDay="Lớp 10–12",HocPhiDeXuat=100000,DonViHocPhi="VND/Gio"});await db.SaveChangesAsync();}
+                    MonDayFixture.Add(db, new HoSoGiaSuMonDay{HoSoGiaSuId=h,MonHocId=monId,PhamViDay="Lớp 10–12",HocPhiDeXuat=label=="P2"?200000:label=="P7"?300000:120000,DonViHocPhi=label=="P2"?"VND/Buoi":"VND/Gio"});await db.SaveChangesAsync();
+                    if(label=="P7"){MonDayFixture.Add(db, new HoSoGiaSuMonDay{HoSoGiaSuId=h,MonHocId=2,PhamViDay="Lớp 10–12",HocPhiDeXuat=100000,DonViHocPhi="VND/Gio"});await db.SaveChangesAsync();}
                 }
                 db.ChangeTracker.Clear();proof["profiles"]=profileSet;
             }
@@ -98,7 +98,7 @@ public class IntegrationTests
                         await db.Database.OpenConnectionAsync();await using(var cmd=db.Database.GetDbConnection().CreateCommand()){cmd.CommandText="SELECT name,is_nullable,TYPE_NAME(system_type_id) FROM sys.columns WHERE object_id=OBJECT_ID('dbo.HoSoGiaSu')";await using var reader=await cmd.ExecuteReaderAsync();var cols=new Dictionary<string,(bool nullable,string type)>();while(await reader.ReadAsync())cols[reader.GetString(0)]=(reader.GetBoolean(1),reader.GetString(2));foreach(var name in new[]{"TrinhDo","ChuyenMon","KinhNghiem","MoTa","KhuVuc","TrangThaiDuyet"})Assert.False(cols[name].nullable);Assert.Contains(cols["RowVersion"].type,new[]{"timestamp","rowversion"});proof["columns"]=cols.Keys;}break;
                     case 2:await SqlBlocked($"INSERT dbo.HoSoGiaSu(Id,GiaSuId,TrinhDo,ChuyenMon,KinhNghiem,MoTa,KhuVuc,TrangThaiDuyet) VALUES(NEWID(),'{tutor}',N'A',N'A',N'A',N'A',N'A','BanNhap')");break;
                     case 3:var mon=new MonHoc{TenMon=tag,DangSuDung=true};db.Add(mon);await db.SaveChangesAsync();var mon2=new MonHoc{TenMon=tag,DangSuDung=true};db.Add(mon2);await db.SaveChangesAsync();Assert.Equal(2,await db.Set<MonHoc>().CountAsync(x=>x.TenMon==tag));mon.TenMon=tag+" sửa";await db.SaveChangesAsync();db.RemoveRange(mon,mon2);await db.SaveChangesAsync();Assert.False(await db.Set<MonHoc>().AnyAsync(x=>x.Id==mon.Id||x.Id==mon2.Id));break;
-                    case 4:await SqlBlocked($"INSERT dbo.HoSoGiaSuMonDay(HoSoGiaSuId,MonHocId,PhamViDay) VALUES('{profile}',1,N'Lớp 10')");await SqlBlocked($"INSERT dbo.HoSoGiaSuMonDay(HoSoGiaSuId,MonHocId,PhamViDay) VALUES('{Guid.NewGuid()}',1,N'Lớp 10')");break;
+                    case 4:await SqlBlocked($"INSERT dbo.HoSoGiaSuMonDay(HoSoGiaSuId,MonHocId) VALUES('{profile}',1)");await SqlBlocked($"INSERT dbo.HoSoGiaSuMonDay(HoSoGiaSuId,MonHocId) VALUES('{Guid.NewGuid()}',1)");break;
                     case 5:await SqlBlocked(InsertNeed(Guid.NewGuid().ToString())+")");proof["identityBaseline"]="NguoiThamGia, không phải AspNetUsers";break;
                     case 6:foreach(var extra in new[]{",SoBuoiTuan",",HocPhiDuKien",",HinhThucHoc"}){if(extra==",HinhThucHoc")await SqlBlocked(InsertNeed(learner.ToString()).Replace("'TrucTuyen'","'Khac'")+")");else await SqlBlocked(InsertNeed(learner.ToString(),extra)+(extra.Contains("SoBuoi")?",8)":",-1)"));}break;
                     case 7:var need7=await Create();foreach(var data in new[]{"7,'18:00','20:00'","1,'19:00','19:00'","1,'20:00','19:00'"})await SqlBlocked($"INSERT dbo.KhungGioRanh(Id,NhuCauId,ThuTrongTuan,GioBatDau,GioKetThuc) VALUES(NEWID(),'{need7}',{data})");break;

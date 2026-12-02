@@ -1,4 +1,4 @@
-/* EduConnect. Cài mới 50 bảng, Identity và nghiệp vụ hiện tại.
+﻿/* EduConnect. Cài mới 50 bảng, Identity và nghiệp vụ hiện tại.
 NguoiThamGia là view đọc tài khoản và vai trò từ Identity.
 Chạy toàn bộ trên database mới. Tạo tài khoản bằng chức năng đăng ký. */
 USE [master];
@@ -2516,6 +2516,283 @@ BEGIN
     WHERE d.KetQuaBuoiHoc IS NOT NULL AND d.GhiNhanLuc IS NOT NULL;
 END;');
 COMMIT;
+GO
+
+-- BEGIN CHUAN_HOA_DU_LIEU
+SET XACT_ABORT ON;
+BEGIN TRY
+BEGIN TRANSACTION;
+IF OBJECT_ID(N'dbo.HoSoGiaSuPhamVi',N'U') IS NOT NULL
+    THROW 51230,N'Cấu trúc phạm vi dạy đã được chuyển đổi.',1;
+IF EXISTS(SELECT 1 FROM dbo.BaiTapGiao WHERE BuoiHocId IS NULL)
+    THROW 51231,N'Cần gắn các bài tập cũ vào buổi học trước khi chuyển đổi.',1;
+IF EXISTS(SELECT 1 FROM dbo.BaiTapGiao g JOIN dbo.BuoiHoc b ON b.Id=g.BuoiHocId JOIN dbo.LichHoc l ON l.Id=b.LichHocId WHERE g.LopHocId<>l.LopHocId)
+    THROW 51232,N'Lớp của bài tập không khớp buổi học.',1;
+IF EXISTS(SELECT 1 FROM dbo.HoSoGiaSuMonDay WHERE MatNaKhoi IS NULL OR MatNaKhoi NOT BETWEEN 1 AND 4095)
+    THROW 51233,N'Cần kiểm tra phạm vi dạy trước khi chuyển đổi.',1;
+IF EXISTS(SELECT 1 FROM dbo.NhuCauMonHoc m JOIN dbo.NhuCauHoc n ON n.Id=m.NhuCauId WHERE m.MonHocId<>n.MonHocId)
+    THROW 51234,N'Môn của nhu cầu không khớp dữ liệu liên kết.',1;
+ALTER TABLE dbo.NhatKyQuanTri ALTER COLUMN ThoiDiem datetimeoffset(7) NOT NULL;
+
+CREATE TABLE dbo.HoSoGiaSuPhamVi(
+    HoSoGiaSuId uniqueidentifier NOT NULL,
+    MonHocId int NOT NULL,
+    KhoiLop tinyint NOT NULL,
+    PhanKienThuc tinyint NOT NULL,
+    CONSTRAINT PK_HoSoGiaSuPhamVi PRIMARY KEY(HoSoGiaSuId,MonHocId,KhoiLop,PhanKienThuc),
+    CONSTRAINT FK_HoSoGiaSuPhamVi_MonDay FOREIGN KEY(HoSoGiaSuId,MonHocId)
+        REFERENCES dbo.HoSoGiaSuMonDay(HoSoGiaSuId,MonHocId) ON DELETE CASCADE,
+    CONSTRAINT CK_HoSoGiaSuPhamVi_Khoi CHECK(KhoiLop BETWEEN 1 AND 12),
+    CONSTRAINT CK_HoSoGiaSuPhamVi_Phan CHECK(PhanKienThuc BETWEEN 0 AND 3)
+);
+CREATE INDEX IX_HoSoGiaSuPhamVi_TimKiem ON dbo.HoSoGiaSuPhamVi(MonHocId,KhoiLop,PhanKienThuc,HoSoGiaSuId);
+INSERT dbo.HoSoGiaSuPhamVi(HoSoGiaSuId,MonHocId,KhoiLop,PhanKienThuc)
+SELECT d.HoSoGiaSuId,d.MonHocId,g.Khoi,p.Phan
+FROM dbo.HoSoGiaSuMonDay d
+CROSS JOIN (VALUES(1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12))g(Khoi)
+CROSS JOIN (VALUES(0),(1),(2),(3))p(Phan)
+WHERE (d.MatNaKhoi & CONVERT(bigint,POWER(2,g.Khoi-1)))<>0
+  AND ((p.Phan=0 AND (d.PhanKhoaHoc & CONVERT(bigint,7)*CONVERT(bigint,POWER(CONVERT(bigint,2),(g.Khoi-1)*3)))=0)
+       OR (p.Phan>0 AND (d.PhanKhoaHoc & CONVERT(bigint,POWER(CONVERT(bigint,2),(g.Khoi-1)*3+p.Phan-1)))<>0));
+IF EXISTS(SELECT 1 FROM dbo.HoSoGiaSuMonDay d WHERE NOT EXISTS(SELECT 1 FROM dbo.HoSoGiaSuPhamVi p WHERE p.HoSoGiaSuId=d.HoSoGiaSuId AND p.MonHocId=d.MonHocId))
+    THROW 51235,N'Chưa chuyển đủ phạm vi dạy.',1;
+
+DROP TRIGGER IF EXISTS dbo.tr_BaiTapGiao_CungLop;
+DROP TRIGGER IF EXISTS dbo.tr_BaiTap_Buoi;
+DECLARE @drop nvarchar(max)=N'';
+SELECT @drop+=N'ALTER TABLE dbo.'+QUOTENAME(OBJECT_NAME(d.parent_object_id))+N' DROP CONSTRAINT '+QUOTENAME(d.name)+N';'
+FROM sys.default_constraints d JOIN sys.columns c ON c.object_id=d.parent_object_id AND c.column_id=d.parent_column_id
+WHERE d.parent_object_id=OBJECT_ID(N'dbo.HoSoGiaSuMonDay') AND c.name IN('PhamViDay','MatNaKhoi','PhanKhoaHoc');
+SELECT @drop+=N'DROP INDEX '+QUOTENAME(i.name)+N' ON dbo.HoSoGiaSuMonDay;'
+FROM sys.indexes i WHERE i.object_id=OBJECT_ID(N'dbo.HoSoGiaSuMonDay') AND i.is_primary_key=0 AND EXISTS(
+ SELECT 1 FROM sys.index_columns ic JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
+ WHERE ic.object_id=i.object_id AND ic.index_id=i.index_id AND c.name IN('PhamViDay','MatNaKhoi','PhanKhoaHoc'));
+EXEC sys.sp_executesql @drop;
+ALTER TABLE dbo.HoSoGiaSuMonDay DROP COLUMN PhamViDay,MatNaKhoi,PhanKhoaHoc;
+CREATE INDEX IX_MonDay_Search ON dbo.HoSoGiaSuMonDay(MonHocId,DonViHocPhi,HocPhiDeXuat) INCLUDE(HoSoGiaSuId);
+ALTER TABLE dbo.BaiTapGiao DROP CONSTRAINT FK_BaiTapGiao_LopHocId;
+ALTER TABLE dbo.BaiTapGiao DROP COLUMN LopHocId;
+ALTER TABLE dbo.BaiTapGiao ALTER COLUMN BuoiHocId uniqueidentifier NOT NULL;
+DROP TABLE dbo.NhuCauMonHoc;
+
+EXEC sys.sp_executesql N'CREATE OR ALTER VIEW dbo.vw_HoSoGiaSuMonDay AS
+SELECT d.HoSoGiaSuId,d.MonHocId,d.HocPhiDeXuat,d.DonViHocPhi,d.MinhChungId,
+       COALESCE(k.PhamViDay,N'''') PhamViDay,COALESCE(k.MatNaKhoi,CONVERT(bigint,0)) MatNaKhoi,
+       COALESCE(p.PhanKhoaHoc,CONVERT(bigint,0)) PhanKhoaHoc
+FROM dbo.HoSoGiaSuMonDay d
+OUTER APPLY(SELECT STRING_AGG(CONVERT(nvarchar(max),N''Lớp ''+CONVERT(nvarchar(2),g.KhoiLop)),N'', '') WITHIN GROUP(ORDER BY g.KhoiLop) PhamViDay,
+                  SUM(CONVERT(bigint,POWER(CONVERT(bigint,2),g.KhoiLop-1))) MatNaKhoi
+            FROM(SELECT DISTINCT KhoiLop FROM dbo.HoSoGiaSuPhamVi x WHERE x.HoSoGiaSuId=d.HoSoGiaSuId AND x.MonHocId=d.MonHocId)g)k
+OUTER APPLY(SELECT SUM(CONVERT(bigint,POWER(CONVERT(bigint,2),(x.KhoiLop-1)*3+x.PhanKienThuc-1))) PhanKhoaHoc
+            FROM dbo.HoSoGiaSuPhamVi x WHERE x.HoSoGiaSuId=d.HoSoGiaSuId AND x.MonHocId=d.MonHocId AND x.PhanKienThuc>0)p;';
+
+EXEC sys.sp_executesql N'CREATE OR ALTER VIEW dbo.vw_BaiTapGiao AS
+SELECT g.Id,l.LopHocId,g.BuoiHocId,g.NguoiGiaoId,g.TieuDe,g.NoiDung,g.HanNopLuc,g.TieuChiCham,g.RowVersion,g.TrangThai
+FROM dbo.BaiTapGiao g JOIN dbo.BuoiHoc b ON b.Id=g.BuoiHocId JOIN dbo.LichHoc l ON l.Id=b.LichHocId;';
+
+EXEC sys.sp_executesql N'CREATE OR ALTER TRIGGER dbo.tr_BaiTap_Buoi ON dbo.BaiTapGiao AFTER INSERT,UPDATE AS
+BEGIN
+ SET NOCOUNT ON;
+ IF EXISTS(SELECT 1 FROM inserted i JOIN deleted d ON d.Id=i.Id WHERE i.BuoiHocId<>d.BuoiHocId)
+    THROW 51165,N''Bài tập đã gắn buổi học không được chuyển sang buổi khác.'',1;
+ IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.BuoiHoc b ON b.Id=i.BuoiHocId JOIN dbo.LichHoc l ON l.Id=b.LichHocId JOIN dbo.LopHoc c ON c.Id=l.LopHocId WHERE i.NguoiGiaoId<>c.GiaSuId)
+    THROW 51165,N''Chỉ gia sư của lớp được giao bài.'',1;
+END;';
+
+EXEC sys.sp_executesql N'CREATE OR ALTER TRIGGER dbo.tr_HoSoGiaSuPhamVi_HopLe ON dbo.HoSoGiaSuPhamVi AFTER INSERT,UPDATE AS
+BEGIN
+ SET NOCOUNT ON;
+ IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.MonHoc m ON m.Id=i.MonHocId WHERE
+    (m.TenMon=N''Khoa học tự nhiên'' AND (i.KhoiLop NOT BETWEEN 6 AND 9 OR i.PhanKienThuc=0)) OR
+    (m.TenMon<>N''Khoa học tự nhiên'' AND i.PhanKienThuc<>0))
+    THROW 51236,N''Phần kiến thức không phù hợp môn và khối lớp.'',1;
+END;';
+
+EXEC sys.sp_executesql N'CREATE OR ALTER VIEW dbo.vw_TienDoBaiTap AS
+SELECT g.Id AS BaiTapGiaoId, g.LopHocId, g.TieuDe, g.HanNopLuc,
+       n.Id AS BaiTapNopMoiNhatId, n.LanNop, n.NopLuc, k.Diem, k.NhanXet, k.ChamLuc
+FROM dbo.vw_BaiTapGiao g
+OUTER APPLY (SELECT TOP(1) * FROM dbo.BaiTapNop x WHERE x.BaiTapGiaoId=g.Id ORDER BY x.LanNop DESC) n
+LEFT JOIN dbo.KetQuaChamBai k ON k.BaiTapNopId=n.Id;
+';
+
+EXEC sys.sp_executesql N'/* Giữ chữ ký để phát hiện caller cũ; lịch rảnh gia sư không còn là bộ lọc. MVC dùng LINQ. */
+CREATE OR ALTER PROCEDURE dbo.usp_TimKiemGiaSu
+ @TuKhoa nvarchar(256)=NULL,@MonHocId int=NULL,@KhuVuc nvarchar(256)=NULL,@HocPhiToiDa decimal(18,2)=NULL,@DonViHocPhi varchar(16)=NULL,
+ @KhoiLop nvarchar(256)=NULL,@HinhThucHoc varchar(32)=NULL,@ThuTrongTuan tinyint=NULL,@GioBatDau time(0)=NULL,@GioKetThuc time(0)=NULL,
+ @SapXep varchar(16)=''MoiNhat'',@Trang int=1,@KichThuocTrang int=20
+AS
+BEGIN
+ SET NOCOUNT ON;
+ IF @Trang<1 OR @KichThuocTrang NOT BETWEEN 1 AND 100 THROW 51100,N''Phân trang không hợp lệ.'',1;
+ IF @SapXep NOT IN(''MoiNhat'',''Ten'',''HocPhiTang'',''HocPhiGiam'') THROW 51101,N''Sắp xếp không hợp lệ.'',1;
+ IF @ThuTrongTuan IS NOT NULL OR @GioBatDau IS NOT NULL OR @GioKetThuc IS NOT NULL THROW 51202,N''Hồ sơ gia sư không dùng bộ lọc lịch rảnh.'',1;
+ IF (@HocPhiToiDa IS NOT NULL OR @SapXep IN(''HocPhiTang'',''HocPhiGiam'')) AND ISNULL(@DonViHocPhi,'''') NOT IN(''VND/Gio'',''VND/Buoi'') THROW 51102,N''Chọn đúng đơn vị học phí.'',1;
+ ;WITH Results AS(
+ SELECT h.Id,h.GiaSuId,u.HoTen,h.TrinhDo,h.ChuyenMon,h.KinhNghiem,h.MoTa,h.KhuVuc,h.DayTrucTuyen,h.DayTrucTiep,h.DuyetLuc,p.Fee
+ FROM dbo.HoSoGiaSu h JOIN dbo.NguoiThamGia u ON u.Id=h.GiaSuId AND u.LoaiNguoi=''GiaSu''
+ CROSS APPLY(SELECT MIN(d.HocPhiDeXuat) Fee,COUNT(*) Matches FROM dbo.vw_HoSoGiaSuMonDay d JOIN dbo.MonHoc m ON m.Id=d.MonHocId AND m.DangSuDung=1
+ WHERE d.HoSoGiaSuId=h.Id AND(@MonHocId IS NULL OR d.MonHocId=@MonHocId) AND(@KhoiLop IS NULL OR d.PhamViDay COLLATE Vietnamese_100_CI_AS LIKE N''%''+@KhoiLop+N''%'')
+ AND(@HocPhiToiDa IS NULL OR(d.HocPhiDeXuat<=@HocPhiToiDa AND d.DonViHocPhi=@DonViHocPhi))
+ AND(@SapXep NOT IN(''HocPhiTang'',''HocPhiGiam'') OR d.DonViHocPhi=@DonViHocPhi))p
+ WHERE h.DangHienThi=1 AND h.TrangThaiDuyet=''DaDuyet'' AND(h.DayTrucTuyen=1 OR h.DayTrucTiep=1) AND p.Matches>0
+ AND NOT EXISTS(SELECT 1 FROM dbo.vw_HoSoGiaSuMonDay bad LEFT JOIN dbo.MonHoc m ON m.Id=bad.MonHocId WHERE bad.HoSoGiaSuId=h.Id AND(bad.HocPhiDeXuat IS NULL OR bad.DonViHocPhi IS NULL OR m.DangSuDung<>1))
+ AND EXISTS(SELECT 1 FROM dbo.GiaSu g WHERE g.TaiKhoanId=h.GiaSuId)
+ AND(@KhuVuc IS NULL OR h.KhuVuc COLLATE Vietnamese_100_CI_AS LIKE N''%''+LTRIM(RTRIM(@KhuVuc))+N''%'')
+ AND(@HinhThucHoc IS NULL OR(@HinhThucHoc=''TrucTuyen'' AND h.DayTrucTuyen=1) OR(@HinhThucHoc=''TrucTiep'' AND h.DayTrucTiep=1))
+ AND(@TuKhoa IS NULL OR u.HoTen COLLATE Vietnamese_100_CI_AS LIKE N''%''+@TuKhoa+N''%'' OR h.ChuyenMon COLLATE Vietnamese_100_CI_AS LIKE N''%''+@TuKhoa+N''%''
+ OR EXISTS(SELECT 1 FROM dbo.vw_HoSoGiaSuMonDay d JOIN dbo.MonHoc m ON m.Id=d.MonHocId WHERE d.HoSoGiaSuId=h.Id AND m.TenMon COLLATE Vietnamese_100_CI_AS LIKE N''%''+@TuKhoa+N''%'')))
+ SELECT *,COUNT_BIG(*) OVER() TongKetQua FROM Results ORDER BY CASE WHEN @SapXep=''Ten'' THEN HoTen END,CASE WHEN @SapXep=''HocPhiTang'' THEN Fee END,CASE WHEN @SapXep=''HocPhiGiam'' THEN Fee END DESC,DuyetLuc DESC,Id
+ OFFSET (CONVERT(bigint,@Trang)-1)*@KichThuocTrang ROWS FETCH NEXT @KichThuocTrang ROWS ONLY;
+END;
+';
+
+EXEC sys.sp_executesql N'
+CREATE OR ALTER PROCEDURE dbo.usp_NopBaiTap
+ @BaiTapGiaoId uniqueidentifier,@NguoiNopId uniqueidentifier,@MaThaoTac uniqueidentifier,@NoiDung nvarchar(max)=NULL
+AS
+BEGIN
+ SET NOCOUNT ON; SET XACT_ABORT ON;
+ BEGIN TRY
+  BEGIN TRANSACTION;
+  DECLARE @LopId uniqueidentifier,@Lan int,@Id uniqueidentifier;
+  SELECT @LopId=l.LopHocId FROM dbo.BaiTapGiao g WITH(UPDLOCK,HOLDLOCK) JOIN dbo.BuoiHoc b ON b.Id=g.BuoiHocId JOIN dbo.LichHoc l ON l.Id=b.LichHocId WHERE g.Id=@BaiTapGiaoId;
+  IF @LopId IS NULL THROW 51032,N''Bài giao không tồn tại.'',1;
+  IF NOT EXISTS(SELECT 1 FROM dbo.LopHoc c WITH(UPDLOCK,HOLDLOCK)
+   WHERE c.Id=@LopId AND c.GiaSuId<>@NguoiNopId AND (c.BenHocId=@NguoiNopId OR EXISTS(
+    SELECT 1 FROM dbo.ThanhVienLopHoc m WHERE m.LopHocId=c.Id AND m.TaiKhoanId=@NguoiNopId
+    AND m.TrangThaiDuyet=''DaDuyet'' AND m.RoiLopLuc IS NULL AND m.MucQuyen=''ChinhSua'' AND m.ChoPhepNopBai=1 AND EXISTS(SELECT 1 FROM dbo.LienKetPhuHuynhHocSinh lk WITH(HOLDLOCK) WHERE lk.Id=m.LienKetId AND lk.TrangThai=''DaLienKet'' AND lk.KetThucLuc IS NULL))))
+   THROW 51160,N''Không có quyền nộp bài trong lớp.'',1;
+  IF NOT EXISTS(SELECT 1 FROM dbo.LopHoc WHERE Id=@LopId AND TrangThai=''DangHoatDong'') THROW 51162,N''Lớp không còn hoạt động.'',1;
+  IF NOT EXISTS(SELECT 1 FROM dbo.BaiTapGiao WHERE Id=@BaiTapGiaoId AND TrangThai=''DaGiao'') THROW 51164,N''Bài tập chưa được giao.'',1;
+  IF @MaThaoTac IS NULL OR @MaThaoTac=''00000000-0000-0000-0000-000000000000'' OR LEN(ISNULL(@NoiDung,N''''))>10000 THROW 51164,N''Mã thao tác hoặc nội dung bài làm không hợp lệ.'',1;
+  SELECT @Id=Id FROM dbo.BaiTapNop WHERE NguoiNopId=@NguoiNopId AND MaThaoTac=@MaThaoTac;
+  IF @Id IS NOT NULL
+  BEGIN
+   IF NOT EXISTS(SELECT 1 FROM dbo.BaiTapNop WHERE Id=@Id AND BaiTapGiaoId=@BaiTapGiaoId AND ISNULL(NoiDung,N'''')=ISNULL(@NoiDung,N'''')) THROW 51033,N''Mã thao tác đã dùng với dữ liệu khác.'',1;
+   COMMIT; SELECT * FROM dbo.BaiTapNop WHERE Id=@Id; RETURN;
+  END;
+  IF EXISTS(SELECT 1 FROM dbo.BaiTapNop n JOIN dbo.KetQuaChamBai k ON k.BaiTapNopId=n.Id WHERE n.BaiTapGiaoId=@BaiTapGiaoId)
+    THROW 51034,N''Bài đã chấm; không nhận lần nộp mới.'',1;
+  SELECT @Lan=ISNULL(MAX(LanNop),0)+1 FROM dbo.BaiTapNop WHERE BaiTapGiaoId=@BaiTapGiaoId;
+  SET @Id=NEWID();
+  INSERT dbo.BaiTapNop(Id,BaiTapGiaoId,NguoiNopId,NoiDung,MaThaoTac,LanNop) VALUES(@Id,@BaiTapGiaoId,@NguoiNopId,@NoiDung,@MaThaoTac,@Lan);
+  COMMIT; SELECT * FROM dbo.BaiTapNop WHERE Id=@Id;
+ END TRY
+ BEGIN CATCH
+  IF XACT_STATE()<>0 ROLLBACK; THROW;
+ END CATCH;
+END;
+';
+
+EXEC sys.sp_executesql N'CREATE OR ALTER PROCEDURE dbo.usp_ChamBaiTap
+ @BaiTapNopId uniqueidentifier,@NguoiChamId uniqueidentifier,@Diem decimal(18,6)=NULL,
+ @NhanXet nvarchar(max)=N'''',@RowVersionCu binary(8)=NULL
+AS
+BEGIN
+ SET NOCOUNT ON; SET XACT_ABORT ON;
+ BEGIN TRY
+  BEGIN TRANSACTION;
+  DECLARE @Giao uniqueidentifier,@LopId uniqueidentifier,@Id uniqueidentifier;
+  SELECT @Giao=BaiTapGiaoId FROM dbo.BaiTapNop WHERE Id=@BaiTapNopId;
+  SELECT @LopId=l.LopHocId FROM dbo.BaiTapGiao g WITH(UPDLOCK,HOLDLOCK) JOIN dbo.BuoiHoc b ON b.Id=g.BuoiHocId JOIN dbo.LichHoc l ON l.Id=b.LichHocId WHERE g.Id=@Giao;
+  IF @LopId IS NULL THROW 51035,N''Bài nộp không tồn tại.'',1;
+  IF NOT EXISTS(SELECT 1 FROM dbo.LopHoc WITH(UPDLOCK,HOLDLOCK) WHERE Id=@LopId AND GiaSuId=@NguoiChamId) THROW 51161,N''Chỉ gia sư phụ trách được chấm bài.'',1;
+  IF NOT EXISTS(SELECT 1 FROM dbo.LopHoc WHERE Id=@LopId AND TrangThai=''DangHoatDong'') THROW 51162,N''Lớp không còn hoạt động.'',1;
+  IF @NhanXet IS NULL OR LEN(LTRIM(RTRIM(@NhanXet)))=0 OR LEN(@NhanXet)>2000 THROW 51164,N''Cần nhận xét tối đa 2000 ký tự.'',1;
+  IF @Diem IS NOT NULL AND (@Diem NOT BETWEEN 0 AND 10 OR @Diem<>ROUND(@Diem,2)) THROW 51036,N''Điểm bài tập từ 0 đến 10.'',1;
+  IF EXISTS(SELECT 1 FROM dbo.BaiTapNop n JOIN dbo.BaiTapNop c ON c.Id=@BaiTapNopId WHERE n.BaiTapGiaoId=@Giao AND n.LanNop>c.LanNop)
+    THROW 51037,N''Chỉ chấm lần nộp mới nhất.'',1;
+  SELECT @Id=Id FROM dbo.KetQuaChamBai WHERE BaiTapNopId=@BaiTapNopId;
+  IF @Id IS NULL
+  BEGIN
+   IF @RowVersionCu IS NOT NULL THROW 51038,N''Kết quả không còn tồn tại.'',1;
+   SET @Id=NEWID(); INSERT dbo.KetQuaChamBai(Id,BaiTapNopId,NguoiChamId,Diem,NhanXet) VALUES(@Id,@BaiTapNopId,@NguoiChamId,@Diem,@NhanXet);
+  END
+  ELSE
+  BEGIN
+   UPDATE dbo.KetQuaChamBai SET NguoiChamId=@NguoiChamId,Diem=@Diem,NhanXet=@NhanXet,ChamLuc=TODATETIMEOFFSET(SYSUTCDATETIME(),''+00:00'') WHERE Id=@Id AND RowVersion=@RowVersionCu;
+   IF @@ROWCOUNT<>1 THROW 51039,N''Kết quả đã thay đổi; tải lại trước khi sửa.'',1;
+  END;
+  COMMIT; SELECT * FROM dbo.KetQuaChamBai WHERE Id=@Id;
+ END TRY
+ BEGIN CATCH
+  IF XACT_STATE()<>0 ROLLBACK; THROW;
+ END CATCH;
+END;
+';
+
+EXEC sys.sp_executesql N'CREATE OR ALTER PROCEDURE dbo.usp_GuiDeXuatLop
+ @LienHeId uniqueidentifier,@GiaSuId uniqueidentifier,@TenLop nvarchar(256),@MonHocId int,@MucTieu nvarchar(2000),
+ @SoBuoiTuan int,@ThoiLuongPhut int,@BatDauHocLuc datetimeoffset(0),@HinhThucHoc varchar(32),
+ @HocPhi decimal(18,2),@DonViHocPhi varchar(16),@KhungGioJson nvarchar(max),
+ @DiaDiem nvarchar(500)=NULL,@NhuCauId uniqueidentifier=NULL,@YeuCauId uniqueidentifier=NULL,@RowVersionCu binary(8)=NULL,@NguoiThucHienId uniqueidentifier=NULL,@TenNguoiHoc nvarchar(256)=NULL
+AS
+BEGIN
+ SET NOCOUNT ON;SET XACT_ABORT ON;
+ BEGIN TRY
+ BEGIN TRAN;
+ DECLARE @BenHocId uniqueidentifier,@Now datetimeoffset(0)=TODATETIMEOFFSET(SYSUTCDATETIME(),''+00:00'');
+ SELECT @BenHocId=BenHocId FROM dbo.YeuCauLienHe WITH(UPDLOCK,HOLDLOCK) WHERE Id=@LienHeId AND GiaSuId=@GiaSuId AND TrangThai=''ChapNhan'';
+ SET @Now=TODATETIMEOFFSET(SYSUTCDATETIME(),''+00:00'');
+ IF @BenHocId IS NULL THROW 51133,N''Liên hệ chưa được chấp nhận.'',1;
+ SET @NguoiThucHienId=COALESCE(@NguoiThucHienId,@GiaSuId);
+ IF @NguoiThucHienId<>@GiaSuId THROW 51140,N''Chỉ gia sư được gửi đề xuất lớp.'',1;
+ IF NULLIF(LTRIM(RTRIM(@TenNguoiHoc)),N'''') IS NULL THROW 51137,N''Nhập tên người học.'',1;
+ DECLARE @Cho varchar(32)=CASE WHEN @NguoiThucHienId=@GiaSuId THEN ''ChoBenHoc'' ELSE ''ChoGiaSu'' END;
+ IF EXISTS(SELECT 1 FROM dbo.AspNetUsers WITH(UPDLOCK,HOLDLOCK) WHERE Id IN(@GiaSuId,@BenHocId) AND TrangThai<>''HoatDong'') THROW 51140,N''Tài khoản hiện không hoạt động.'',1;
+ IF EXISTS(SELECT 1 FROM dbo.LopHoc WITH(UPDLOCK,HOLDLOCK) WHERE GiaSuId=@GiaSuId AND BenHocId=@BenHocId AND TrangThai=''DangHoatDong'') THROW 51138,N''Hai bên đã có lớp đang hoạt động.'',1;
+ IF @BatDauHocLuc<=@Now THROW 51137,N''Ngày bắt đầu phải ở tương lai.'',1;
+ IF @HocPhi<>ROUND(@HocPhi,0) THROW 51137,N''Học phí phải là số VND nguyên không âm.'',1;
+ IF @HinhThucHoc NOT IN(''TrucTuyen'',''TrucTiep'') OR (@HinhThucHoc=''TrucTiep'' AND NULLIF(LTRIM(RTRIM(@DiaDiem)),N'''') IS NULL) THROW 51137,N''Chọn hình thức và địa điểm học hợp lệ.'',1;
+ IF NOT EXISTS(SELECT 1 FROM dbo.HoSoGiaSu h JOIN dbo.HoSoGiaSuMonDay m ON m.HoSoGiaSuId=h.Id WHERE h.GiaSuId=@GiaSuId AND m.MonHocId=@MonHocId) THROW 51134,N''Môn học chưa đăng ký trong hồ sơ gia sư.'',1;
+ IF @NhuCauId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.NhuCauHoc n WITH(UPDLOCK,HOLDLOCK) WHERE n.Id=@NhuCauId AND n.ChuSoHuuId=@BenHocId AND n.TrangThai=''DangMo'' AND n.MonHocId=@MonHocId) THROW 51131,N''Môn đề xuất không thuộc nhu cầu học đang mở.'',1;
+ IF @NhuCauId IS NOT NULL AND EXISTS(SELECT 1 FROM dbo.BienPhapQuanTri WITH(UPDLOCK,HOLDLOCK) WHERE LoaiDoiTuong=''NhuCauHoc'' AND DoiTuongId=@NhuCauId AND Loai=''AnNoiDung'' AND GoLuc IS NULL) THROW 51138,N''Nhu cầu đang bị ẩn để quản trị xem xét.'',1;
+ IF ISJSON(@KhungGioJson)<>1 THROW 51135,N''Lịch đề xuất phải là danh sách khung giờ hợp lệ.'',1;
+ DECLARE @Slots TABLE(Thu tinyint NOT NULL,BatDau time(0) NOT NULL,KetThuc time(0) NOT NULL);
+ INSERT @Slots SELECT ThuTrongTuan,GioBatDau,GioKetThuc FROM OPENJSON(@KhungGioJson) WITH(ThuTrongTuan tinyint,GioBatDau time(0),GioKetThuc time(0));
+ IF NOT EXISTS(SELECT 1 FROM @Slots) OR EXISTS(SELECT 1 FROM @Slots WHERE Thu>6 OR BatDau>=KetThuc OR DATEDIFF(second,BatDau,KetThuc)<>@ThoiLuongPhut*60) OR (SELECT COUNT(*) FROM @Slots)<>@SoBuoiTuan THROW 51136,N''Số khung giờ, thời lượng hoặc thứ chưa hợp lệ.'',1;
+ IF @HocPhi IS NULL OR @HocPhi<0 OR @DonViHocPhi IS NULL OR @DonViHocPhi NOT IN (''VND/Gio'',''VND/Buoi'') OR @SoBuoiTuan NOT BETWEEN 1 AND 7 OR @ThoiLuongPhut NOT BETWEEN 1 AND 480 OR @TenLop IS NULL OR LEN(LTRIM(RTRIM(@TenLop)))=0 THROW 51137,N''Điều kiện lớp hoặc học phí chưa hợp lệ.'',1;
+ IF @YeuCauId IS NULL
+ BEGIN
+  IF EXISTS(SELECT 1 FROM dbo.YeuCauKetNoiLopHoc WHERE LienHeId=@LienHeId AND TrangThai IN (''ChoGiaSu'',''ChoBenHoc'') AND HetHanLuc>@Now) THROW 51138,N''Đang có yêu cầu chờ; phản hồi trên yêu cầu đó.'',1;
+  SET @YeuCauId=NEWID();
+  INSERT dbo.YeuCauKetNoiLopHoc(Id,GiaSuId,BenHocId,NguoiGuiId,NhuCauId,TrangThai,GuiLuc,HetHanLuc,TenLopDuKien,MonHocId,MucTieu,SoBuoiTuan,ThoiLuongPhut,BatDauHocLuc,HinhThucHoc,DiaDiem,HocPhi,DonViHocPhi,LienHeId,NguoiDeXuatId,DeXuatLuc)
+  VALUES(@YeuCauId,@GiaSuId,@BenHocId,@NguoiThucHienId,@NhuCauId,@Cho,@Now,DATEADD(hour,72,@Now),@TenLop,@MonHocId,@MucTieu,@SoBuoiTuan,@ThoiLuongPhut,@BatDauHocLuc,@HinhThucHoc,@DiaDiem,@HocPhi,@DonViHocPhi,@LienHeId,@NguoiThucHienId,@Now);
+ END
+ ELSE
+ BEGIN
+  DECLARE @LockedId uniqueidentifier;
+  SELECT @LockedId=Id FROM dbo.YeuCauKetNoiLopHoc WITH(UPDLOCK,HOLDLOCK) WHERE Id=@YeuCauId;
+  SET @Now=TODATETIMEOFFSET(SYSUTCDATETIME(),''+00:00'');
+  IF EXISTS(SELECT 1 FROM dbo.YeuCauKetNoiLopHoc WHERE Id=@YeuCauId AND NguoiGuiId=@BenHocId AND (NhuCauId<>@NhuCauId OR @NhuCauId IS NULL)) THROW 51139,N''Giữ nhu cầu đã được bên học gửi.'',1;
+  UPDATE dbo.YeuCauKetNoiLopHoc SET TrangThai=@Cho,NhuCauId=@NhuCauId,TenLopDuKien=@TenLop,MonHocId=@MonHocId,MucTieu=@MucTieu,SoBuoiTuan=@SoBuoiTuan,ThoiLuongPhut=@ThoiLuongPhut,BatDauHocLuc=@BatDauHocLuc,HinhThucHoc=@HinhThucHoc,DiaDiem=@DiaDiem,HocPhi=@HocPhi,DonViHocPhi=@DonViHocPhi,NguoiDeXuatId=@NguoiThucHienId,DeXuatLuc=@Now,HetHanLuc=DATEADD(hour,72,@Now)
+  WHERE Id=@YeuCauId AND LienHeId=@LienHeId AND GiaSuId=@GiaSuId AND (NguoiDeXuatId=@NguoiThucHienId OR TrangThai=''ChoGiaSu'') AND TrangThai IN (''ChoGiaSu'',''ChoBenHoc'') AND HetHanLuc>@Now AND RowVersion=@RowVersionCu;
+  IF @@ROWCOUNT<>1 THROW 51139,N''Yêu cầu đã đổi phiên bản, hết hạn hoặc không thuộc gia sư.'',1;
+ END;
+ UPDATE dbo.YeuCauKetNoiLopHoc SET TenNguoiHoc=LTRIM(RTRIM(@TenNguoiHoc)) WHERE Id=@YeuCauId;
+ DELETE dbo.KhungGioDeXuat WHERE YeuCauKetNoiId=@YeuCauId;
+ INSERT dbo.KhungGioDeXuat(YeuCauKetNoiId,ThuTrongTuan,GioBatDau,GioKetThuc) SELECT @YeuCauId,Thu,BatDau,KetThuc FROM @Slots;
+ COMMIT;SELECT * FROM dbo.YeuCauKetNoiLopHoc WHERE Id=@YeuCauId;
+ END TRY BEGIN CATCH IF XACT_STATE()<>0 ROLLBACK;THROW;END CATCH;
+END;
+';
+
+IF DATABASE_PRINCIPAL_ID(N'KLTN_App') IS NOT NULL
+BEGIN
+ GRANT SELECT ON dbo.vw_HoSoGiaSuMonDay TO KLTN_App;
+ GRANT SELECT ON dbo.vw_BaiTapGiao TO KLTN_App;
+ GRANT SELECT,INSERT,UPDATE,DELETE ON dbo.HoSoGiaSuPhamVi TO KLTN_App;
+END;
+IF (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped=0)<>50
+    THROW 51237,N'Số bảng sau chuyển đổi không khớp thiết kế.',1;
+COMMIT;
+END TRY
+BEGIN CATCH
+ IF XACT_STATE()<>0 ROLLBACK;
+ THROW;
+END CATCH;
+-- END CHUAN_HOA_DU_LIEU
 GO
 
 IF (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped=0) <> 50

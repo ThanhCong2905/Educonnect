@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 
-var fixture=JsonDocument.Parse(File.ReadAllText("tests/ProfileWorkflow/bin/Debug/net10.0/profile-results.json")).RootElement;
+var fixture=JsonDocument.Parse(File.ReadAllText(Path.Combine("tests", "ProfileWorkflow", "bin", new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name, new DirectoryInfo(AppContext.BaseDirectory).Name, "profile-results.json"))).RootElement;
 var database=fixture.GetProperty("database").GetString()!;
 if(!database.StartsWith("EduConnect_Verification_"))throw new Exception("Test database only");
 var cs=Environment.GetEnvironmentVariable("EDU_TEST_CONNECTION")??$"Server=localhost;Database={database};Integrated Security=True;Encrypt=False";

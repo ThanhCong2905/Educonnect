@@ -1,3 +1,4 @@
+const confirmEmail = require('../confirm-email.cjs');
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -27,7 +28,7 @@ function rows(query) {
 }
 
 function subjects(needId) {
-    return rows(`SELECT MonHocId FROM NhuCauMonHoc WHERE NhuCauId='${needId}' ORDER BY MonHocId`).map(x => x.MonHocId);
+    return rows(`SELECT MonHocId FROM NhuCauHoc WHERE Id='${needId}'`).map(x => x.MonHocId);
 }
 
 async function token(client, route) {
@@ -110,6 +111,10 @@ async function run(id, name, action) {
                 assert.equal(Number(sql(`SELECT COUNT(*) FROM ${role} WHERE TaiKhoanId='${user.Id}'`)), 1);
                 const context = await browser.newContext();
                 accounts[role] = { email, id: user.Id, context, request: context.request };
+                const blocked = await post(context.request, '/TaiKhoan/DangNhap', { Email: email, MatKhau: password });
+                assert.equal(blocked.status(), 200);
+                await confirmEmail(context.request, base, email);
+                assert.equal(Number(sql(`SELECT CONVERT(int,EmailConfirmed) FROM AspNetUsers WHERE Id='${user.Id}'`)), 1);
                 const login = await post(context.request, '/TaiKhoan/DangNhap', { Email: email, MatKhau: password });
                 assert.equal(login.status(), 302);
                 const home = await context.request.get(base + '/');
@@ -250,8 +255,7 @@ async function run(id, name, action) {
             assert.deepEqual(subjects(need.Id), [3]);
             const filtered = await tutor.request.get(base + '/TimKiem/TimKiem/Tim?TuKhoa=' + suffix + '&MonHocId=3');
             assert.ok((await filtered.text()).toLowerCase().includes(need.Id.toLowerCase()));
-            const secondSubject = sql(`BEGIN TRY INSERT NhuCauMonHoc(NhuCauId,MonHocId) VALUES('${need.Id}',1); SELECT 0; END TRY BEGIN CATCH SELECT ERROR_NUMBER(); END CATCH`);
-            assert.equal(Number(secondSubject), 2601);
+            assert.equal(Number(sql("SELECT COUNT(*) FROM sys.tables WHERE name='NhuCauMonHoc'")), 0);
             assert.deepEqual(subjects(need.Id), [3]);
         });
         await run('AUTH-15', 'Người khác không sửa được nhu cầu', async () => {
@@ -275,7 +279,7 @@ async function run(id, name, action) {
             assert.equal((await learner.request.get(base + '/TaiKhoan/HopThuThu', { maxRedirects: 0 })).status(), 404);
             const mails = fs.readdirSync(mailbox).filter(file => file.endsWith('.json'))
                 .map(file => JSON.parse(fs.readFileSync(path.join(mailbox, file), 'utf8')))
-                .filter(mail => mail.Email === learner.email);
+                .filter(mail => mail.Email === learner.email && mail.TieuDe === 'Đặt lại mật khẩu EduConnect');
             assert.equal(mails.length, 1);
             learner.resetLink = mails[0].LienKet;
             assert.ok(learner.resetLink.startsWith(base));

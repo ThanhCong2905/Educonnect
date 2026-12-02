@@ -1,3 +1,4 @@
+const confirmEmail = require('./confirm-email.cjs');
 const { chromium } = require('playwright');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -32,6 +33,7 @@ async function post(c,path,data,source='/TaiKhoan/HoSo') {
     return c.post(base+path,{form:{...data,__RequestVerificationToken:await token(c,source)},maxRedirects:0});
 }
 async function login(user) {
+    if (!user.confirmed) { await confirmEmail(user.c, base, user.email); user.confirmed = true; }
     const r=await post(user.c,'/TaiKhoan/DangNhap',{Email:user.email,MatKhau:password},'/TaiKhoan/DangNhap');
     assert.equal(r.status(),302,await r.text());
 }
@@ -61,7 +63,8 @@ async function main() {
         const contact=crypto.randomUUID(),request=crypto.randomUUID(),lop=crypto.randomUUID();
         sql(`DECLARE @Now datetimeoffset=SYSDATETIMEOFFSET();
         INSERT HoSoGiaSu(GiaSuId,TrinhDo,ChuyenMon,KinhNghiem,MoTa,KhuVuc,TrangThaiDuyet,DangHienThi,DayTrucTuyen,DayTrucTiep) VALUES('${tutor.id}',N'Đại học',N'Toán',N'3 năm',N'Giới thiệu kiểm thử',N'Hà Nội','DaDuyet',1,1,0);
-        INSERT HoSoGiaSuMonDay(HoSoGiaSuId,MonHocId,PhamViDay,HocPhiDeXuat,DonViHocPhi) SELECT Id,${subject},N'Lớp 10',150000,'VND/Gio' FROM HoSoGiaSu WHERE GiaSuId='${tutor.id}';
+        INSERT HoSoGiaSuMonDay(HoSoGiaSuId,MonHocId,HocPhiDeXuat,DonViHocPhi) SELECT Id,${subject},150000,'VND/Gio' FROM HoSoGiaSu WHERE GiaSuId='${tutor.id}';
+        INSERT HoSoGiaSuPhamVi(HoSoGiaSuId,MonHocId,KhoiLop,PhanKienThuc) SELECT Id,${subject},10,0 FROM HoSoGiaSu WHERE GiaSuId='${tutor.id}';
         INSERT YeuCauLienHe(Id,GiaSuId,BenHocId,NguoiGuiId,LoiNhan,TrangThai,GuiLuc,NguoiPhanHoiId,PhanHoiLuc) VALUES('${contact}','${tutor.id}','${student.id}','${student.id}',N'Trao đổi','ChapNhan',@Now,'${tutor.id}',@Now);
         INSERT YeuCauKetNoiLopHoc(Id,GiaSuId,BenHocId,NguoiGuiId,LoiNhan,TrangThai,GuiLuc,HetHanLuc,TenLopDuKien,MonHocId,MucTieu,SoBuoiTuan,ThoiLuongPhut,BatDauHocLuc,HinhThucHoc,HocPhi,DonViHocPhi,LienHeId,NguoiDeXuatId,DeXuatLuc) VALUES('${request}','${tutor.id}','${student.id}','${tutor.id}',N'Đề xuất','DaChapNhan',@Now,DATEADD(hour,72,@Now),N'Lớp phản hồi',${subject},N'Ôn tập',1,60,DATEADD(day,1,@Now),'TrucTuyen',150000,'VND/Gio','${contact}','${tutor.id}',@Now);
         INSERT LopHoc(Id,YeuCauKetNoiId,GiaSuId,BenHocId,TenLop,MonHocId,MucTieu,SoBuoiTuan,ThoiLuongPhut,HinhThucHoc,HocPhi,TrangThai,DonViHocPhi,TenNguoiHoc,HocSinhLienKetId) VALUES('${lop}','${request}','${tutor.id}','${student.id}',N'Lớp phản hồi',${subject},N'Ôn tập',1,60,'TrucTuyen',150000,'DangHoatDong','VND/Gio',N'Học sinh kiểm thử','${student.id}');`);

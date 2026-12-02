@@ -14,7 +14,8 @@ Mã và tên 22 UC lấy từ FullText. Yêu cầu chi tiết đối chiếu SRS
 ## Sơ đồ chỉnh sửa được
 
 - [Sơ đồ lớp](submission/SoDoLop.drawio)
-- [ERD 50 bảng](submission/ERD.drawio)
+- [ERD tổng thể 50 bảng](submission/ERD.drawio)
+- [ERD chia theo nhóm nghiệp vụ](submission/ERD-TheoNhom.drawio): mục lục chuyển trang và bảng tra các quan hệ khác trang.
 - [Sequence và activity](submission/Sequence-Activity.zip)
 
 ## Danh sách UC
@@ -44,12 +45,12 @@ Mã và tên 22 UC lấy từ FullText. Yêu cầu chi tiết đối chiếu SRS
 | UC7.2 | Đăng nhập hệ thống |
 | UC7.3 | Quản lý hồ sơ cá nhân |
 
-## Kiểm tra bản triển khai ngày 01/12/2026
+## Kiểm tra bản triển khai
 
 - Build Release: 0 lỗi, 0 cảnh báo; định dạng C# và cú pháp JavaScript đạt kiểm tra.
-- 289 ca xUnit đạt, gồm 102 ca quy tắc không cần SQL; 30 ca biên đầu vào đạt. Số 102 là tập con của 289, không cộng hai lần.
-- Harness dịch vụ Integration đạt 38 kiểm tra. Edge đạt 29 ca tài khoản và 46 ca luồng hệ thống/quản trị trên CSDL riêng.
-- Bộ cài duy nhất tạo mới đủ 50 bảng. Mã và tên UC giữ theo 22 UC của FullText.
+- 305 ca xUnit đạt, gồm 115 ca không cần SQL; 30 ca biên đầu vào đạt. Số 115 là tập con của 305, không cộng hai lần.
+- Harness dịch vụ Integration đạt 38 kiểm tra. Edge đạt 29 ca tài khoản, 33 ca luồng học và 46 ca hệ thống/quản trị trên CSDL riêng.
+- Bộ cài duy nhất tạo mới đủ 50 bảng, 109 khóa ngoại. Chuyển đổi dữ liệu đã đối chiếu trên bản sao CSDL đang chạy. Mã và tên UC giữ theo 22 UC của FullText.
 
 FullText còn mô tả cũ cần cập nhật: thiếu Khách trong phần tác nhân; UC1.1 còn lẫn nhu cầu nhận lớp; UC1.3 còn cho so sánh 1–3 và dùng chung tiêu chí; UC1.4 còn trạng thái Đang tiếp cận. Bản triển khai dùng các quy tắc đã chốt trong SRS và System Use Case: Gia sư quản lý môn dạy tại UC7.3, so sánh 2–3 cùng loại, liên hệ mới là Chờ phản hồi. Không đổi mã hoặc thêm UC.
 

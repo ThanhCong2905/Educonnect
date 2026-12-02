@@ -27,7 +27,7 @@ public sealed class RelatedTutorTests
             var profile = await db.Set<HoSoGiaSu>().SingleAsync(item => item.GiaSuId == people.Tutor);
             var offer = await db.Set<HoSoGiaSuMonDay>().SingleAsync(item => item.HoSoGiaSuId == profile.Id);
             db.Remove(offer); await db.SaveChangesAsync();
-            db.Add(new HoSoGiaSuMonDay { HoSoGiaSuId = profile.Id, MonHocId = subject.Id, MatNaKhoi = PhamViMonHoc.BitKhoi(12), PhamViDay = "Lớp 12", HocPhiDeXuat = fee, DonViHocPhi = "VND/Gio" });
+            MonDayFixture.Add(db, new HoSoGiaSuMonDay { HoSoGiaSuId = profile.Id, MonHocId = subject.Id, MatNaKhoi = PhamViMonHoc.BitKhoi(12), PhamViDay = "Lớp 12", HocPhiDeXuat = fee, DonViHocPhi = "VND/Gio" });
             await db.SaveChangesAsync();
             profiles.Add(profile);
         }
@@ -35,7 +35,7 @@ public sealed class RelatedTutorTests
         differentUnit.DonViHocPhi = "VND/Buoi";
         profiles[4].DangHienThi = false;
         var differentGrade = await db.Set<HoSoGiaSuMonDay>().SingleAsync(item => item.HoSoGiaSuId == profiles[5].Id);
-        differentGrade.MatNaKhoi = PhamViMonHoc.BitKhoi(10); differentGrade.PhamViDay = "Lớp 10";
+        differentGrade.MatNaKhoi = PhamViMonHoc.BitKhoi(10); differentGrade.PhamViDay = "Lớp 10"; await MonDayFixture.SetAsync(db, differentGrade, 10);
         await db.SaveChangesAsync();
         var items = await Search(db).GiaSuLienQuanAsync(profiles[0].Id);
         Assert.Equal(3, items.Count); Assert.Equal(3, items.Select(item => item.HoSo.Id).Distinct().Count());
@@ -49,13 +49,13 @@ public sealed class RelatedTutorTests
         var hourly = limited.Single(item => item.DonVi == "VND/Gio");
         Assert.Equal(2, hourly.SoHoSo); Assert.Equal(100000m, hourly.TrungBinh); Assert.False(hourly.DuSoLieu);
         Assert.Equal(1, limited.Single(item => item.DonVi == "VND/Buoi").SoHoSo);
-        profiles[4].DangHienThi = true; differentGrade.MatNaKhoi = PhamViMonHoc.BitKhoi(12); differentGrade.PhamViDay = "Lớp 12";
+        profiles[4].DangHienThi = true; differentGrade.MatNaKhoi = PhamViMonHoc.BitKhoi(12); differentGrade.PhamViDay = "Lớp 12"; await MonDayFixture.SetAsync(db, differentGrade, 12);
         await db.SaveChangesAsync();
         var references = await Search(db).HocPhiThamChieuAsync(profiles[0].Id);
         hourly = references.Single(item => item.DonVi == "VND/Gio");
         Assert.Equal(4, hourly.SoHoSo); Assert.Equal(101250m, hourly.TrungBinh); Assert.True(hourly.DuSoLieu);
         Assert.Equal(-1250m, new DoiChieuHocPhiViewModel(hourly, 100000m, "VND/Gio").ChenhLech);
-        profiles[4].DangHienThi = false; differentGrade.MatNaKhoi = PhamViMonHoc.BitKhoi(10); differentGrade.PhamViDay = "Lớp 10";
+        profiles[4].DangHienThi = false; differentGrade.MatNaKhoi = PhamViMonHoc.BitKhoi(10); differentGrade.PhamViDay = "Lớp 10"; await MonDayFixture.SetAsync(db, differentGrade, 10);
         await db.SaveChangesAsync();
 
         profiles[0].DayTrucTuyen = false; profiles[0].DayTrucTiep = true;

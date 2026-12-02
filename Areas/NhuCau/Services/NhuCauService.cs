@@ -12,7 +12,7 @@ public sealed partial class NhuCauService(AppDbContext db, NguoiDungHienTaiServi
     public async Task<List<NhuCauHoc>> LayAsync()
     {
         var u = await current.HienTaiAsync();
-        return await db.Set<NhuCauHoc>().AsNoTracking().Include(x => x.MonHocs).Where(x => x.ChuSoHuuId == u.Id && x.LoaiNhuCau == "TimGiaSu").OrderByDescending(x => x.TaoLuc).ToListAsync();
+        return await db.Set<NhuCauHoc>().AsNoTracking().Where(x => x.ChuSoHuuId == u.Id && x.LoaiNhuCau == "TimGiaSu").OrderByDescending(x => x.TaoLuc).ToListAsync();
     }
     public async Task<List<KhungGioRanh>> LichRanhAsync()
     {
@@ -91,12 +91,6 @@ public sealed partial class NhuCauService(AppDbContext db, NguoiDungHienTaiServi
         var id = await LuuMotAsync(m, user, huy, giuDong);
         if (posting)
             GhiLuotDang(id, user.Id, previous == null ? "Dang" : "MoLai", m.MaThaoTac);
-        var links = await db.Set<NhuCauMonHoc>().Where(x => x.NhuCauId == id).ToListAsync(huy);
-        db.RemoveRange(links.Where(x => !subjects.Contains(x.MonHocId)));
-        await db.SaveChangesAsync(huy);
-        var existing = links.Select(x => x.MonHocId).ToHashSet();
-        db.AddRange(subjects.Where(subject => !existing.Contains(subject))
-            .Select(subject => new NhuCauMonHoc { NhuCauId = id, MonHocId = subject }));
         await db.SaveChangesAsync(huy);
         await tx.CommitAsync(huy);
         return id;
@@ -120,7 +114,7 @@ public sealed partial class NhuCauService(AppDbContext db, NguoiDungHienTaiServi
         Rules.Check(id != Guid.Empty, "Không tìm thấy nhu cầu của bạn.", 404);
         Rules.Check((await current.HienTaiAsync()).LoaiNguoi is "HocSinh" or "PhuHuynh", "Mở Hồ sơ của tôi để quản lý môn dạy.", 403);
         var me = await current.HienTaiAsync();
-        var n = await db.Set<NhuCauHoc>().AsNoTracking().Include(x => x.MonHocs).SingleOrDefaultAsync(x => x.Id == id && x.ChuSoHuuId == me.Id) ?? throw new LoiNghiepVu("Không tìm thấy nhu cầu của bạn.", 404);
+        var n = await db.Set<NhuCauHoc>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.ChuSoHuuId == me.Id) ?? throw new LoiNghiepVu("Không tìm thấy nhu cầu của bạn.", 404);
         return new()
         {
             Id = n.Id,

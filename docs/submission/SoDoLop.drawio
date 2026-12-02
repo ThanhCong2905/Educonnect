@@ -1311,7 +1311,7 @@
           <mxGeometry height="284" width="1000" x="4597.5" y="1174.0" as="geometry" />
         </mxCell>
         <mxCell id="spL43Cx0Kx4fHZBtatKU-1227" parent="1" style="swimlane;startSize=65;horizontal=1;collapsible=0;rounded=0;html=0;fontSize=24;fontStyle=1;fillColor=#F1F5F9;swimlaneFillColor=#FFFFFF;strokeColor=#94A3B8;" value=" Thành phần dùng chung và hạ tầng" vertex="1">
-          <mxGeometry height="5731.0" width="5740" x="7066" y="15742.0" as="geometry" />
+          <mxGeometry height="6599.0" width="5740" x="7066" y="15742.0" as="geometry" />
         </mxCell>
         <mxCell id="spL43Cx0Kx4fHZBtatKU-1228" parent="spL43Cx0Kx4fHZBtatKU-1227" style="text;html=0;align=left;fontSize=24;fontStyle=1;fontColor=#475569;" value="Views" vertex="1">
           <mxGeometry height="35" width="1105" x="25" y="80" as="geometry" />
@@ -5330,7 +5330,7 @@
             <mxPoint x="-550.0" y="690.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="spL43Cx0Kx4fHZBtatKU-1780" edge="1" parent="1" source="spL43Cx0Kx4fHZBtatKU-720" style="edgeStyle=none;rounded=0;html=0;strokeColor=#64748B;strokeWidth=1;endArrow=none;jumpStyle=arc;jumpSize=10;fontSize=18;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;labelBackgroundColor=none;;exitX=1.0;exitY=0.30787037037037035;exitPerimeter=0;;entryX=1.0;entryY=0.5079908675799086;entryPerimeter=0;" target="spL43Cx0Kx4fHZBtatKU-675" value="">
+        <mxCell id="spL43Cx0Kx4fHZBtatKU-1780" edge="1" parent="1" source="spL43Cx0Kx4fHZBtatKU-720" style="edgeStyle=none;rounded=0;html=0;strokeColor=#64748B;strokeWidth=1;endArrow=none;jumpStyle=arc;jumpSize=10;fontSize=18;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;labelBackgroundColor=none;;exitX=1.0;exitY=0.30787037037037035;exitPerimeter=0;;entryX=1.0;entryY=0.5079908675799086;entryPerimeter=0;dashed=1;" target="spL43Cx0Kx4fHZBtatKU-675" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="11560" y="7920" />
@@ -8524,9 +8524,6 @@
         <mxCell id="scope-20261111-396" parent="spL43Cx0Kx4fHZBtatKU-570" vertex="1" value="«entity» LichSuDieuChinhLich" style="swimlane;html=0;startSize=40;horizontal=1;rounded=0;strokeColor=#000000;fontFamily=Arial;fontSize=24;fontStyle=1;align=center;collapsible=0;fillColor=#EDE9FE;swimlaneFillColor=#FFFFFF;fontColor=#172033;">
           <mxGeometry x="3467.5" y="5678.0" width="1000" height="395" as="geometry" />
         </mxCell>
-        <mxCell id="scope-20261111-406" parent="spL43Cx0Kx4fHZBtatKU-1" vertex="1" value="«entity» NhuCauMonHoc" style="swimlane;html=0;startSize=40;horizontal=1;rounded=0;strokeColor=#000000;fontFamily=Arial;fontSize=24;fontStyle=1;align=center;collapsible=0;fillColor=#DBEAFE;swimlaneFillColor=#FFFFFF;fontColor=#172033;">
-          <mxGeometry x="3467.5" y="3892.0" width="1000" height="136" as="geometry" />
-        </mxCell>
         <mxCell id="scope-20261111-409" parent="spL43Cx0Kx4fHZBtatKU-570" vertex="1" value="«service» LienKetTaiKhoanService" style="swimlane;html=0;startSize=40;horizontal=1;rounded=0;strokeColor=#000000;fontFamily=Arial;fontSize=24;fontStyle=1;align=center;collapsible=0;fillColor=#EDE9FE;swimlaneFillColor=#FFFFFF;fontColor=#172033;">
           <mxGeometry x="2327.5" y="2695.0" width="1020" height="278" as="geometry" />
         </mxCell>
@@ -8727,34 +8724,16 @@
             <mxPoint x="30.0" y="30.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="scope-20261111-451" parent="1" edge="1" source="spL43Cx0Kx4fHZBtatKU-73" target="scope-20261111-406" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#64748B;strokeWidth=1.2;fontFamily=Arial;fontSize=18;endFill=0;;endArrow=none;dashed=0;;;;;;;;;;;;;;;;;;;;;;;;;;;labelBackgroundColor=none;;exitX=1.0;exitY=0.3606889564336373;exitPerimeter=0;;entryX=1.0;entryY=0.4264705882352941;entryPerimeter=0;">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5640" y="1840" />
-              <mxPoint x="5640" y="5000" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="scope-20261111-452" parent="scope-20261111-451" vertex="1" connectable="0" value="1" style="edgeLabel;html=0;align=center;verticalAlign=middle;resizable=0;fontFamily=Arial;fontSize=18;;;;;;;;;;;;;;labelBackgroundColor=none;">
-          <mxGeometry relative="1" x="0" y="0" as="geometry">
-            <mxPoint x="-350.0" y="770.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="scope-20261111-453" parent="scope-20261111-451" vertex="1" connectable="0" value="0..1" style="edgeLabel;html=0;align=center;verticalAlign=middle;resizable=0;fontFamily=Arial;fontSize=18;;;;;;;;;;;;;;labelBackgroundColor=none;">
-          <mxGeometry relative="1" x="0" y="0" as="geometry">
-            <mxPoint x="1390.0" y="-1390.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="scope-20261111-454" parent="spL43Cx0Kx4fHZBtatKU-720" vertex="1" value="+ TrangThai: string" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="50" width="1000.0" height="37" as="geometry" />
         </mxCell>
         <mxCell id="scope-20261111-455" parent="spL43Cx0Kx4fHZBtatKU-720" vertex="1" value="+ Id: Guid {PK}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="87" width="1000.0" height="37" as="geometry" />
         </mxCell>
-        <mxCell id="scope-20261111-456" parent="spL43Cx0Kx4fHZBtatKU-720" vertex="1" value="+ LopHocId: Guid {FK}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+        <mxCell id="scope-20261111-456" parent="spL43Cx0Kx4fHZBtatKU-720" vertex="1" value="+ /LopHocId: Guid {derived}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="124" width="1000.0" height="37" as="geometry" />
         </mxCell>
-        <mxCell id="scope-20261111-457" parent="spL43Cx0Kx4fHZBtatKU-720" vertex="1" value="+ BuoiHocId: Guid? {FK}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+        <mxCell id="scope-20261111-457" parent="spL43Cx0Kx4fHZBtatKU-720" vertex="1" value="+ BuoiHocId: Guid? {bắt buộc trong SQL}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="161" width="1000.0" height="37" as="geometry" />
         </mxCell>
         <mxCell id="scope-20261111-458" parent="spL43Cx0Kx4fHZBtatKU-720" vertex="1" value="+ NguoiGiaoId: Guid {FK}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
@@ -9598,12 +9577,6 @@
           <mxGeometry y="50" width="1000.0" height="37" as="geometry" />
         </mxCell>
         <mxCell id="scope-20261111-942" parent="scope-20261111-940" vertex="1" value="+ HoTen: string" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
-          <mxGeometry y="87" width="1000.0" height="37" as="geometry" />
-        </mxCell>
-        <mxCell id="scope-20261111-989" parent="scope-20261111-406" vertex="1" value="+ NhuCauId: Guid {PK, FK}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
-          <mxGeometry y="50" width="1000.0" height="37" as="geometry" />
-        </mxCell>
-        <mxCell id="scope-20261111-990" parent="scope-20261111-406" vertex="1" value="+ MonHocId: int {PK, FK}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="87" width="1000.0" height="37" as="geometry" />
         </mxCell>
         <mxCell id="scope-20261111-991" parent="spL43Cx0Kx4fHZBtatKU-846" vertex="1" value="«viewmodel» PhanHoiDoiTacViewModel" style="swimlane;html=0;startSize=40;horizontal=1;rounded=0;strokeColor=#000000;fontFamily=Arial;fontSize=24;fontStyle=1;align=center;collapsible=0;fillColor=#FCE7F3;swimlaneFillColor=#FFFFFF;fontColor=#172033;">
@@ -13259,9 +13232,6 @@
         <mxCell id="defense-sync-12" parent="spL43Cx0Kx4fHZBtatKU-73" vertex="1" value="+ LyDoDong: string?" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="124" width="1000.0" height="37" as="geometry" />
         </mxCell>
-        <mxCell id="defense-sync-13" parent="spL43Cx0Kx4fHZBtatKU-73" vertex="1" value="+ MonHocs: List&lt;NhuCauMonHoc&gt;" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
-          <mxGeometry y="161" width="1000.0" height="37" as="geometry" />
-        </mxCell>
         <mxCell id="defense-sync-14" parent="spL43Cx0Kx4fHZBtatKU-73" vertex="1" value="+ CacMonHocId: IEnumerable&lt;int&gt; {derived}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="198" width="1000.0" height="37" as="geometry" />
         </mxCell>
@@ -13333,9 +13303,6 @@
         </mxCell>
         <mxCell id="defense-sync-37" parent="spL43Cx0Kx4fHZBtatKU-257" vertex="1" value="+ LyDoDong: string?" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="124" width="1000.0" height="37" as="geometry" />
-        </mxCell>
-        <mxCell id="defense-sync-38" parent="spL43Cx0Kx4fHZBtatKU-257" vertex="1" value="+ MonHocs: List&lt;NhuCauMonHoc&gt;" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
-          <mxGeometry y="161" width="1000.0" height="37" as="geometry" />
         </mxCell>
         <mxCell id="defense-sync-39" parent="spL43Cx0Kx4fHZBtatKU-257" vertex="1" value="+ CacMonHocId: IEnumerable&lt;int&gt; {derived}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="198" width="1000.0" height="37" as="geometry" />
@@ -13415,13 +13382,13 @@
         <mxCell id="defense-sync-64" parent="spL43Cx0Kx4fHZBtatKU-109" vertex="1" value="+ MonHocId: int" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="198" width="1000.0" height="37" as="geometry" />
         </mxCell>
-        <mxCell id="defense-sync-65" parent="spL43Cx0Kx4fHZBtatKU-109" vertex="1" value="+ PhamViDay: string" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+        <mxCell id="defense-sync-65" parent="spL43Cx0Kx4fHZBtatKU-109" vertex="1" value="+ /PhamViDay: string {derived}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="235" width="1000.0" height="37" as="geometry" />
         </mxCell>
-        <mxCell id="defense-sync-66" parent="spL43Cx0Kx4fHZBtatKU-109" vertex="1" value="+ MatNaKhoi: long?" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+        <mxCell id="defense-sync-66" parent="spL43Cx0Kx4fHZBtatKU-109" vertex="1" value="+ /MatNaKhoi: long? {derived}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="272" width="1000.0" height="37" as="geometry" />
         </mxCell>
-        <mxCell id="defense-sync-67" parent="spL43Cx0Kx4fHZBtatKU-109" vertex="1" value="+ PhanKhoaHoc: long" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+        <mxCell id="defense-sync-67" parent="spL43Cx0Kx4fHZBtatKU-109" vertex="1" value="+ /PhanKhoaHoc: long {derived}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="309" width="1000.0" height="37" as="geometry" />
         </mxCell>
         <mxCell id="defense-sync-68" parent="spL43Cx0Kx4fHZBtatKU-153" vertex="1" value="+ MaThaoTac: Guid" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
@@ -13708,6 +13675,83 @@
         </mxCell>
         <mxCell id="search-20261126-match-level" parent="spL43Cx0Kx4fHZBtatKU-301" vertex="1" value="+ MucPhuHop: int" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
           <mxGeometry y="1160.0" width="1000.0" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-HoSoGiaSuPhamVi" parent="spL43Cx0Kx4fHZBtatKU-1" vertex="1" value="«entity» HoSoGiaSuPhamVi" style="swimlane;html=0;startSize=40;horizontal=1;rounded=0;strokeColor=#000000;fontFamily=Arial;fontSize=24;fontStyle=1;align=center;collapsible=0;fillColor=#DBEAFE;swimlaneFillColor=#FFFFFF;fontColor=#172033;">
+          <mxGeometry x="3467.5" y="3892.0" width="1000" height="206" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-HoSoGiaSuPhamVi-0" parent="entity-HoSoGiaSuPhamVi" vertex="1" value="+ HoSoGiaSuId: Guid {PK, FK}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="46" width="1000.0" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-HoSoGiaSuPhamVi-1" parent="entity-HoSoGiaSuPhamVi" vertex="1" value="+ MonHocId: int {PK, FK}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="83" width="1000.0" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-HoSoGiaSuPhamVi-2" parent="entity-HoSoGiaSuPhamVi" vertex="1" value="+ KhoiLop: byte {PK}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="120" width="1000.0" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="entity-HoSoGiaSuPhamVi-3" parent="entity-HoSoGiaSuPhamVi" vertex="1" value="+ PhanKienThuc: byte {PK}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="157" width="1000.0" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="association-MonDay-PhamVi" parent="spL43Cx0Kx4fHZBtatKU-1" edge="1" source="spL43Cx0Kx4fHZBtatKU-109" target="entity-HoSoGiaSuPhamVi" value="phạm vi dạy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=none;startArrow=none;strokeColor=#000000;fontFamily=Arial;fontSize=18;labelBackgroundColor=none;exitX=1;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="4557.5" y="2506.0" />
+              <mxPoint x="4557.5" y="3995.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="association-MonDay-PhamVi-label0" parent="association-MonDay-PhamVi" vertex="1" connectable="0" value="1" style="edgeLabel;html=0;align=center;verticalAlign=middle;resizable=0;fontFamily=Arial;fontSize=18;labelBackgroundColor=none;">
+          <mxGeometry as="geometry" relative="1" x="-0.9" y="-1" />
+        </mxCell>
+        <mxCell id="association-MonDay-PhamVi-label1" parent="association-MonDay-PhamVi" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=0;align=center;verticalAlign=middle;resizable=0;fontFamily=Arial;fontSize=18;labelBackgroundColor=none;">
+          <mxGeometry as="geometry" relative="1" x="0.9" y="-1" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc" parent="spL43Cx0Kx4fHZBtatKU-1227" vertex="1" value="«utility» PhamViMonHoc" style="swimlane;html=0;startSize=40;horizontal=1;rounded=0;strokeColor=#000000;fontFamily=Arial;fontSize=24;fontStyle=1;align=center;collapsible=0;fillColor=#DBEAFE;swimlaneFillColor=#FFFFFF;fontColor=#172033;">
+          <mxGeometry x="140" y="5769.0" width="4400" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ChuanHoaMapping" parent="spL43Cx0Kx4fHZBtatKU-1227" vertex="1" value="«mapping» ChuanHoaMapping" style="swimlane;html=0;startSize=40;horizontal=1;rounded=0;strokeColor=#000000;fontFamily=Arial;fontSize=24;fontStyle=1;align=center;collapsible=0;fillColor=#DBEAFE;swimlaneFillColor=#FFFFFF;fontColor=#172033;">
+          <mxGeometry x="140" y="6379.0" width="4400" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ChuanHoaMapping-method0" parent="class-ChuanHoaMapping" vertex="1" value="+ Configure(builder: ModelBuilder): void {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="48" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ChuanHoaMapping-method1" parent="class-ChuanHoaMapping" vertex="1" value="- ChiDoc&lt;T&gt;(property: PropertyBuilder&lt;T&gt;): void {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="88" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method0" parent="class-PhamViMonHoc" vertex="1" value="+ KhoaHocTuNhien: string {const}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="48" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method1" parent="class-PhamViMonHoc" vertex="1" value="+ TenPhan: IReadOnlyList&lt;string&gt; {static, readonly}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="88" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method2" parent="class-PhamViMonHoc" vertex="1" value="+ LaKhoaHocTuNhien(ten: string): bool {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="128" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method3" parent="class-PhamViMonHoc" vertex="1" value="+ Khoi(ten: string): (int Tu, int Den) {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="168" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method4" parent="class-PhamViMonHoc" vertex="1" value="+ DocKhoi(value: string?): int {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="208" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method5" parent="class-PhamViMonHoc" vertex="1" value="+ BitKhoi(grade: int): long {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="248" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method6" parent="class-PhamViMonHoc" vertex="1" value="+ TaoPhamVi(hoSo: Guid, mon: int, khoiLop: IEnumerable&lt;int&gt;, phanKhoaHoc: long): IEnumerable&lt;HoSoGiaSuPhamVi&gt; {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="288" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method7" parent="class-PhamViMonHoc" vertex="1" value="+ BitPhan(grade: int, part: int): long {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="328" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method8" parent="class-PhamViMonHoc" vertex="1" value="+ BoLocPhan(grade: int, part: int): long {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="368" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method9" parent="class-PhamViMonHoc" vertex="1" value="+ MoTaPhan(mask: int): string {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="408" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method10" parent="class-PhamViMonHoc" vertex="1" value="+ PhuHop(grade: int, requestedParts: byte, gradeMask: long?, offeredParts: long): bool {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="448" width="4400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="class-PhamViMonHoc-method11" parent="class-PhamViMonHoc" vertex="1" value="+ MoTaPhamVi(phamVi: string, mask: long): string {static}" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;strokeColor=none;fillColor=none;fontColor=#172033;fontFamily=Arial;fontSize=24;spacingLeft=18;">
+          <mxGeometry y="488" width="4400" height="40" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

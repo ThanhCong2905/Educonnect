@@ -83,7 +83,7 @@ public sealed class ProposalRegressionTests
         db.Add(new GiaSu { TaiKhoanId = tutor }); db.Add(new HocSinh { TaiKhoanId = learner });
         var profile = new HoSoGiaSu { Id = Guid.NewGuid(), GiaSuId = tutor, TrinhDo = "Đại học", KinhNghiem = "Chưa có", MoTa = new string('a', 100), KhuVuc = "Hà Nội", DayTrucTuyen = true, DangHienThi = true, TrangThaiDuyet = "DaDuyet" };
         db.Add(profile); await db.SaveChangesAsync();
-        db.Add(new HoSoGiaSuMonDay { HoSoGiaSuId = profile.Id, MonHocId = 1, PhamViDay = "Lớp 12", HocPhiDeXuat = 0, DonViHocPhi = "VND/Gio" });
+        MonDayFixture.Add(db, new HoSoGiaSuMonDay { HoSoGiaSuId = profile.Id, MonHocId = 1, PhamViDay = "Lớp 12", HocPhiDeXuat = 0, DonViHocPhi = "VND/Gio" });
         db.Add(new YeuCauLienHe { Id = contact, GiaSuId = tutor, BenHocId = learner, NguoiGuiId = learner, NguoiPhanHoiId = tutor, LoiNhan = "Trao đổi việc học", TrangThai = "ChapNhan", GuiLuc = DateTimeOffset.UtcNow, PhanHoiLuc = DateTimeOffset.UtcNow });
         await db.SaveChangesAsync();
         return (tutor, learner, contact);

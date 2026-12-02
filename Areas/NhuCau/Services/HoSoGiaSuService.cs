@@ -179,6 +179,12 @@ public sealed class HoSoGiaSuService(AppDbContext db, NguoiDungHienTaiService cu
             await db.SaveChangesAsync();
             h.MinhChungTrinhDoId = await LuuMinhChungAsync(degreeUpload, m.MinhChungTrinhDoId, h.Id, written);
             h.MinhChungKinhNghiemId = await LuuMinhChungAsync(experienceUpload, m.MinhChungKinhNghiemId, h.Id, written);
+            var oldScope = await db.Set<HoSoGiaSuPhamVi>().Where(x => x.HoSoGiaSuId == h.Id).ToListAsync();
+            var desiredScope = m.MonDay.SelectMany(row => PhamViMonHoc.TaoPhamVi(h.Id, row.MonHocId, row.LopDay, row.PhanKhoaHoc)).ToList();
+            var desiredKeys = desiredScope.Select(x => (x.MonHocId, x.KhoiLop, x.PhanKienThuc)).ToHashSet();
+            var oldKeys = oldScope.Select(x => (x.MonHocId, x.KhoiLop, x.PhanKienThuc)).ToHashSet();
+            db.RemoveRange(oldScope.Where(x => !desiredKeys.Contains((x.MonHocId, x.KhoiLop, x.PhanKienThuc))));
+            db.AddRange(desiredScope.Where(x => !oldKeys.Contains((x.MonHocId, x.KhoiLop, x.PhanKienThuc))));
             var old = await db.Set<HoSoGiaSuMonDay>().Where(x => x.HoSoGiaSuId == h.Id).ToListAsync();
             db.RemoveRange(old.Where(x => !ids.Contains(x.MonHocId)));
             foreach (var row in m.MonDay)
@@ -193,11 +199,8 @@ public sealed class HoSoGiaSuService(AppDbContext db, NguoiDungHienTaiService cu
                     };
                     db.Add(entity);
                 }
-                entity.PhamViDay = ChuanHoa(row.PhamViDay);
                 entity.HocPhiDeXuat = row.HocPhiDeXuat;
                 entity.DonViHocPhi = row.DonViHocPhi;
-                entity.MatNaKhoi = row.LopDay.Distinct().Aggregate(0L, (mask, grade) => mask | PhamViMonHoc.BitKhoi(grade));
-                entity.PhanKhoaHoc = row.PhanKhoaHoc;
                 if (entity.MinhChungId is Guid oldProof && removed.Contains(oldProof))
                     entity.MinhChungId = null;
             }

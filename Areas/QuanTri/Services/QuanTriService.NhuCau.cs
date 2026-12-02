@@ -39,7 +39,7 @@ public sealed partial class QuanTriService
     public async Task<NhuCauHauKiemViewModel> XemNhuCauHauKiemAsync(Guid id)
     {
         await rights.KiemTraAsync("XuLyBaoCao");
-        var need = await db.Set<NhuCauHoc>().AsNoTracking().Include(x => x.MonHocs)
+        var need = await db.Set<NhuCauHoc>().AsNoTracking()
             .SingleOrDefaultAsync(x => x.Id == id && x.LoaiNhuCau == "TimGiaSu" && x.TrangThai != "BanNhap")
             ?? throw new LoiNghiepVu("Không tìm thấy nhu cầu đã đăng.", 404);
         var subjects = need.CacMonHocId.ToList();

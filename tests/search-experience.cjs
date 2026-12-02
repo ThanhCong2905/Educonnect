@@ -75,9 +75,9 @@ const sql = query => execFileSync('sqlcmd', ['-S',(process.env.EDU_TEST_SQL_SERV
         assert.equal(await page.getByRole('rowheader',{name:'Khối lớp',exact:true}).count(),0);
         await page.getByRole('rowheader',{name:'Môn và phạm vi dạy',exact:true}).waitFor();
         await page.getByRole('rowheader',{name:'Kinh nghiệm',exact:true}).waitFor();
-        assert.ok(await page.locator('.comparison-badges').getByText('Đánh giá cao nhất',{exact:true}).count()>0);
+        assert.equal(await page.locator('.comparison-badges').getByText('Đánh giá cao nhất',{exact:true}).count(),0);
         await page.screenshot({ path:output+'/comparison-desktop.png', fullPage:true });
-        pass('Ba cột so sánh bằng nhau, tiêu chí đúng Gia sư và nhãn đánh giá có dữ liệu');
+        pass('Ba cột so sánh bằng nhau, tiêu chí đúng Gia sư và không gắn nhãn dẫn đầu khi thiếu đánh giá');
 
         await page.setViewportSize({ width:390,height:844 });
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);

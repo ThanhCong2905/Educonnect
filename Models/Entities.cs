@@ -110,13 +110,21 @@ public sealed class HoSoGiaSuMonDay
     }
     public string PhamViDay { get; set; } = "";
 }
-public sealed class NhuCauMonHoc
+public sealed class HoSoGiaSuPhamVi
 {
-    public Guid NhuCauId
+    public Guid HoSoGiaSuId
     {
         get; set;
     }
     public int MonHocId
+    {
+        get; set;
+    }
+    public byte KhoiLop
+    {
+        get; set;
+    }
+    public byte PhanKienThuc
     {
         get; set;
     }
@@ -139,9 +147,8 @@ public sealed class NhuCauHoc
     {
         get; set;
     }
-    public List<NhuCauMonHoc> MonHocs { get; set; } = [];
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
-    public IEnumerable<int> CacMonHocId => MonHocs.Select(x => x.MonHocId).Append(MonHocId).Distinct();
+    public IEnumerable<int> CacMonHocId => [MonHocId];
     public Guid Id
     {
         get; set;

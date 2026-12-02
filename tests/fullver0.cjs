@@ -1,3 +1,4 @@
+const confirmEmail = require('./confirm-email.cjs');
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
@@ -36,6 +37,7 @@ const version=(table,id)=>Buffer.from(sql(`SELECT RowVersion FROM ${table} WHERE
    const email=`fv-${key}-${suffix}@example.test`,password='Học cùng EduConnect 2026!';
    const register=await post(c,'/TaiKhoan/DangKy',{DongYChinhSach:'true', HoTen:`Kiểm thử ${key}`,Email:email,VaiTro:role,MatKhau:password,XacNhanMatKhau:password},'/TaiKhoan/DangKy');
    assert.equal(register.status(),302,await register.text());
+   await confirmEmail(c,base,email);
    const login=await post(c,'/TaiKhoan/DangNhap',{Email:email,MatKhau:password});assert.equal(login.status(),302,await login.text());
    users[key]={context,c,email,id:sql(`SELECT Id FROM AspNetUsers WHERE Email='${email}'`)};
   }
@@ -97,7 +99,8 @@ const version=(table,id)=>Buffer.from(sql(`SELECT RowVersion FROM ${table} WHERE
   const contact=crypto.randomUUID(),request=crypto.randomUUID(),lop=crypto.randomUUID();
   sql(`DECLARE @Now datetimeoffset(0)=SYSDATETIMEOFFSET();
    INSERT HoSoGiaSu(GiaSuId,TrinhDo,ChuyenMon,KinhNghiem,MoTa,KhuVuc,TrangThaiDuyet,DangHienThi,DayTrucTuyen,DayTrucTiep) VALUES('${tutor.id}',N'Đại học',N'Toán',N'3 năm',N'Kiểm thử',N'Hà Nội','DaDuyet',1,1,0);
-   INSERT HoSoGiaSuMonDay(HoSoGiaSuId,MonHocId,PhamViDay,HocPhiDeXuat,DonViHocPhi) SELECT Id,${subject},N'Lớp 10',150000,'VND/Gio' FROM HoSoGiaSu WHERE GiaSuId='${tutor.id}';
+   INSERT HoSoGiaSuMonDay(HoSoGiaSuId,MonHocId,HocPhiDeXuat,DonViHocPhi) SELECT Id,${subject},150000,'VND/Gio' FROM HoSoGiaSu WHERE GiaSuId='${tutor.id}';
+        INSERT HoSoGiaSuPhamVi(HoSoGiaSuId,MonHocId,KhoiLop,PhanKienThuc) SELECT Id,${subject},10,0 FROM HoSoGiaSu WHERE GiaSuId='${tutor.id}';
    INSERT YeuCauLienHe(Id,GiaSuId,BenHocId,NguoiGuiId,LoiNhan,TrangThai,GuiLuc,NguoiPhanHoiId,PhanHoiLuc) VALUES('${contact}','${tutor.id}','${student.id}','${student.id}',N'Trao đổi','ChapNhan',@Now,'${tutor.id}',@Now);
    INSERT YeuCauKetNoiLopHoc(Id,GiaSuId,BenHocId,NguoiGuiId,LoiNhan,TrangThai,GuiLuc,HetHanLuc,TenLopDuKien,MonHocId,MucTieu,SoBuoiTuan,ThoiLuongPhut,BatDauHocLuc,HinhThucHoc,HocPhi,DonViHocPhi,LienHeId,NguoiDeXuatId,DeXuatLuc) VALUES('${request}','${tutor.id}','${student.id}','${tutor.id}',N'Đề xuất','DaChapNhan',@Now,DATEADD(hour,72,@Now),N'Lớp kiểm thử',${subject},N'Ôn tập',1,60,DATEADD(day,1,@Now),'TrucTuyen',150000,'VND/Gio','${contact}','${tutor.id}',@Now);
    INSERT LopHoc(Id,YeuCauKetNoiId,GiaSuId,BenHocId,TenLop,MonHocId,MucTieu,SoBuoiTuan,ThoiLuongPhut,HinhThucHoc,HocPhi,TrangThai,DonViHocPhi,TenNguoiHoc,HocSinhLienKetId) VALUES('${lop}','${request}','${tutor.id}','${student.id}',N'Lớp kiểm thử',${subject},N'Ôn tập',1,60,'TrucTuyen',150000,'DangHoatDong','VND/Gio',N'Học sinh kiểm thử','${student.id}');`);
@@ -177,13 +180,15 @@ const version=(table,id)=>Buffer.from(sql(`SELECT RowVersion FROM ${table} WHERE
    assert.equal(Number(sql(`SELECT COUNT(*) FROM LichSuGhiNhanBuoiHoc WHERE BuoiHocId='${lesson(past)}'`)),1);
    assert.equal((await post(tutor.c,'/HocTap/LichHoc/GhiNhan',data,'/HocTap/LichHoc/Buoi/'+past)).status(),409);
   });
-  await check('Bài cũ chưa gắn buổi vẫn xem được, chỉ gia sư chọn lại buổi',async()=>{
-   const legacy=crypto.randomUUID();
-   sql(`BEGIN TRAN;DISABLE TRIGGER dbo.tr_BaiTap_Buoi ON dbo.BaiTapGiao;INSERT BaiTapGiao(Id,LopHocId,NguoiGiaoId,TieuDe,NoiDung,HanNopLuc,TrangThai) VALUES('${legacy}','${lop}','${tutor.id}',N'Bài cũ chưa gắn buổi',N'Dữ liệu lịch sử',DATEADD(day,10,SYSDATETIMEOFFSET()),'DaGiao');ENABLE TRIGGER dbo.tr_BaiTap_Buoi ON dbo.BaiTapGiao;COMMIT;`);
-   assert.ok((await (await tutor.c.get(base+'/HocTap/BaiTap/ChiTiet/'+legacy)).text()).includes('Chưa gắn buổi'));
-   assert.equal((await student.c.get(base+'/HocTap/BaiTap/GanBuoi/'+legacy)).status(),403);
-   const r=await post(tutor.c,'/HocTap/BaiTap/GanBuoi',{id:legacy,buoiHocId:lesson(past),rowVersion:version('BaiTapGiao',legacy)},'/HocTap/BaiTap/GanBuoi/'+legacy);assert.equal(r.status(),302,await r.text());
-   assert.equal(sql(`SELECT BuoiHocId FROM BaiTapGiao WHERE Id='${legacy}'`),lesson(past));
+  await check('CSDL từ chối bài tập chưa gắn buổi và không cho chuyển buổi đã gắn',async()=>{
+   const missing=crypto.randomUUID();
+   const rejected=sql(`BEGIN TRY INSERT BaiTapGiao(Id,NguoiGiaoId,TieuDe,NoiDung,HanNopLuc,TrangThai) VALUES('${missing}','${tutor.id}',N'Bài thiếu buổi',N'Nội dung',DATEADD(day,10,SYSDATETIMEOFFSET()),'DaGiao');SELECT 0;END TRY BEGIN CATCH SELECT ERROR_NUMBER();END CATCH;`);
+   assert.equal(Number(rejected),515);
+   assert.equal(Number(sql(`SELECT COUNT(*) FROM BaiTapGiao WHERE Id='${missing}'`)),0);
+   const original=sql(`SELECT BuoiHocId FROM BaiTapGiao WHERE Id='${assignment}'`);
+   const moved=sql(`BEGIN TRY UPDATE BaiTapGiao SET BuoiHocId='${lesson(past)}' WHERE Id='${assignment}';SELECT 0;END TRY BEGIN CATCH SELECT ERROR_NUMBER();END CATCH;`);
+   assert.equal(Number(moved),51165);
+   assert.equal(sql(`SELECT BuoiHocId FROM BaiTapGiao WHERE Id='${assignment}'`),original);
   });
   await check('Phụ huynh được xem lớp chưa đồng nghĩa được nộp bài thay',async()=>{
    assert.equal((await post(parent.c,'/HocTap/BaiTap/Nop',{BaiTapGiaoId:assignment,MaThaoTac:crypto.randomUUID(),NoiDung:'Nộp thay'},'/HocTap/BaiTap/ChiTiet/'+assignment)).status(),403);
@@ -207,7 +212,7 @@ const version=(table,id)=>Buffer.from(sql(`SELECT RowVersion FROM ${table} WHERE
    assert.equal(currentChat.canSend,true);
    assert.deepEqual(currentChat.items.map(x=>x.text),['Tin sau khi duyệt']);
    const newAssignment=crypto.randomUUID();
-   sql(`INSERT BaiTapGiao(Id,LopHocId,BuoiHocId,NguoiGiaoId,TieuDe,NoiDung,HanNopLuc,TrangThai) VALUES('${newAssignment}','${lop}','${lesson(past)}','${tutor.id}',N'Bài phụ huynh hỗ trợ',N'Nội dung',DATEADD(day,1,SYSDATETIMEOFFSET()),'DaGiao');`);
+   sql(`INSERT BaiTapGiao(Id,BuoiHocId,NguoiGiaoId,TieuDe,NoiDung,HanNopLuc,TrangThai) VALUES('${newAssignment}','${lesson(past)}','${tutor.id}',N'Bài phụ huynh hỗ trợ',N'Nội dung',DATEADD(day,1,SYSDATETIMEOFFSET()),'DaGiao');`);
    const submit=()=>post(parent.c,'/HocTap/BaiTap/Nop',{BaiTapGiaoId:newAssignment,MaThaoTac:crypto.randomUUID(),NoiDung:'Nộp thay'},'/HocTap/BaiTap/ChiTiet/'+newAssignment);
    assert.equal((await submit()).status(),403);
    assert.equal((await setPermission(true)).status(),302);

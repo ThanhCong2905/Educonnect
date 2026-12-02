@@ -194,10 +194,10 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
         if (me != null)
             n = n.Where(x => x.ChuSoHuuId != me.Id);
         if (!string.IsNullOrWhiteSpace(f.TuKhoa))
-            n = n.Where(x => x.HoTen.Contains(f.TuKhoa) || (x.TenMon.Contains(f.TuKhoa) || db.Set<NhuCauMonHoc>().Any(d => d.NhuCauId == x.Id && db.Set<MonHoc>().Any(m => m.Id == d.MonHocId && m.TenMon.Contains(f.TuKhoa)))) || (x.MucTieu != null && x.MucTieu.Contains(f.TuKhoa)));
+            n = n.Where(x => x.HoTen.Contains(f.TuKhoa) || x.TenMon.Contains(f.TuKhoa) || (x.MucTieu != null && x.MucTieu.Contains(f.TuKhoa)));
         var subjectIds = f.MonHocIds.Concat(f.MonHocId.HasValue ? [f.MonHocId.Value] : Array.Empty<int>()).Distinct().ToList();
         if (subjectIds.Count > 0)
-            n = n.Where(x => subjectIds.Contains(x.MonHocId) || db.Set<NhuCauMonHoc>().Any(d => d.NhuCauId == x.Id && subjectIds.Contains(d.MonHocId)));
+            n = n.Where(x => subjectIds.Contains(x.MonHocId));
         if (!string.IsNullOrWhiteSpace(f.KhoiLop))
             n = n.Where(x => x.KhoiLop == f.KhoiLop);
         if (f.PhanKhoaHoc is int part)
@@ -267,29 +267,13 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
     private async Task SlotsAsync(List<UngVienViewModel> rows, CancellationToken huy = default)
     {
         var ids = rows.Select(x => x.Id).ToList();
-        var subjects = await (from link in db.Set<NhuCauMonHoc>()
-                              join subject in db.Set<MonHoc>() on link.MonHocId equals subject.Id
-                              where ids.Contains(link.NhuCauId)
-                              orderby subject.Id
-                              select new
-                              {
-                                  link.NhuCauId,
-                                  subject.Id,
-                                  subject.TenMon
-                              }).ToListAsync(huy);
-        var legacyIds = rows.Where(row => !subjects.Any(x => x.NhuCauId == row.Id)).Select(row => row.MonHocId).Distinct().ToList();
-        var legacySubjects = await db.Set<MonHoc>().Where(subject => legacyIds.Contains(subject.Id)).ToListAsync(huy);
+        var subjectIds = rows.Select(row => row.MonHocId).Distinct().ToList();
+        var subjects = await db.Set<MonHoc>().Where(subject => subjectIds.Contains(subject.Id))
+            .ToDictionaryAsync(subject => subject.Id, huy);
         foreach (var row in rows)
         {
-            var selected = subjects.Where(x => x.NhuCauId == row.Id).ToList();
-            row.MonHocIds = selected.Select(x => x.Id).ToList();
-            if (selected.Count > 0)
-                row.TenMon = string.Join(", ", selected.Select(x => x.TenMon));
-            else
-            {
-                row.MonHocIds = [row.MonHocId];
-                row.TenMon = legacySubjects.FirstOrDefault(x => x.Id == row.MonHocId)?.TenMon ?? row.TenMon;
-            }
+            row.MonHocIds = [row.MonHocId];
+            row.TenMon = subjects.GetValueOrDefault(row.MonHocId)?.TenMon ?? row.TenMon;
         }
         var slots = await db.Set<KhungGioRanh>().Where(s => ids.Contains(s.NhuCauId)).ToListAsync(huy);
         foreach (var row in rows)
@@ -378,7 +362,7 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
             return ranks;
         }
 
-        var ownNeeds = await db.Set<NhuCauHoc>().AsNoTracking().Include(x => x.MonHocs)
+        var ownNeeds = await db.Set<NhuCauHoc>().AsNoTracking()
             .Where(x => x.ChuSoHuuId == viewer.Id && x.LoaiNhuCau == "TimGiaSu" && x.TrangThai == "DangMo")
             .ToListAsync(token);
         var wanted = ownNeeds.SelectMany(need => need.CacMonHocId.Select(id => new { id, need })).ToLookup(x => x.id);

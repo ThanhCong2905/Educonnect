@@ -45,6 +45,7 @@ public sealed class ComparisonMatchTests
         var subject = await db.Set<HoSoGiaSuMonDay>().SingleAsync(s => s.HoSoGiaSuId == secondProfile);
         subject.PhamViDay = "Lớp 10";
         subject.MatNaKhoi = PhamViMonHoc.BitKhoi(10);
+        await MonDayFixture.SetAsync(db, subject, 10);
         var need = new NhuCauHoc { ChuSoHuuId = first.Learner, MonHocId = 1, LoaiNhuCau = "TimGiaSu", TrangThai = "DangMo", KhoiLop = "Lớp 12", HinhThucHoc = "TrucTuyen", MucTieu = "Ôn thi cuối cấp" };
         db.Add(need);
         await db.SaveChangesAsync();

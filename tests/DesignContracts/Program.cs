@@ -31,7 +31,7 @@ await IdentityFixture.SeedAsync(db,new NguoiThamGia { Id = learner, HoTen = "Con
 await db.SaveChangesAsync(); db.Add(new GiaSu { TaiKhoanId = tutor }); await db.SaveChangesAsync();
 db.Add(new HoSoGiaSu { Id = hid, GiaSuId = tutor, TrinhDo = "Đại học", ChuyenMon = "Toán", KinhNghiem = "3 năm", MoTa = "Hồ sơ kiểm thử", KhuVuc = "Hà Nội", DangHienThi = true, TrangThaiDuyet = "DaDuyet", DayTrucTuyen = true });
 await db.SaveChangesAsync();
-db.Add(new HoSoGiaSuMonDay { HoSoGiaSuId = hid, MonHocId = 1, PhamViDay = "Lớp 10–12", HocPhiDeXuat = 150000, DonViHocPhi = "VND/Gio" });
+MonDayFixture.Add(db, new HoSoGiaSuMonDay { HoSoGiaSuId = hid, MonHocId = 1, PhamViDay = "Lớp 10–12", HocPhiDeXuat = 150000, DonViHocPhi = "VND/Gio" });
 await db.SaveChangesAsync(); await IdentityFixture.SignInAsync(http, learner);
 var checks = new List<string>();
 void Check(bool ok, string message) { if (!ok) throw new Exception(message); }

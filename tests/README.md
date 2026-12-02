@@ -46,7 +46,7 @@ dotnet run --project tests/ChatAttachments/ChatAttachments.csproj
 dotnet run --project tests/Realtime/Realtime.csproj
 ```
 
-Các bộ phụ thuộc mặc định đọc fixture ở bin/Debug/net10.0. Không trộn fixture của database hoặc cấu hình build khác. DesignContracts tạo results.json cho kiểm tra biểu mẫu; các script trình duyệt đọc mã đối tượng từ fixture của harness tương ứng.
+Các bộ phụ thuộc đọc fixture cùng cấu hình Debug/Release và framework với bộ đang chạy. Không trộn fixture của database hoặc cấu hình build khác. DesignContracts tạo results.json cho kiểm tra biểu mẫu; các script trình duyệt đọc mã đối tượng từ fixture của harness tương ứng.
 
 ## Máy quét giả của kiểm thử UC3
 

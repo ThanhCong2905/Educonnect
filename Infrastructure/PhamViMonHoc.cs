@@ -1,3 +1,5 @@
+using EduConnect.Mvc.Models;
+
 namespace EduConnect.Mvc.Infrastructure;
 
 public static class PhamViMonHoc
@@ -20,6 +22,22 @@ public static class PhamViMonHoc
         value?.StartsWith("Lớp ", StringComparison.Ordinal) == true && int.TryParse(value.AsSpan(4), out var grade) && grade is >= 1 and <= 12 ? grade : 0;
 
     public static long BitKhoi(int grade) => 1L << (grade - 1);
+
+    public static IEnumerable<HoSoGiaSuPhamVi> TaoPhamVi(Guid hoSo, int mon, IEnumerable<int> khoiLop, long phanKhoaHoc)
+    {
+        foreach (var grade in khoiLop.Distinct().Order())
+        {
+            var parts = (int)(phanKhoaHoc >> ((grade - 1) * 3) & 7);
+            foreach (var part in parts == 0 ? [0] : Enumerable.Range(1, 3).Where(part => (parts & (1 << (part - 1))) != 0))
+                yield return new HoSoGiaSuPhamVi
+                {
+                    HoSoGiaSuId = hoSo,
+                    MonHocId = mon,
+                    KhoiLop = checked((byte)grade),
+                    PhanKienThuc = (byte)part
+                };
+        }
+    }
 
     // Each grade has its own three bits so a part offered in one grade cannot match another.
     public static long BitPhan(int grade, int part) => 1L << ((grade - 1) * 3 + part);
