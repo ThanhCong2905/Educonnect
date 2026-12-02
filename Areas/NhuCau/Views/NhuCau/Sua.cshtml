@@ -1,4 +1,5 @@
 @model EduConnect.Mvc.Areas.NhuCau.ViewModels.NhuCauInput
+<span hidden data-notice-detail="NhuCau" data-notice-target="@Model.Id"></span>
 @inject NguoiDungHienTaiService Current
 @{ViewData["Title"]=Model.Id==null?"Tạo nhu cầu":"Chỉnh sửa nhu cầu";var me=await Current.HienTaiAsync();}
 <h1>@ViewData["Title"]</h1>

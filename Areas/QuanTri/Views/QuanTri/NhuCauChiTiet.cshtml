@@ -62,10 +62,25 @@
         @Html.ValidationMessage("QuyetDinh", null, new { @class = "text-danger" })
     </label>
     <label class="mt-3">
-        Lý do và nội dung cần chỉnh sửa <span class="required-mark" aria-hidden="true">*</span>
+        Lý do xử lý <span class="required-mark" aria-hidden="true">*</span>
         <textarea name="LyDo" required maxlength="2000" rows="4" class="form-control">@input?.LyDo</textarea>
         @Html.ValidationMessage("LyDo", null, new { @class = "text-danger" })
     </label>
+    <fieldset class="mt-3"><legend>Mục cần chỉnh sửa</legend>
+        @Html.ValidationMessage("GopY", null, new { @class = "text-danger" })
+        <div class="need-review-fields">
+        @foreach (var field in NhuCauGopY.CacMuc)
+        {
+            var note = input?.GopY.GetValueOrDefault(field.Key);
+            <details data-need-feedback open="@(!string.IsNullOrWhiteSpace(note))">
+                <summary>@field.Value</summary>
+                <label><span class="visually-hidden">Góp ý về @field.Value</span>
+                    <textarea class="form-control" name="GopY[@field.Key]" maxlength="300" rows="2" placeholder="Nội dung cần sửa" disabled="@(string.IsNullOrWhiteSpace(note))">@note</textarea>
+                </label>
+            </details>
+        }
+        </div>
+    </fieldset>
     <div class="actions mt-3">
         <button class="btn btn-primary">Lưu quyết định</button>
         <a class="btn btn-outline-primary" asp-action="NhuCau">Quay lại danh sách</a>
@@ -118,7 +133,7 @@
     <ol class="admin-history">
         @foreach (var item in Model.LichSu)
         {
-            <li><details><summary><strong>@Rules.Label(item.HanhDong)</strong><time datetime="@item.ThoiDiem.ToString("O")">@Rules.Date(item.ThoiDiem)</time></summary><p class="pre">@item.ChiTiet</p></details></li>
+            <li><details><summary><strong>@Rules.Label(item.HanhDong)</strong><time datetime="@item.ThoiDiem.ToString("O")">@Rules.Date(item.ThoiDiem)</time></summary><p class="pre">@NhuCauGopY.MoTa(item.ChiTiet ?? "")</p></details></li>
         }
     </ol>
     @if (Model.LichSu.Count == 0)

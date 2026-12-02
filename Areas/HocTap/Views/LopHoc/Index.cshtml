@@ -13,7 +13,7 @@
         <h2>Lời mời tham gia lớp</h2>
         @foreach(var invitation in invitations)
         {
-            <article class="card class-invitation">
+            <article class="card class-invitation" data-notice-target="@invitation.Id">
                 <div><h3>@invitation.TenLop</h3><p class="muted">@invitation.NguoiMoi mời bạn tham gia.</p><span class="state-tag" data-state="@(invitation.TrangThaiLop != "DangHoatDong" ? "DaKetThuc" : "ChoPhanHoi")">@(invitation.TrangThaiLop != "DangHoatDong" ? "Lớp đã kết thúc" : invitation.DongYThamGiaLuc != null ? "Chờ gia sư duyệt" : "Chờ bạn phản hồi")</span></div>
                 <a data-modal class="btn btn-outline-primary" asp-action="LoiMoi" asp-route-id="@invitation.Id">Xem lời mời</a>
             </article>
@@ -35,7 +35,7 @@
 {
     var partnerId = me.Id == lop.GiaSuId ? lop.BenHocId : lop.GiaSuId;
     var partner = people.FirstOrDefault(person => person.Id == partnerId);
-    <article class="card classroom-card" data-class-state="@lop.TrangThai">
+    <article class="card classroom-card" data-class-state="@lop.TrangThai" data-notice-target="@lop.Id">
         <div class="classroom-card-top"><span class="classroom-symbol" aria-hidden="true"><img src="/images/ui/collection.svg" alt=""></span><span class="state-tag" data-state="@lop.TrangThai">@Rules.Label(lop.TrangThai)</span></div>
         <h2 title="@lop.TenLop">@lop.TenLop</h2>
         <p class="classroom-partner"><span>@(me.Id == lop.GiaSuId ? "Bên học" : "Gia sư")</span><strong>@partner?.HoTen</strong></p>

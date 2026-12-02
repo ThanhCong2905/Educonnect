@@ -2795,6 +2795,10 @@ END CATCH;
 -- END CHUAN_HOA_DU_LIEU
 GO
 
+IF COL_LENGTH('dbo.ThongBao', 'DaXemLuc') IS NULL
+    ALTER TABLE dbo.ThongBao ADD DaXemLuc datetimeoffset(7) NULL;
+GO
+
 IF (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped=0) <> 50
     THROW 51211,N'Bộ cài chưa tạo đủ 50 bảng. Kiểm tra lỗi ở các batch trước.',1;
 SELECT DB_NAME() AS DatabaseDaTao,COUNT(*) AS SoBang FROM sys.tables WHERE is_ms_shipped=0;

@@ -6,6 +6,14 @@ namespace EduConnect.Mvc.Areas.DanhGia.ViewModels;
 
 public sealed class DanhGiaDoiTacViewModel
 {
+    public Guid? Id
+    {
+        get; set;
+    }
+    public string? RowVersion
+    {
+        get; set;
+    }
     public Guid MaLop
     {
         get; set;
@@ -112,6 +120,11 @@ public sealed class DiemTienDoRow
 
 public sealed class DanhGiaCongKhaiPage
 {
+    public bool DaGui
+    {
+        get; set;
+    }
+    public Dictionary<Guid, DanhGiaNguCanh> NguCanh { get; set; } = [];
     public Guid TaiKhoanId
     {
         get; set;
@@ -124,3 +137,6 @@ public sealed class DanhGiaCongKhaiPage
     public Page<DanhGiaDoiTac> DanhGia { get; set; } = new();
     public IReadOnlyDictionary<int, int> TheoSoSao { get; init; } = new Dictionary<int, int>();
 }
+
+public sealed record DanhGiaNguCanh(string NguoiGui, string NguoiNhan, string MonHoc, DateTimeOffset? ChinhSuaLuc);
+public sealed record DanhGiaTheViewModel(DanhGiaDoiTac DanhGia, DanhGiaNguCanh NguCanh, Guid? NguoiXem, bool DaGui = false, bool RutGon = false);

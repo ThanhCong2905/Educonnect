@@ -22,6 +22,13 @@
         update();
     }
 
+    for (const field of document.querySelectorAll('[data-need-feedback]')) {
+        const input = field.querySelector('textarea');
+        const update = () => { input.disabled = !field.open; input.required = field.open; };
+        field.addEventListener('toggle', update);
+        update();
+    }
+
     const form = document.querySelector('[data-profile-review]');
     const dialog = form?.querySelector('[data-review-dialog]');
     if (!dialog) return;

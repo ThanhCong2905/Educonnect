@@ -5426,7 +5426,7 @@
           <mxGeometry x="0" y="336" width="460" height="22" as="geometry" />
         </mxCell>
         <mxCell id="t-ThongBao" parent="1" value="ThongBao" vertex="1" style="swimlane;startSize=28;horizontal=1;collapsible=0;align=center;fontSize=17;fontStyle=1;swimlaneFillColor=#ffffff;fillColor=#edf1f5;html=0;rounded=0;strokeColor=#182334;strokeWidth=1.5;fontFamily=Arial;fontColor=#182334;">
-          <mxGeometry x="5080" y="1040" width="460" height="248" as="geometry" />
+          <mxGeometry x="5080" y="1040" width="460" height="270.0" as="geometry" />
         </mxCell>
         <mxCell id="t-ThongBao-r0-0" parent="t-ThongBao" value="Tên cột" vertex="1" style="html=0;rounded=0;strokeColor=#182334;strokeWidth=1.5;fontFamily=Arial;fontColor=#182334;fontSize=13;verticalAlign=middle;spacingLeft=6;fillColor=#f4f6f8;fontStyle=1;align=left;">
           <mxGeometry x="0" y="28" width="236" height="22" as="geometry" />
@@ -5510,7 +5510,7 @@
           <mxGeometry x="386" y="204" width="74" height="22" as="geometry" />
         </mxCell>
         <mxCell id="t-ThongBao-u0" parent="t-ThongBao" value="UQ: MaSuKien, NguoiNhanId" vertex="1" style="html=0;rounded=0;strokeColor=#182334;strokeWidth=1.5;fontFamily=Arial;fontColor=#182334;fillColor=#f8fafc;align=left;verticalAlign=middle;spacingLeft=6;fontSize=12;" tooltip="UQ_SuKien_ThongBao">
-          <mxGeometry x="0" y="226" width="460" height="22" as="geometry" />
+          <mxGeometry x="0" y="248.0" width="460" height="22" as="geometry" />
         </mxCell>
         <mxCell id="t-TinNhan" parent="1" value="TinNhan" vertex="1" style="swimlane;startSize=28;horizontal=1;collapsible=0;align=center;fontSize=17;fontStyle=1;swimlaneFillColor=#ffffff;fillColor=#edf1f5;html=0;rounded=0;strokeColor=#182334;strokeWidth=1.5;fontFamily=Arial;fontColor=#182334;">
           <mxGeometry x="3040" y="2800" width="460" height="204" as="geometry" />
@@ -6167,6 +6167,15 @@
               <mxPoint x="940" y="2660" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="notice-seen-column-0" parent="t-ThongBao" value="DaXemLuc" vertex="1" style="html=0;rounded=0;strokeColor=#182334;strokeWidth=1.5;fontFamily=Arial;fontColor=#182334;fontSize=13;verticalAlign=middle;spacingLeft=6;fillColor=#ffffff;align=left;">
+          <mxGeometry x="0" y="226.0" width="236" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-seen-column-1" parent="t-ThongBao" value="datetimeoffset(7) NULL" vertex="1" style="html=0;rounded=0;strokeColor=#182334;strokeWidth=1.5;fontFamily=Arial;fontColor=#182334;fontSize=13;verticalAlign=middle;spacingLeft=6;fillColor=#ffffff;align=left;">
+          <mxGeometry x="236" y="226.0" width="150" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-seen-column-2" parent="t-ThongBao" value="" vertex="1" style="html=0;rounded=0;strokeColor=#182334;strokeWidth=1.5;fontFamily=Arial;fontColor=#182334;fontSize=13;verticalAlign=middle;spacingLeft=6;fillColor=#ffffff;align=center;">
+          <mxGeometry x="386" y="226.0" width="74" height="22" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EduConnect.Mvc.Areas.DanhGia.Services;
 
-public sealed class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienTaiService current,
+public sealed partial class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienTaiService current,
     QuyenLopHocService rights, ThongBaoService notices)
 {
     public async Task<Guid> NguoiNhanAsync(Guid id)
@@ -33,9 +33,10 @@ public sealed class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienTaiServic
 
     public async Task<Guid> GuiAsync(DanhGiaDoiTacViewModel input)
     {
+        Rules.Check(input.Id == null, "Dùng chức năng chỉnh sửa cho đánh giá đã gửi.");
         input.NhanXet = input.NhanXet?.Trim() ?? "";
         Rules.ValidateInput(input);
-        Rules.Check(input.XacNhanRiengTu, "Vui lòng xác nhận nhận xét không chứa thông tin riêng tư.", field: nameof(input.XacNhanRiengTu));
+        Rules.Check(input.XacNhanRiengTu, "Vui lòng đồng ý với phạm vi hiển thị và xác nhận nhận xét không chứa thông tin riêng tư.", field: nameof(input.XacNhanRiengTu));
         var me = await current.HienTaiAsync();
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var lop = await GiaoDichNghiepVu.KhoaLopAsync(db, input.MaLop);
@@ -109,6 +110,7 @@ public sealed class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienTaiServic
             : await query.OrderByDescending(x => x.GuiLuc).ThenBy(x => x.Id).Skip((trang - 1) * pageSize).Take(pageSize).ToListAsync();
         return new DanhGiaCongKhaiPage
         {
+            NguCanh = await NguCanhAsync(items),
             TaiKhoanId = taiKhoan,
             HoTen = person.HoTen,
             TrungBinh = total > 0 ? counts.Sum(rating => (decimal)rating.Key * rating.Value) / total : null,

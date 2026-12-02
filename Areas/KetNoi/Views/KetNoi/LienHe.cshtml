@@ -21,7 +21,7 @@
  var sent=contact.NguoiGuiId==me.Id;
  var connected=classes.GetValueOrDefault(contact.Id);
  var pending=requests.FirstOrDefault(r=>r.LienHeId==contact.Id&&(r.TrangThai is "ChoGiaSu" or "ChoBenHoc")&&r.HetHanLuc>DateTimeOffset.UtcNow);
- <article class="card connection-card" id="@contact.Id" data-connection-card data-live-version="@Convert.ToBase64String(contact.RowVersion)" data-live-state="@contact.TrangThai" data-live-actionable="@(connected?.Id.ToString() ?? pending?.Id.ToString() ?? "new")">
+ <article class="card connection-card" id="@contact.Id" data-notice-target="@contact.Id" data-connection-card data-live-version="@Convert.ToBase64String(contact.RowVersion)" data-live-state="@contact.TrangThai" data-live-actionable="@(connected?.Id.ToString() ?? pending?.Id.ToString() ?? "new")">
   <div class="contact-card-top">
    <div class="contact-statuses">
     <span class="state-tag" data-state="@contact.TrangThai">@(contact.TrangThai == "ChapNhan" ? "Đã chấp nhận liên hệ" : Rules.Label(contact.TrangThai))</span>

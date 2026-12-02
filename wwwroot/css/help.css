@@ -103,3 +103,54 @@
 .subject-grade:has([data-tutor-parts]:not([hidden])) { grid-column: span 2; }
 .grade-options:has([data-tutor-parts]:not([hidden])) .subject-parts { border: 1px solid #e2e5eb; border-radius: .55rem; margin-top: .35rem; background: #fff; }
 @media (max-width: 760px) { .guide-grid, .site-guide-footer { grid-template-columns: 1fr; } }
+.policy-expanded { max-width:74rem; }
+.policy-edition { display:inline-block; font-size:12px; color:var(--muted); margin-bottom:8px; }
+.policy-highlights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0 24px; }
+.policy-highlights > div { display:flex; gap:14px; padding:20px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+.policy-highlights img { width:28px; height:28px; flex-shrink:0; }
+.policy-highlights strong,.policy-highlights small { display:block; }
+.policy-highlights small { color:var(--muted); margin-top:5px; line-height:1.6; }
+.policy-layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:24px; align-items:start; }
+.policy-toc { display:grid; gap:4px; position:sticky; top:88px; font-size:14px; }
+.policy-toc strong { padding:8px 10px; }
+.policy-toc a { color:var(--muted); padding:9px 10px; border-radius:8px; line-height:1.5; }
+.policy-toc a:hover,.policy-toc a:focus-visible { color:var(--accent); background:#f8edf2; text-decoration:none; }
+.policy-expanded .policy-document { padding:clamp(20px,3vw,32px); min-width:0; line-height:1.75; font-size:15px; }
+.policy-document section { scroll-margin-top:90px; }
+.policy-document h3 { font-size:15px; line-height:1.5; margin:18px 0 8px; }
+.policy-document p + p { margin-top:12px; }
+.policy-table-wrap { max-width:100%; margin:18px 0; }
+.policy-table { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; line-height:1.65; }
+.policy-table caption { color:var(--muted); font-size:13px; caption-side:top; padding:0 0 10px; }
+.policy-table th,.policy-table td { padding:13px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+.policy-table thead th { background:#f7f1f4; color:#653348; font-weight:600; }
+.policy-table tbody th { width:24%; font-weight:600; }
+.policy-scope-grid,.policy-examples { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:18px 0; }
+.policy-scope-grid > div,.policy-examples > div { padding:16px; background:#faf7f9; border:1px solid #eee1e7; border-radius:12px; }
+.policy-scope-grid h3,.policy-examples h3 { margin:0 0 8px; }
+.policy-steps { display:grid; gap:16px; margin:18px 0; }
+.policy-steps > div { display:flex; gap:12px; align-items:flex-start; }
+.policy-steps > div > span { width:30px; height:30px; flex-shrink:0; display:grid; place-items:center; border-radius:50%; color:#8f234a; background:#f8e9ef; font-size:14px; font-weight:600; }
+.policy-steps h3 { margin:2px 0 6px; }
+.policy-contact-person { display:flex; gap:12px; align-items:center; margin:14px 0; }
+.policy-contact-person img { width:32px; height:32px; }
+.policy-contact-person strong,.policy-contact-person span { display:block; }
+.policy-contact-person span,.policy-version { color:var(--muted); font-size:13px; }
+.review-publication { border:1px solid #e6d9e0; background:#faf7f9; padding:16px; border-radius:12px; margin:20px 0 12px; font-size:14px; line-height:1.65; }
+.review-publication p { margin:8px 0; }
+@media(max-width:1000px) {
+    .policy-layout { grid-template-columns:1fr; gap:16px; }
+    .policy-toc { display:flex; overflow-x:auto; position:static; padding-bottom:6px; gap:6px; }
+    .policy-toc strong { display:none; }
+    .policy-toc a { flex-shrink:0; white-space:nowrap; border:1px solid var(--line); background:#fff; }
+}
+@media(max-width:640px) {
+    .policy-highlights,.policy-scope-grid,.policy-examples { grid-template-columns:1fr; }
+    .policy-highlights > div { padding:16px; }
+    .policy-table,.policy-table tbody,.policy-table tr,.policy-table th,.policy-table td { display:block; width:100%; }
+    .policy-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+    .policy-table tbody tr { margin:0 0 14px; padding:14px; border:1px solid var(--line); border-radius:10px; }
+    .policy-table tbody th,.policy-table tbody td { width:auto; padding:0; border:0; }
+    .policy-table tbody td { margin-top:10px; }
+    .policy-table td[data-label]::before { content:attr(data-label); display:block; color:var(--muted); font-size:12px; font-weight:600; margin-bottom:3px; }
+}

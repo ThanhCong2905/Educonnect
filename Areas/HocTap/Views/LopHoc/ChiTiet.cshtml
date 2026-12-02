@@ -1,4 +1,5 @@
 @model LopHoc
+<span hidden data-notice-detail="LopHoc" data-notice-target="@Model.Id"></span>
 @inject NguoiDungHienTaiService Current
 @{ViewData["Title"]=Model.TenLop;var me=await Current.HienTaiAsync();var tutor=me.Id==Model.GiaSuId;var active=Model.TrangThai=="DangHoatDong";var tab=(string)ViewBag.Tab;var schedules=(List<LichHoc>)ViewBag.Schedules;var records=(List<BuoiHoc>)ViewBag.Records;var tasks=(List<BaiTapGiao>)ViewBag.Tasks;ViewData["ClassTab"]=tab;}
 <div class="heading class-heading">

@@ -71,7 +71,13 @@ public sealed class HuongDanController(IConfiguration configuration, AppDbContex
         if (item == null)
             return NotFound();
 
-        return View("Index", new HuongDanViewModel(item, configuration["HoTro:Email"],
-            configuration.GetValue<int?>("HoTro:NgayLamViecDuyetHoSo")));
+        var view = muc switch
+        {
+            "bao-mat" => "BaoMat",
+            "dieu-khoan" => "DieuKhoan",
+            _ => "Index"
+        };
+        return View(view, new HuongDanViewModel(item, configuration["HoTro:Email"],
+            configuration.GetValue<int?>("HoTro:NgayLamViecDuyetHoSo"), configuration["HoTro:NguoiVanHanh"]));
     }
 }

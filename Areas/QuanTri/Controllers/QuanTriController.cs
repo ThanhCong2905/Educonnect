@@ -49,6 +49,8 @@ public sealed class QuanTriController(QuanTriService service, QuyenQuanTriServic
     [HttpPost]
     public async Task<IActionResult> XuLyNhuCau(XuLyNhuCauViewModel model)
     {
+        if (model.QuyetDinh == "YeuCauChinhSua" && model.GopY.Count == 0)
+            ModelState.AddModelError("", "Chọn ít nhất một mục và ghi nội dung cần sửa.");
         if (ModelState.IsValid)
         {
             try

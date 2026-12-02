@@ -42,6 +42,26 @@ public sealed class DoiTacController(DanhGiaDoiTacService service) : BaseControl
         return View(model);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> CuaToi(int trang = 1) => View("ChiTiet", await service.DaGuiAsync(trang));
+
+    [HttpGet]
+    public async Task<IActionResult> Sua(Guid id) => View("Gui", await service.LayDeSuaAsync(id));
+
+    [HttpPost]
+    public async Task<IActionResult> Sua(DanhGiaDoiTacViewModel model)
+    {
+        if (ModelState.IsValid)
+            try
+            {
+                await service.CapNhatAsync(model);
+                Success("Đã cập nhật đánh giá.");
+                return RedirectToAction(nameof(CuaToi));
+            }
+            catch (LoiNghiepVu error) { ModelState.AddModelError(error.Truong ?? "", error.Message); }
+        return View("Gui", model);
+    }
+
     [HttpPost]
     public async Task<IActionResult> PhanHoi(PhanHoiDoiTacViewModel model)
     {

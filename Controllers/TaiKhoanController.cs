@@ -84,6 +84,7 @@ public sealed class TaiKhoanController(TaiKhoanService accounts) : Controller
             var error = await accounts.DangNhapAsync(model, HttpContext);
             if (error == null)
             {
+                HttpContext.Session.SetString("EduConnect.LoginSummary", "1");
                 if (Url.IsLocalUrl(model.ReturnUrl))
                 {
                     var destination = Url.Content(model.ReturnUrl!);

@@ -105,6 +105,9 @@
 .account-shortcut > span:first-of-type { flex: 1; min-width: 0; }
 .account-shortcut small { display: block; font-size: 12px; margin-top: 4px; }
 .account-shortcut:hover strong { color: var(--accent); }
+.account-reviews { border-top: 1px solid var(--line); }
+.account-reviews h3 { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+.account-reviews .account-shortcut:first-of-type { border-top: 0; }
 .link-actions, .link-actions > form { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .link-actions > form { margin: 0; }
 .profile-review-actions { align-items: flex-start; gap: 12px; }

@@ -1,0 +1,35 @@
+@model EduConnect.Mvc.ViewModels.HuongDanViewModel
+@{
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_GuestLayout";
+    ViewData["Title"] = Model.Muc.Ten;
+    var privacy = Model.Muc.Ma == "bao-mat";
+}
+<div class="guide-page policy-page policy-expanded">
+    <header class="guide-intro policy-intro">
+        <span class="policy-edition">Cập nhật 02/12/2026</span>
+        <h1>@Model.Muc.Ten</h1>
+        <p>@(privacy ? "Thông tin của bạn được dùng ở đâu, ai được xem và cách yêu cầu hỗ trợ." : "Những điều cần biết khi tìm gia sư, mở lớp, trao đổi và gửi đánh giá.")</p>
+    </header>
+    <nav class="policy-nav" aria-label="Chính sách EduConnect">
+        <a href="/huong-dan/bao-mat" aria-current="@(privacy ? "page" : null)">Bảo mật</a>
+        <a href="/huong-dan/dieu-khoan" aria-current="@(!privacy ? "page" : null)">Điều khoản sử dụng</a>
+    </nav>
+    @await RenderSectionAsync("TomTat", required: true)
+    <div class="policy-layout">
+        <nav class="policy-toc" aria-label="Mục lục chính sách">
+            <strong>Trong trang này</strong>
+            @await RenderSectionAsync("MucLuc", required: true)
+        </nav>
+        <article class="card policy-document">
+            @RenderBody()
+            <section id="policy-contact" class="policy-contact" aria-labelledby="policy-contact-title">
+                <h2 id="policy-contact-title">Liên hệ và yêu cầu hỗ trợ</h2>
+                <div class="policy-contact-person"><img src="/images/ui/person-badge.svg" alt=""><div><strong>@Model.NguoiVanHanh</strong><span>Phụ trách vận hành EduConnect và tiếp nhận yêu cầu dữ liệu</span></div></div>
+                <p>Email: <a href="mailto:@Model.EmailHoTro">@Model.EmailHoTro</a></p>
+                <p>Khi gửi yêu cầu, hãy nêu email tài khoản, nội dung cần xử lý và đường dẫn hoặc mã đối tượng liên quan. Có thể dùng tiêu đề “Yêu cầu dữ liệu cá nhân” hoặc “Khiếu nại EduConnect”. Đừng gửi mật khẩu, mã xác minh hay giấy tờ không liên quan.</p>
+                <p>Đầu mối hỗ trợ có thể đề nghị bạn xác nhận quyền đối với tài khoản trước khi cung cấp hoặc thay đổi dữ liệu. Nếu chỉ cần phản ánh một nội dung đang hiển thị, bạn cũng có thể dùng nút Báo cáo vi phạm ngay tại nội dung đó.</p>
+                <p class="policy-version">Phiên bản @TaiKhoanService.PhienBanChinhSach. Thay đổi chính sách được công bố tại hai trang này; thay đổi cần sự đồng ý mới phải được thông báo và lấy ý kiến phù hợp, không tự coi sự đồng ý trước đây là chấp thuận cho mục đích mới.</p>
+            </section>
+        </article>
+    </div>
+</div>

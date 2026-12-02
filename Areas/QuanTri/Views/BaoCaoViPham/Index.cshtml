@@ -81,7 +81,7 @@
         <div class="report-list">
             @foreach (var report in Model.Items)
             {
-                <article class="report-list-item">
+                <article class="report-list-item" data-notice-target="@report.Id">
                     <div class="report-list-body">
                         <div class="report-meta">
                             <span>@Rules.Label(report.LoaiDoiTuong)</span>

@@ -6,7 +6,7 @@
         ? $"/NhuCau/HoSoGiaSu/ChiTiet?maHoSo={Model.Id}"
         : $"/TimKiem/TimKiem/ChiTiet/{Model.Id}";
 }
-<article class="card candidate @(Model.LoaiNguoi == "GiaSu" ? "tutor-card" : "")" id="@Model.Id" data-candidate-id="@Model.Id">
+<article class="card candidate @(Model.LoaiNguoi == "GiaSu" ? "tutor-card" : "")" id="@Model.Id" data-candidate-id="@Model.Id" data-notice-target="@Model.Id">
     @if (managedNeed != null)
     {
         <div class="card-statuses">

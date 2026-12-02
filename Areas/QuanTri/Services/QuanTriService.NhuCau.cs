@@ -84,8 +84,9 @@ public sealed partial class QuanTriService
                 ApDungLuc = now
             });
         }
+        var detail = await NhuCauGopY.TaoAsync(db, need, input.LyDo, input.GopY);
         db.Entry(need).Property(x => x.MucTieu).IsModified = true;
-        rights.GhiNhatKy(actor, input.QuyetDinh == "AnNoiDung" ? "AnNhuCau" : "YeuCauChinhSuaNhuCau", "NhuCauHoc", need.Id, chiTiet: input.LyDo.Trim());
+        rights.GhiNhatKy(actor, input.QuyetDinh == "AnNoiDung" ? "AnNhuCau" : "YeuCauChinhSuaNhuCau", "NhuCauHoc", need.Id, chiTiet: detail);
         notices.Tao(need.ChuSoHuuId, "NhuCau", need.Id, input.QuyetDinh == "AnNoiDung"
             ? "Nhu cầu đã được ẩn khỏi tìm kiếm. Mở Nhu cầu của tôi để xem lý do và chỉnh sửa."
             : "Quản trị đề nghị bạn chỉnh sửa nhu cầu. Mở Nhu cầu của tôi để xem nội dung cần bổ sung.");

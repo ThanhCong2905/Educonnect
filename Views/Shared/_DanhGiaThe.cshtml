@@ -1,0 +1,57 @@
+@model EduConnect.Mvc.Areas.DanhGia.ViewModels.DanhGiaTheViewModel
+@{
+    var review = Model.DanhGia;
+    var info = Model.NguCanh;
+    var name = Model.DaGui ? info.NguoiNhan : info.NguoiGui;
+}
+<article class="review-entry" id="review-@review.Id" data-review-id="@review.Id" data-notice-target="@review.Id" data-notice-read="@(Model.NguoiXem == review.NguoiGuiId || Model.NguoiXem == review.NguoiNhanId ? "DanhGiaDoiTac" : null)">
+    <header class="review-entry-heading">
+        <div class="review-author">
+            <span class="avatar review-author-avatar" aria-hidden="true">@name.FirstOrDefault()</span>
+            <div><strong>@(Model.DaGui ? "Đánh giá về " : "")@name</strong><span class="review-subject">@info.MonHoc</span></div>
+        </div>
+        <div class="review-rating-date">
+            <partial name="_SaoDanhGia" model="@((decimal)review.SoSao)" />
+            <time datetime="@review.GuiLuc.ToString("O")">@Rules.Date(review.GuiLuc)</time>
+            @if (info.ChinhSuaLuc.HasValue) { <small title="@Rules.Date(info.ChinhSuaLuc)">Đã chỉnh sửa</small> }
+        </div>
+    </header>
+    <p class="pre review-content">@review.NhanXet</p>
+    @if (!string.IsNullOrWhiteSpace(review.PhanHoi))
+    {
+        <div class="review-reply"><strong>@info.NguoiNhan phản hồi</strong><p class="pre">@review.PhanHoi</p><time datetime="@review.PhanHoiLuc?.ToString("O")">@Rules.Date(review.PhanHoiLuc)</time></div>
+    }
+    @if (Model.NguoiXem.HasValue)
+    {
+        <div class="actions review-entry-actions">
+            @if (Model.NguoiXem == review.NguoiGuiId)
+            {
+                <a class="btn btn-outline-primary btn-sm" asp-area="DanhGia" asp-controller="DoiTac" asp-action="Sua" asp-route-id="@review.Id">Chỉnh sửa</a>
+            }
+            @if (!Model.RutGon && (Model.NguoiXem == review.NguoiGuiId || Model.NguoiXem == review.NguoiNhanId))
+            {
+                <a class="review-history-link" data-modal asp-area="DanhGia" asp-controller="DoiTac" asp-action="LichSu" asp-route-id="@review.Id">Lịch sử chỉnh sửa</a>
+            }
+            @if (Model.NguoiXem != review.NguoiGuiId)
+            {
+                <a class="report-icon" aria-label="Báo cáo vi phạm đánh giá" title="Báo cáo vi phạm" data-modal href="/QuanTri/BaoCaoViPham/Gui?loaiDoiTuong=DanhGiaDoiTac&doiTuongId=@review.Id"></a>
+            }
+            @if (Model.RutGon && Model.NguoiXem == review.NguoiNhanId)
+            {
+                <a class="btn btn-outline-primary btn-sm" href="/DanhGia/DoiTac/ChiTiet?id=@review.NguoiNhanId#review-@review.Id">@(review.PhanHoi == null ? "Phản hồi" : "Sửa phản hồi")</a>
+            }
+        </div>
+    }
+    @if (!Model.RutGon && Model.NguoiXem == review.NguoiNhanId)
+    {
+        <details class="review-response">
+            <summary class="review-response-toggle">@(review.PhanHoi == null ? "Phản hồi đánh giá" : "Chỉnh sửa phản hồi")</summary>
+            <form method="post" asp-area="DanhGia" asp-controller="DoiTac" asp-action="PhanHoi">
+                <input name="DanhGiaId" value="@review.Id" type="hidden">
+                <input name="RowVersion" value="@Convert.ToBase64String(review.RowVersion)" type="hidden">
+                <label>Phản hồi<textarea name="NoiDung" class="form-control" rows="3" maxlength="2000" required>@review.PhanHoi</textarea></label>
+                <button class="btn btn-primary btn-sm mt-2">Lưu phản hồi</button>
+            </form>
+        </details>
+    }
+</article>

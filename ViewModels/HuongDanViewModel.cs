@@ -8,7 +8,7 @@ public sealed record BangHocPhi(string DonVi, int? MonHocId, IReadOnlyList<(int 
     IReadOnlyList<string> TrinhDo, IReadOnlyList<HocPhiTheoLop> CacLop,
     IReadOnlyDictionary<string, MucPhiCongKhai> MucPhiHienHanh, DateTimeOffset XemLuc);
 
-public sealed record HuongDanViewModel(HuongDanMuc Muc, string? EmailHoTro, int? NgayLamViecDuyetHoSo)
+public sealed record HuongDanViewModel(HuongDanMuc Muc, string? EmailHoTro, int? NgayLamViecDuyetHoSo, string? NguoiVanHanh = null)
 {
     public static IReadOnlyList<HuongDanMuc> DanhMuc
     {

@@ -30,8 +30,12 @@ public sealed class HoSoGiaSuController(HoSoGiaSuService service, NhuCauService 
     [HttpPost]
     public async Task<IActionResult> TrangThai(string operation, string rowVersion)
     {
-        await service.DoiTrangThaiAsync(operation, rowVersion);
-        Success();
+        try
+        {
+            await service.DoiTrangThaiAsync(operation, rowVersion);
+            Success();
+        }
+        catch (LoiNghiepVu error) { ModelState.AddModelError("", error.Message); return await Sua(); }
         return RedirectToAction(nameof(Sua));
     }
     public async Task<IActionResult> XemTruoc()
@@ -59,6 +63,7 @@ public sealed class HoSoGiaSuController(HoSoGiaSuService service, NhuCauService 
             catch (LoiNghiepVu ex) { ModelState.AddModelError(ex.Truong ?? "", ex.Message); }
         ViewBag.Certificates = await certificates.CuaToiAsync();
         ViewBag.Subjects = (await needs.MonAsync()).Concat(await needs.MonDuocChonAsync()).DistinctBy(x => x.Id).OrderBy(x => x.TenMon).ToList();
+        m.GopYCanSua = (await service.LayDeSuaAsync()).GopYCanSua;
         return View("Sua", m);
     }
     [HttpPost]

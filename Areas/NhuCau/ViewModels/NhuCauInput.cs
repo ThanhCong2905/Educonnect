@@ -83,6 +83,8 @@ public sealed class NhuCauInput
 }
 public sealed class HoSoInput
 {
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public Dictionary<string, string> GopYCanSua { get; set; } = [];
     public Guid? MinhChungTrinhDoId
     {
         get; set;

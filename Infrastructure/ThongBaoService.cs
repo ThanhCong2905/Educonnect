@@ -4,7 +4,7 @@ using EduConnect.Mvc.Models;
 using Microsoft.EntityFrameworkCore;
 namespace EduConnect.Mvc.Infrastructure;
 
-public sealed class ThongBaoService(AppDbContext db, NguoiDungHienTaiService current)
+public sealed partial class ThongBaoService(AppDbContext db, NguoiDungHienTaiService current)
 {
     public async Task TaoChoLopAsync(Guid lopHocId, string type, Guid target, string text, Guid? loaiTru = null)
     {
@@ -51,7 +51,7 @@ public sealed class ThongBaoService(AppDbContext db, NguoiDungHienTaiService cur
     public async Task<Dictionary<string, int>> ChuaDocTheoMucAsync()
     {
         var me = await current.HienTaiAsync();
-        var rows = await db.Set<ThongBao>().Where(x => x.NguoiNhanId == me.Id && x.DaDocLuc == null)
+        var rows = await db.Set<ThongBao>().Where(x => x.NguoiNhanId == me.Id && x.DaDocLuc == null && x.DaXemLuc == null)
             .GroupBy(x => x.LoaiThongBao).Select(g => new { Type = g.Key, Count = g.Count() }).ToListAsync();
         return rows.GroupBy(x => x.Type switch
         {

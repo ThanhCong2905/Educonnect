@@ -37,6 +37,7 @@ public sealed class NhuCauHauKiemViewModel
 
 public sealed class XuLyNhuCauViewModel
 {
+    public Dictionary<string, string> GopY { get; set; } = [];
     public Guid Id
     {
         get; set;

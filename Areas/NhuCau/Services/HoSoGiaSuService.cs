@@ -6,7 +6,7 @@ using EduConnect.Mvc.Models;
 using Microsoft.EntityFrameworkCore;
 namespace EduConnect.Mvc.Areas.NhuCau.Services;
 
-public sealed class HoSoGiaSuService(AppDbContext db, NguoiDungHienTaiService current, MonHocCatalog catalog, TepService files, ThongBaoService notices)
+public sealed partial class HoSoGiaSuService(AppDbContext db, NguoiDungHienTaiService current, MonHocCatalog catalog, TepService files, ThongBaoService notices)
 {
     public Task<KetQua<HoSoGiaSuCongKhaiViewModel>> LayHoSoAsync(Guid maHoSo, Guid? maNguoiXem, CancellationToken huy)
         => KetQua<HoSoGiaSuCongKhaiViewModel>.ThucHienAsync(async () =>
@@ -66,7 +66,8 @@ public sealed class HoSoGiaSuService(AppDbContext db, NguoiDungHienTaiService cu
             LyDoTuChoi = h.LyDoTuChoi,
             DayTrucTuyen = h.DayTrucTuyen,
             DayTrucTiep = h.DayTrucTiep,
-            MonDay = subjects
+            MonDay = subjects,
+            GopYCanSua = await GopYChuaSuaAsync(h)
         };
     }
     public async Task CapNhatAsync(HoSoInput m)
@@ -96,6 +97,7 @@ public sealed class HoSoGiaSuService(AppDbContext db, NguoiDungHienTaiService cu
             {
                 KiemTraSua(h);
                 Rules.Concurrency(db, h, m.RowVersion);
+                await GiuGopYCuAsync(h);
             }
             Rules.Check(m.DayTrucTuyen || m.DayTrucTiep, "Chọn ít nhất một hình thức dạy.");
             Rules.Check(m.MonDay.Count is > 0 and <= 10, "Chọn từ 1 đến 10 môn dạy.");
@@ -256,6 +258,8 @@ public sealed class HoSoGiaSuService(AppDbContext db, NguoiDungHienTaiService cu
                 break;
             case "GuiDuyet":
                 KiemTraSua(h);
+                var pending = await GopYChuaSuaAsync(h);
+                Rules.Check(pending.Count == 0, "Còn mục chưa chỉnh sửa: " + string.Join(", ", pending.Keys.Select(key => EduConnect.Mvc.Areas.QuanTri.ViewModels.HoSoDuyetFields.Labels[key])) + ". Hãy sửa và lưu hồ sơ trước khi gửi duyệt.");
                 await DuDieuKienAsync(h);
                 h.TrangThaiDuyet = "ChoDuyet";
                 h.GuiDuyetLuc = DateTimeOffset.UtcNow;
@@ -339,6 +343,9 @@ public sealed class HoSoGiaSuService(AppDbContext db, NguoiDungHienTaiService cu
         };
     }
     public async Task DuyetAsync(Guid id, string version, bool approve, string? reason, bool tuChoi = false)
+        => await DuyetCoGopYAsync(id, version, approve, reason, tuChoi, null);
+
+    public async Task DuyetCoGopYAsync(Guid id, string version, bool approve, string? reason, bool tuChoi, Dictionary<string, string>? gopY)
     {
         await QuanTriAsync();
         var admin = await current.HienTaiAsync();
@@ -361,7 +368,7 @@ public sealed class HoSoGiaSuService(AppDbContext db, NguoiDungHienTaiService cu
         h.DuyetLuc = DateTimeOffset.UtcNow;
         h.NguoiDuyetId = admin.Id;
         h.DangHienThi = false;
-        db.Add(new NhatKyQuanTri { NguoiThucHienId = admin.Id, HanhDong = "DuyetHoSo", LoaiDoiTuong = "HoSoGiaSu", DoiTuongId = h.Id.ToString(), KetQua = h.TrangThaiDuyet, ThoiDiem = DateTimeOffset.UtcNow, MaLienKetYeuCau = Guid.NewGuid().ToString() });
+        db.Add(new NhatKyQuanTri { NguoiThucHienId = admin.Id, HanhDong = "DuyetHoSo", LoaiDoiTuong = "HoSoGiaSu", DoiTuongId = h.Id.ToString(), KetQua = h.TrangThaiDuyet, ChiTiet = approve ? null : await TaoGopYAsync(h, gopY), ThoiDiem = DateTimeOffset.UtcNow, MaLienKetYeuCau = Guid.NewGuid().ToString() });
         notices.Tao(tutor, "HoSo", h.Id, approve ? "Hồ sơ đã được duyệt. Bạn có thể bật hiển thị." : tuChoi ? "Hồ sơ chưa được chấp nhận. Xem lý do trong Hồ sơ của tôi." : "Hồ sơ cần chỉnh sửa. Xem lý do trong Hồ sơ của tôi.");
         await db.SaveChangesAsync();
         await tx.CommitAsync();

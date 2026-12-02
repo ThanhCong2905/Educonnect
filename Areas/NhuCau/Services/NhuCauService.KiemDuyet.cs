@@ -26,13 +26,20 @@ public sealed partial class NhuCauService
             ThoiDiem = g.First().ApDungLuc
         });
         var comments = await db.Set<NhatKyQuanTri>().AsNoTracking()
-            .Where(x => x.LoaiDoiTuong == "NhuCauHoc" && x.HanhDong == "YeuCauChinhSuaNhuCau" && owned.Any(n => n.Id.ToString() == x.DoiTuongId)
+            .Where(x => x.LoaiDoiTuong == "NhuCauHoc" && (x.HanhDong == "YeuCauChinhSuaNhuCau" || x.HanhDong == "AnNhuCau") && owned.Any(n => n.Id.ToString() == x.DoiTuongId)
                 && !db.Set<BienPhapQuanTri>().Any(b => b.LoaiDoiTuong == "NhuCauHoc" && b.DoiTuongId.ToString() == x.DoiTuongId && b.Loai == "AnNoiDung" && b.GoLuc >= x.ThoiDiem))
             .OrderByDescending(x => x.ThoiDiem).ToListAsync();
         foreach (var group in comments.GroupBy(x => x.DoiTuongId))
         {
             var id = Guid.Parse(group.Key);
-            result.TryAdd(id, new NhuCauKiemDuyetViewModel { LyDo = group.First().ChiTiet ?? "", ThoiDiem = group.First().ThoiDiem });
+            var comment = group.First();
+            var need = await owned.AsNoTracking().SingleAsync(x => x.Id == id);
+            var pending = await NhuCauGopY.ChuaSuaAsync(db, need, comment.ChiTiet);
+            if (NhuCauGopY.Doc(comment.ChiTiet) != null && pending.Count == 0)
+                continue;
+            if (!result.TryGetValue(id, out var info))
+                result[id] = info = new NhuCauKiemDuyetViewModel { LyDo = NhuCauGopY.MoTa(comment.ChiTiet ?? ""), ThoiDiem = comment.ThoiDiem };
+            info.GopYCanSua = pending;
         }
         return result;
     }
@@ -50,8 +57,13 @@ public sealed partial class NhuCauService
         var measure = await db.Set<BienPhapQuanTri>().Where(x => x.LoaiDoiTuong == "NhuCauHoc" && x.DoiTuongId == id && x.Loai == "AnNoiDung" && x.GoLuc == null)
             .OrderByDescending(x => x.ApDungLuc).Select(x => new { x.Id, x.ApDungLuc }).FirstOrDefaultAsync();
         Rules.Check(measure != null, "Nhu cầu hiện không có biện pháp ẩn cần xem lại.", 409);
-        var lastComment = await db.Set<NhatKyQuanTri>().Where(x => x.LoaiDoiTuong == "NhuCauHoc" && x.DoiTuongId == id.ToString() && x.HanhDong == "YeuCauChinhSuaNhuCau")
-            .OrderByDescending(x => x.ThoiDiem).Select(x => new { x.Id, x.ThoiDiem }).FirstOrDefaultAsync();
+        var lastComment = await db.Set<NhatKyQuanTri>().Where(x => x.LoaiDoiTuong == "NhuCauHoc" && x.DoiTuongId == id.ToString() && (x.HanhDong == "YeuCauChinhSuaNhuCau" || x.HanhDong == "AnNhuCau"))
+            .OrderByDescending(x => x.ThoiDiem).Select(x => new { x.Id, x.ThoiDiem, x.ChiTiet }).FirstOrDefaultAsync();
+        if (lastComment != null && lastComment.ThoiDiem >= measure!.ApDungLuc)
+        {
+            var pending = await NhuCauGopY.ChuaSuaAsync(db, need, lastComment.ChiTiet);
+            Rules.Check(pending.Count == 0, "Còn mục chưa chỉnh sửa: " + string.Join(", ", pending.Keys.Select(key => NhuCauGopY.CacMuc[key])) + ". Hãy sửa và lưu trước khi đề nghị xem lại.");
+        }
         var cycle = lastComment != null && lastComment.ThoiDiem > measure!.ApDungLuc ? lastComment.Id : measure!.Id;
         var reviewers = await (from account in db.Users
                                join claim in db.UserClaims on account.Id equals claim.UserId

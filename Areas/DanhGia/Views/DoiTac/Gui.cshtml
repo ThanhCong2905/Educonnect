@@ -1,9 +1,10 @@
 @model DanhGiaDoiTacViewModel
 @{ViewData["Title"]="Đánh giá người dùng";}
-<h1>Đánh giá người dùng</h1>
-<form method="post" class="card review-form"><div asp-validation-summary="All" class="validation" role="alert"></div>
+<h1>@(Model.Id.HasValue ? "Chỉnh sửa đánh giá" : "Đánh giá người dùng")</h1>
+<form method="post" asp-action="@(Model.Id.HasValue ? "Sua" : "Gui")" class="card review-form">
+    <input asp-for="Id" type="hidden"><input asp-for="RowVersion" type="hidden"><div asp-validation-summary="All" class="validation" role="alert"></div>
     <input asp-for="MaLop" type="hidden">
-    <label asp-for="SoSao">Trải nghiệm học cùng người dùng <span class="required-mark" aria-hidden="true">*</span></label>
+    <label asp-for="SoSao">Mức độ hài lòng <span class="required-mark" aria-hidden="true">*</span></label>
     <fieldset class="rating-choice"><legend class="visually-hidden">Số sao đánh giá</legend>
     @for(var star=1;star<=5;star++)
     {
@@ -11,7 +12,12 @@
     }
     </fieldset><span asp-validation-for="SoSao"></span>
     <label asp-for="NhanXet" class="mt-3">Nhận xét <span class="required-mark" aria-hidden="true">*</span></label><textarea asp-for="NhanXet" class="form-control" rows="5" minlength="10" maxlength="2000" required></textarea><span asp-validation-for="NhanXet"></span>
-    <label class="mt-3"><input asp-for="XacNhanRiengTu" required> Tôi đã kiểm tra nhận xét và bỏ thông tin riêng tư.</label><span asp-validation-for="XacNhanRiengTu"></span>
-    <p class="muted">Mỗi bên được gửi một đánh giá cho lớp đã kết thúc. Vui lòng kiểm tra trước khi gửi.</p>
-    <div class="form-footer"><button class="btn btn-primary">Gửi đánh giá</button></div>
+    <section class="review-publication" id="review-publication-scope" aria-labelledby="review-publication-title">
+        <strong id="review-publication-title">Phạm vi hiển thị đánh giá</strong>
+        <p>Đánh giá về gia sư được công khai để người khác tham khảo và góp ý cải thiện chất lượng. Đánh giá về bên học chỉ dành cho gia sư, chính người được đánh giá và quản trị có quyền.</p>
+        <p>Thông tin hiển thị gồm tên người gửi, môn, ngày gửi, sao, nhận xét và phản hồi. Không đưa thông tin riêng của người khác vào nhận xét. <a href="/huong-dan/bao-mat#privacy-reviews" target="_blank" rel="noopener">Xem cách sử dụng đánh giá</a>.</p>
+    </section>
+    <label class="mt-3"><input asp-for="XacNhanRiengTu" required aria-describedby="review-publication-scope"> Tôi đồng ý đăng theo phạm vi trên và xác nhận nhận xét không chứa thông tin riêng tư.</label><span asp-validation-for="XacNhanRiengTu"></span>
+    <p class="muted">Mỗi bên có một đánh giá cho lớp đã kết thúc. Bạn có thể xem lại và chỉnh sửa trong Đánh giá của tôi.</p>
+    <div class="form-footer"><button class="btn btn-primary">@(Model.Id.HasValue ? "Lưu đánh giá" : "Gửi đánh giá")</button></div>
 </form>

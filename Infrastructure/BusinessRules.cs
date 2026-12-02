@@ -120,6 +120,7 @@ public static class Rules
         "AnNoiDung" => "Ẩn nội dung",
         "TamDungLop" => "Tạm dừng lớp",
         "DuyetHoSo" => "Duyệt hồ sơ",
+        "GiuGopYHoSo" => "Giữ nhận xét hồ sơ",
         "XuLyBaoCao" => "Xử lý báo cáo",
         "QuanLyTaiKhoan" => "Quản lý tài khoản",
         "QuanLyQuyen" => "Cấp quyền quản trị",

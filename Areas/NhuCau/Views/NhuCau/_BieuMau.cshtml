@@ -1,6 +1,6 @@
 @model EduConnect.Mvc.Areas.NhuCau.ViewModels.NhuCauInput
 @inject NguoiDungHienTaiService Current
-@{var me=await Current.HienTaiAsync();}
+@{var me=await Current.HienTaiAsync(); var feedback = (ViewBag.ModerationInfo as EduConnect.Mvc.Areas.NhuCau.ViewModels.NhuCauKiemDuyetViewModel)?.GopYCanSua ?? new Dictionary<string, string>();}
 @if(ViewBag.ModerationInfo is EduConnect.Mvc.Areas.NhuCau.ViewModels.NhuCauKiemDuyetViewModel moderation)
 {
     <section class="bg-light rounded-3 p-3 mb-3"><strong>@(moderation.DangAn?"Nhu cầu đang ẩn khỏi tìm kiếm":"Nhận xét từ quản trị")</strong><p class="pre mb-0 mt-2">@moderation.LyDo</p>@if(moderation.DangAn){<p class="mb-0 mt-2">Sau khi lưu, chọn Đề nghị xem lại ở danh sách nhu cầu để quản trị kiểm tra nội dung đã sửa.</p>}</section>
@@ -13,18 +13,18 @@
     var range = PhamViMonHoc.Khoi(subject.TenMon);
     <option value="@subject.Id" data-grade-from="@range.Tu" data-grade-to="@range.Den" data-integrated="@PhamViMonHoc.LaKhoaHocTuNhien(subject.TenMon).ToString().ToLowerInvariant()">@subject.TenMon</option>
 }
-</select><span asp-validation-for="MonHocId"></span></label>
+</select><span asp-validation-for="MonHocId"></span>@await Html.PartialAsync("_GopYCanSua", feedback.GetValueOrDefault("MonHoc"))</label>
 <label data-integrated-parts data-need-parts hidden>Phần kiến thức<select class="form-select" asp-for="PhanKhoaHoc"><option value="0">Chọn phần kiến thức</option>
 @for (var mask = 1; mask <= 7; mask++) { <option value="@mask">@(mask == 7 ? "Toàn bộ môn" : PhamViMonHoc.MoTaPhan(mask))</option> }
 </select><span asp-validation-for="PhanKhoaHoc"></span></label>
-<label>Số buổi mỗi tuần<input class="form-control" asp-for="SoBuoiTuan" required type="number" min="1" max="7"><span asp-validation-for="SoBuoiTuan"></span></label>
+<label>Số buổi mỗi tuần<input class="form-control" asp-for="SoBuoiTuan" required type="number" min="1" max="7"><span asp-validation-for="SoBuoiTuan"></span>@await Html.PartialAsync("_GopYCanSua", feedback.GetValueOrDefault("SoBuoiTuan"))</label>
 <label>Hình thức
     <select class="form-select" asp-for="HinhThucHoc" data-mode>
         <option value="TrucTuyen">Trực tuyến</option>
         <option value="TrucTiep">Trực tiếp</option>
         <option value="CaHai">Trực tuyến và trực tiếp</option>
     </select>
-    <span asp-validation-for="HinhThucHoc"></span>
+    <span asp-validation-for="HinhThucHoc"></span>@await Html.PartialAsync("_GopYCanSua", feedback.GetValueOrDefault("HinhThucHoc"))
 </label>
 <div class="need-fields need-field-wide" data-inperson hidden="@(!Model.CoHocTrucTiep)">
     <partial name="_KhuVucPicker" model="new EduConnect.Mvc.ViewModels.KhuVucPickerViewModel(Model.KhuVuc, Model.PhuongXa, Model.CoHocTrucTiep, ChonKhuVuc: true)" />
@@ -33,11 +33,12 @@
         <small class="need-field-note" id="need-address-note">Có thể để trống và thống nhất địa điểm khi lập đề xuất lớp.</small>
         <span asp-validation-for="DiaChiChiTiet"></span>
     </label>
+@await Html.PartialAsync("_GopYCanSua", feedback.GetValueOrDefault("KhuVuc"))
 </div>
-<label>Mức học phí (VND)<input class="form-control" asp-for="HocPhiDuKien" type="number" min="0" step="1"><span asp-validation-for="HocPhiDuKien"></span></label>
+<label>Mức học phí (VND)<input class="form-control" asp-for="HocPhiDuKien" type="number" min="0" step="1"><span asp-validation-for="HocPhiDuKien"></span>@await Html.PartialAsync("_GopYCanSua", feedback.GetValueOrDefault("HocPhi"))</label>
 <label>Đơn vị học phí<select class="form-select" asp-for="DonViHocPhi"><option value="">Chưa xác định</option><option value="VND/Gio">VND / giờ</option><option value="VND/Buoi">VND / buổi</option></select><span asp-validation-for="DonViHocPhi"></span></label>
 </div>
-<label>Mục tiêu<textarea class="form-control" asp-for="MucTieu" required maxlength="2000"></textarea><span asp-validation-for="MucTieu"></span></label>
+<label>Mục tiêu<textarea class="form-control" asp-for="MucTieu" required maxlength="2000"></textarea><span asp-validation-for="MucTieu"></span>@await Html.PartialAsync("_GopYCanSua", feedback.GetValueOrDefault("MucTieu"))</label>
 <input asp-for="MaThaoTac" type="hidden">
-@if(me.LoaiNguoi=="PhuHuynh"){<fieldset><legend>Người học</legend><p class="muted">Thông tin này không hiển thị công khai.</p><div class="row row-cols-1 row-cols-md-2 g-3 edu-form-grid"><label>Tên người học<input class="form-control" asp-for="TenNguoiHoc" maxlength="256"></label><label>Tuổi<input class="form-control" asp-for="TuoiNguoiHoc" type="number" min="1" max="120"></label></div></fieldset>}
-<fieldset><legend>Lịch rảnh hằng tuần</legend><partial name="_Slots" model="Model.LichRanh"/><span asp-validation-for="LichRanh"></span></fieldset><div class="actions"><button class="btn btn-primary" name="BanNhap" value="false">@(Model.Id==null?"Đăng nhu cầu":"Cập nhật nhu cầu")</button>@if(Model.Id==null){<button class="btn btn-outline-primary secondary" name="BanNhap" value="true" formnovalidate data-follow-redirect>Lưu bản nháp</button>}<a class="btn btn-outline-primary" asp-action="Index">Quay lại</a></div></form>
+@if(me.LoaiNguoi=="PhuHuynh"){<fieldset><legend>Người học</legend><p class="muted">Thông tin này không hiển thị công khai.</p><div class="row row-cols-1 row-cols-md-2 g-3 edu-form-grid"><label>Tên người học<input class="form-control" asp-for="TenNguoiHoc" maxlength="256"></label><label>Tuổi<input class="form-control" asp-for="TuoiNguoiHoc" type="number" min="1" max="120"></label></div>@await Html.PartialAsync("_GopYCanSua", feedback.GetValueOrDefault("NguoiHoc"))</fieldset>}
+<fieldset><legend>Lịch rảnh hằng tuần</legend><partial name="_Slots" model="Model.LichRanh"/><span asp-validation-for="LichRanh"></span>@await Html.PartialAsync("_GopYCanSua", feedback.GetValueOrDefault("LichRanh"))</fieldset><div class="actions"><button class="btn btn-primary" name="BanNhap" value="false">@(Model.Id==null?"Đăng nhu cầu":"Cập nhật nhu cầu")</button>@if(Model.Id==null){<button class="btn btn-outline-primary secondary" name="BanNhap" value="true" formnovalidate data-follow-redirect>Lưu bản nháp</button>}<a class="btn btn-outline-primary" asp-action="Index">Quay lại</a></div></form>

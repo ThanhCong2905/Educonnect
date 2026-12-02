@@ -1,0 +1,97 @@
+@model EduConnect.Mvc.ViewModels.HuongDanViewModel
+@{ Layout = "_PolicyLayout"; }
+@section TomTat {
+<div class="policy-highlights">
+    <div><img src="/images/ui/shield-check.svg" alt=""><span><strong>Thông tin riêng có giới hạn truy cập</strong><small>Email, số điện thoại và minh chứng không nằm trong hồ sơ công khai.</small></span></div>
+    <div><img src="/images/ui/chat-dots.svg" alt=""><span><strong>Biết trước khi gửi đánh giá</strong><small>Tên người gửi, môn, ngày và nội dung đánh giá có phạm vi hiển thị riêng.</small></span></div>
+</div>
+}
+@section MucLuc {
+<a href="#privacy-data">Dữ liệu và người được xem</a>
+<a href="#privacy-reviews">Công khai đánh giá</a>
+<a href="#privacy-security">Bảo vệ và chia sẻ dữ liệu</a>
+<a href="#privacy-storage">Thời gian lưu và cookie</a>
+<a href="#privacy-rights">Quyền và cách thực hiện</a>
+<a href="#privacy-children">Thông tin của trẻ em</a>
+<a href="#policy-contact">Liên hệ hỗ trợ</a>
+}
+<section id="privacy-data">
+    <h2>1. Dữ liệu nào được sử dụng và ai được xem?</h2>
+    <p>EduConnect sử dụng thông tin bạn cung cấp và dữ liệu phát sinh khi dùng web để duy trì tài khoản, kết nối gia sư với bên học, quản lý lớp và xử lý các vấn đề cần hỗ trợ. “Bên học” là học sinh hoặc phụ huynh đứng tên nhu cầu và lớp.</p>
+    <div class="policy-table-wrap"><table class="policy-table">
+        <caption>Phạm vi sử dụng thông tin trên EduConnect</caption>
+        <thead><tr><th scope="col">Nhóm thông tin</th><th scope="col">Dùng để làm gì?</th><th scope="col">Ai được xem?</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Tài khoản</th><td data-label="Mục đích">Họ tên, email, số điện thoại nếu cung cấp, ảnh đại diện; xác thực đăng nhập, gửi thư tài khoản và hỗ trợ. Lưu thời điểm, phiên bản chính sách đã đồng ý khi đăng ký mới.</td><td data-label="Người được xem">Bạn và người quản trị có quyền tương ứng. Email và số điện thoại không được đưa vào kết quả tìm kiếm; tên và ảnh có thể đi cùng nội dung bạn công khai.</td></tr>
+            <tr><th scope="row">Hồ sơ gia sư, nhu cầu học</th><td data-label="Mục đích">Môn, khối lớp, khu vực, hình thức, mức phí và mô tả để tìm kiếm, so sánh và lựa chọn đối tượng phù hợp.</td><td data-label="Người được xem">Người truy cập được xem nội dung đủ điều kiện công khai. Hồ sơ ẩn, chưa duyệt và nhu cầu đã đóng không xuất hiện như bài đang nhận kết nối.</td></tr>
+            <tr><th scope="row">Minh chứng hồ sơ</th><td data-label="Mục đích">Giấy tờ trình độ, kinh nghiệm để quản trị đối chiếu thông tin khai báo.</td><td data-label="Người được xem">Chủ hồ sơ và quản trị có quyền duyệt. Người tìm gia sư không được xem hoặc tải các giấy tờ này chỉ vì hồ sơ đã được duyệt.</td></tr>
+            <tr><th scope="row">Người học và địa điểm chi tiết</th><td data-label="Mục đích">Tên, tuổi người học do phụ huynh khai báo và địa chỉ chi tiết nếu cung cấp; phục vụ thỏa thuận lớp và tổ chức học.</td><td data-label="Người được xem">Các bên có quyền trong nghiệp vụ liên quan. Thông tin người học riêng và địa chỉ chi tiết không công khai trong thẻ tìm kiếm.</td></tr>
+            <tr><th scope="row">Trao đổi và quá trình học</th><td data-label="Mục đích">Tin nhắn, tệp, đề xuất lớp, lịch học, ghi nhận buổi, bài tập và kết quả để hai bên phối hợp, theo dõi việc học.</td><td data-label="Người được xem">Các bên của hội thoại hoặc thành viên lớp có quyền phù hợp. Thành viên được mời vào lớp không được chuyển quyền xem hội thoại riêng trước đó của hai bên chính.</td></tr>
+            <tr><th scope="row">Báo cáo và dữ liệu an toàn</th><td data-label="Mục đích">Nội dung báo cáo, bằng chứng, lịch sử xử lý, phiên và nhật ký truy cập, địa chỉ IP, thông tin trình duyệt khi phát sinh; hỗ trợ, phòng chống lạm dụng và kiểm tra sự cố.</td><td data-label="Người được xem">Người liên quan theo quyền trong báo cáo và quản trị có thẩm quyền. Không công bố danh tính người báo cáo trong hồ sơ công khai của người bị báo cáo.</td></tr>
+        </tbody>
+    </table></div>
+    <p>Nội dung bạn tự viết có thể trở thành công khai. Hãy kiểm tra mô tả hồ sơ, mục tiêu nhu cầu và nhận xét trước khi đăng, kể cả khi các ô email hoặc địa chỉ riêng đã được hệ thống giới hạn.</p>
+</section>
+<section id="privacy-reviews">
+    <h2>2. Đánh giá sau lớp học được hiển thị như thế nào?</h2>
+    <p>Đánh giá giúp người khác hiểu trải nghiệm học thực tế, lựa chọn gia sư và giúp hai bên cải thiện chất lượng trao đổi, giảng dạy. Đây là nhận xét của người gửi, không phải cam kết về điểm số hoặc chứng nhận chất lượng của EduConnect.</p>
+    <div class="policy-scope-grid">
+        <div><h3>Đánh giá về gia sư</h3><p>Được công khai trong hồ sơ và danh sách đánh giá theo điều kiện hiển thị của hệ thống. Khách được xem khi hồ sơ gia sư đủ điều kiện công khai.</p></div>
+        <div><h3>Đánh giá về bên học</h3><p>Không mở cho mọi khách truy cập. Phạm vi hiện tại gồm gia sư, chính người được đánh giá và quản trị có quyền xử lý.</p></div>
+    </div>
+    <p>Thông tin hiển thị gồm <strong>họ tên người gửi, môn đã học, ngày gửi, số sao, nhận xét và phản hồi của người nhận nếu có</strong>. Khi tác giả sửa, ngày gửi ban đầu được giữ, kèm dấu Đã chỉnh sửa. Phần đánh giá không công khai email, số điện thoại, địa chỉ học hoặc tệp minh chứng hồ sơ.</p>
+    <p>Hai bên đứng tên lớp được gửi độc lập sau khi lớp đã kết thúc và có ít nhất một buổi thực tế được ghi nhận đã học. Mỗi bên có một đánh giá cho lớp; được xem lại, sửa cùng bản ghi trong Đánh giá của tôi. Người nhận được phản hồi. Lịch sử sửa dành cho các bên liên quan và quản trị có quyền.</p>
+    <p>Trước khi gửi, bạn được thông báo phạm vi hiển thị và xác nhận nội dung không chứa thông tin riêng tư. Sự xác nhận của người gửi không thay thế quyền đối với dữ liệu của người khác được nhắc đến trong nhận xét.</p>
+    <p>Chỉ nên kể trải nghiệm liên quan đến việc học. Đừng đưa số liên lạc, ảnh giấy tờ, địa chỉ nhà, nội dung hội thoại riêng hoặc thông tin nhạy cảm của trẻ em vào đánh giá. Nếu nội dung đã đăng làm lộ dữ liệu, dùng Báo cáo vi phạm tại đánh giá hoặc gửi yêu cầu qua email ở cuối trang.</p>
+    <p>Nội dung công khai có thể được người xem sao chép hoặc công cụ tìm kiếm lưu lại. Việc ẩn trên EduConnect không đồng nghĩa các bản sao bên ngoài cũng biến mất ngay; hãy nêu đường dẫn bản sao trong yêu cầu hỗ trợ nếu cần.</p>
+</section>
+<section id="privacy-security">
+    <h2>3. Thông tin được bảo vệ và chia sẻ ra sao?</h2>
+    <p>Mật khẩu được lưu dưới dạng băm; quản trị không có màn hình xem lại mật khẩu gốc. Web kiểm tra quyền sở hữu, vai trò, phiên và quyền của người yêu cầu khi truy cập dữ liệu hoặc tải tệp. Thao tác quản trị quan trọng được ghi lịch sử để đối chiếu.</p>
+    <p>Kết nối web công khai sử dụng HTTPS. Tệp được kiểm tra định dạng và quét an toàn theo cấu hình máy chủ trước khi sử dụng. Những biện pháp này giúp giảm rủi ro, không phải bảo đảm rằng mọi sự cố đều không thể xảy ra. Hội thoại trên EduConnect không được cung cấp như một dịch vụ mã hóa đầu cuối.</p>
+    <p>Quản trị có thể tiếp cận nội dung, bản chụp và tệp liên quan trong phạm vi quyền kiểm duyệt, hỗ trợ, xử lý báo cáo hoặc yêu cầu hợp pháp. Không dùng quyền quản trị để tìm kiếm thông tin riêng không liên quan đến việc đang xử lý.</p>
+    <p>Bản web hiện hành sử dụng Cloudflare cho kết nối công khai và dịch vụ thư Gmail để gửi email tài khoản. Nhà cung cấp có thể xử lý dữ liệu đi qua dịch vụ, chẳng hạn thông tin kết nối, email người nhận và nội dung thư xác minh hoặc đặt lại mật khẩu. Hoạt động này có thể liên quan đến hạ tầng ngoài Việt Nam; không nên hiểu rằng mọi dữ liệu luôn được xử lý trong nước.</p>
+    <p>Bạn có thể đọc <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">chính sách của Cloudflare</a> và <a href="https://policies.google.com/privacy?hl=vi" target="_blank" rel="noopener">chính sách của Google</a>. Khi thay đổi nhà cung cấp hoặc mục đích xử lý cần thông báo, thông tin tại đây phải được cập nhật phù hợp.</p>
+    <p>Thông tin không được bán hoặc cho thuê để quảng cáo. Việc cung cấp dữ liệu theo yêu cầu của cơ quan có thẩm quyền phải có căn cứ và giới hạn theo quy định áp dụng.</p>
+</section>
+<section id="privacy-storage">
+    <h2>4. Dữ liệu được lưu trong bao lâu? Cookie dùng để làm gì?</h2>
+    <p>Đăng xuất, ẩn hồ sơ, đóng nhu cầu hoặc kết thúc lớp không tự xóa lịch sử đã phát sinh. Thời gian lưu phụ thuộc vào mục đích của từng nhóm, tình trạng tài khoản, yêu cầu của bạn và phần cần giữ để giải quyết tranh chấp hoặc thực hiện nghĩa vụ pháp luật.</p>
+    <dl class="policy-data">
+        <div><dt>Tài khoản và hồ sơ</dt><dd>Duy trì để bạn đăng nhập, quản lý và sử dụng dịch vụ. Có thể yêu cầu rà soát, sửa, hạn chế hoặc xóa dữ liệu qua đầu mối hỗ trợ.</dd></div>
+        <div><dt>Lớp, trao đổi và đánh giá</dt><dd>Được giữ để hai bên tra cứu quá trình học, phản hồi và giải quyết vấn đề phát sinh. Khi có yêu cầu xóa, cần xét cả quyền của bên còn lại và dữ liệu phải giữ theo quy định.</dd></div>
+        <div><dt>Nhật ký và bằng chứng xử lý</dt><dd>Được giới hạn quyền truy cập, chỉ giữ phần cần thiết cho an toàn hệ thống, đối chiếu và xử lý vụ việc. Yêu cầu của bạn phải được phản hồi về phạm vi xử lý và lý do nếu có phần cần tiếp tục lưu.</dd></div>
+    </dl>
+    <p>Cookie kỹ thuật giúp duy trì đăng nhập, phiên làm việc và chống giả mạo biểu mẫu. Bộ nhớ trên trình duyệt có thể giữ tùy chọn hoặc bản khôi phục nội dung đang nhập. Bản khôi phục trên thiết bị không thay thế dữ liệu đã lưu lên hệ thống.</p>
+    <p>Nếu dùng máy chung, hãy đăng xuất sau khi xong và xóa dữ liệu trình duyệt khi cần. Không cung cấp đường dẫn xác minh hoặc đặt lại mật khẩu cho người khác; đó là thông tin có thể dùng để xác nhận thao tác tài khoản.</p>
+</section>
+<section id="privacy-rights">
+    <h2>5. Bạn có thể kiểm soát thông tin bằng cách nào?</h2>
+    <div class="policy-table-wrap"><table class="policy-table policy-action-table">
+        <caption>Việc bạn có thể làm ngay và việc cần hỗ trợ</caption>
+        <thead><tr><th scope="col">Bạn muốn</th><th scope="col">Cách thực hiện</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Sửa thông tin tài khoản</th><td data-label="Cách làm">Mở menu ảnh đại diện → Trang cá nhân → Chỉnh sửa. Đổi mật khẩu tại phần Bảo mật.</td></tr>
+            <tr><th scope="row">Dừng xuất hiện khi tìm kiếm</th><td data-label="Cách làm">Ẩn hồ sơ gia sư hoặc đóng nhu cầu. Đây là thay đổi hiển thị, không phải xóa toàn bộ dữ liệu.</td></tr>
+            <tr><th scope="row">Sửa đánh giá đã gửi</th><td data-label="Cách làm">Mở Trang cá nhân → Đánh giá → Đánh giá của tôi → Chỉnh sửa. Giữ ngày gửi đầu tiên và lịch sử nội dung trước khi sửa.</td></tr>
+            <tr><th scope="row">Báo thông tin bị lộ hoặc sai</th><td data-label="Cách làm">Báo cáo tại đúng nội dung, hoặc gửi email kèm đường dẫn và phần thông tin cần xem xét. Không gửi lại giấy tờ nhạy cảm nếu chưa được yêu cầu.</td></tr>
+            <tr><th scope="row">Truy cập, cung cấp bản dữ liệu, xóa, hạn chế, phản đối xử lý hoặc rút sự đồng ý</th><td data-label="Cách làm">Gửi yêu cầu tới đầu mối cuối trang. Nêu dữ liệu và phạm vi mong muốn; hệ thống hiện tiếp nhận các yêu cầu này qua hỗ trợ, không có thao tác một nút để xóa mọi lịch sử.</td></tr>
+        </tbody>
+    </table></div>
+    <p>Quyền yêu cầu không đồng nghĩa mọi dữ liệu đều được xóa ngay trong mọi trường hợp. Sau khi xác minh người yêu cầu, đầu mối tiếp nhận cần đối chiếu quyền của các bên và quy định áp dụng, rồi phản hồi phần có thể thực hiện, phần cần giữ và lý do. Rút sự đồng ý có thể làm một số chức năng không còn sử dụng được; không tự làm mất hiệu lực của hoạt động xử lý hợp pháp đã diễn ra trước đó.</p>
+    <p>Nếu không đồng ý với cách xử lý, bạn có thể đề nghị xem xét lại, khiếu nại tới đầu mối phụ trách hoặc thực hiện quyền khiếu nại, yêu cầu cơ quan có thẩm quyền bảo vệ quyền lợi theo quy định.</p>
+</section>
+<section id="privacy-children">
+    <h2>6. Thông tin của người học và trẻ em</h2>
+    <p>Phụ huynh cần kiểm tra dữ liệu về người học trước khi gửi, chỉ cung cấp phần cần thiết cho việc kết nối và tổ chức lớp. Không đưa tên trường, địa chỉ nhà, số liên lạc, sức khỏe, hoàn cảnh gia đình hoặc chi tiết đời tư của trẻ vào nội dung công khai khi không có căn cứ phù hợp.</p>
+    <p>Việc công bố thông tin riêng của trẻ em phải đáp ứng điều kiện đồng ý và bảo vệ trẻ theo pháp luật áp dụng; với trường hợp luật yêu cầu sự đồng ý của trẻ từ đủ 7 tuổi và người đại diện theo pháp luật, cần có đủ các bên trước khi công bố. Một dấu tích đồng ý điều khoản chung không thay thế điều kiện đó.</p>
+    <p>Liên kết Phụ huynh–Học sinh trên web thể hiện việc hai tài khoản đồng ý liên kết, không phải giấy xác nhận tư cách giám hộ. Nếu nhận thấy thông tin của trẻ đang bị công bố không phù hợp, hãy báo cáo và liên hệ đầu mối phụ trách để được xem xét hạn chế hiển thị.</p>
+</section>
+<section class="policy-sources" id="privacy-law">
+    <h2>Căn cứ để đối chiếu quyền dữ liệu</h2>
+    <p>Quyền dữ liệu, điều kiện đồng ý và việc bảo vệ thông tin trẻ em cần được áp dụng theo quy định hiện hành, cùng phạm vi xử lý thực tế của dịch vụ.</p>
+    <ul>
+        <li><a href="https://vanban.chinhphu.vn/?classid=1&amp;docid=214590&amp;pageid=27160" target="_blank" rel="noopener">Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15</a>, hiệu lực từ 01/01/2026.</li>
+        <li><a href="https://chinhphu.vn/?classid=0&amp;docid=216387&amp;pageid=27160" target="_blank" rel="noopener">Nghị định 356/2025/NĐ-CP</a>, hướng dẫn thi hành Luật Bảo vệ dữ liệu cá nhân.</li>
+    </ul>
+</section>

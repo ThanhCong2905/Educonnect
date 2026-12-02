@@ -24,7 +24,7 @@ public sealed partial class TaiKhoanService(AppDbContext db, UserManager<TaiKhoa
     public bool YeuCauXacMinhEmailMoi => configuration.GetValue("Authentication:RequireVerifiedNewEmail", email.CoSmtp);
     public bool CoTheGuiEmailTaiKhoan => email.SanSang && !string.IsNullOrWhiteSpace(configuration["Authentication:PublicOrigin"]);
 
-    public const string PhienBanChinhSach = "2026-11-19";
+    public const string PhienBanChinhSach = "2026-12-02";
 
     public async Task<IdentityResult> DangKyAsync(DangKyInput input)
     {

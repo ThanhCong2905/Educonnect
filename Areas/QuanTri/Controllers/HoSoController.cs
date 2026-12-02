@@ -52,7 +52,7 @@ public sealed class HoSoController(HoSoGiaSuService service, AppDbContext db) : 
                 Rules.Check(lines.Count > 0, "Chọn ít nhất một mục và ghi nội dung cần sửa.");
                 reviewReason = string.Join("\n\n", lines);
             }
-            await service.DuyetAsync(id, rowVersion, approve, reviewReason, tuChoi);
+            await service.DuyetCoGopYAsync(id, rowVersion, approve, reviewReason, tuChoi, gopY);
             Success();
             return RedirectToAction(nameof(Index));
         }

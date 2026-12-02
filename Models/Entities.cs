@@ -766,6 +766,10 @@ public sealed class TepDinhKem
 }
 public sealed class ThongBao
 {
+    public DateTimeOffset? DaXemLuc
+    {
+        get; set;
+    }
     public Guid Id
     {
         get; set;

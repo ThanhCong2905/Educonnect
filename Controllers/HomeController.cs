@@ -55,7 +55,28 @@ public sealed class HomeController(TimKiemService search, ThongBaoService notice
         Success("Đã đánh dấu tất cả thông báo là đã đọc.");
         return RedirectToAction(nameof(ThongBao));
     }
-    public async Task<IActionResult> ChuaDoc() => Json(new { count = await notices.ChuaDocAsync(), sections = await notices.ChuaDocTheoMucAsync() });
+    public async Task<IActionResult> ChuaDoc() => Json(new { count = await notices.ChuaDocAsync(), sections = await notices.ChuaDocTheoMucAsync(), asOf = DateTimeOffset.UtcNow, ids = await notices.ChuaDocIdsAsync() });
+    [HttpPost]
+    public async Task<IActionResult> XemMuc(string muc, DateTimeOffset denLuc, Guid[] ids)
+    {
+        await notices.XemMucAsync(muc, denLuc, ids);
+        return Json(new
+        {
+            ok = true
+        });
+    }
+    [HttpPost]
+    public async Task<IActionResult> TrangThaiCapNhat(Guid[] ids)
+        => Json(await notices.TrangThaiHienThiAsync(ids));
+    [HttpPost]
+    public async Task<IActionResult> DocDoiTuong(string loai, Guid id, DateTimeOffset denLuc, Guid[] ids)
+    {
+        await notices.DocDoiTuongAsync(loai, id, denLuc, ids);
+        return Json(new
+        {
+            ok = true
+        });
+    }
     [HttpPost]
     public async Task<IActionResult> Doc(Guid id)
     {

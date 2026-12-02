@@ -1,0 +1,5 @@
+@model string
+@if (!string.IsNullOrWhiteSpace(Model))
+{
+    <span class="profile-field-note" role="note"><strong>Cần chỉnh sửa:</strong> @Model</span>
+}

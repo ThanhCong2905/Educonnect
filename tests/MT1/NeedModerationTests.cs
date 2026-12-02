@@ -43,6 +43,48 @@ public sealed class NeedModerationTests
         => new() { MonHocIds = [1], MucTieu = goal, KhoiLop = "Lớp 12", SoBuoiTuan = 1, HocPhiDuKien = fee, DonViHocPhi = "VND/Gio" };
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Field_notes_require_saved_changes_and_keep_other_notes(bool hide)
+    {
+        await using var db = Open(); var seed = await Seed(db); var admin = await Admin(db);
+        var id = (await Needs(db, seed.Learner).TaoNhuCauHocAsync(Input(), seed.Learner, default)).DuLieu;
+        var need = await db.Set<NhuCauHoc>().SingleAsync(x => x.Id == id);
+        await AdminService(db, admin).XuLyNhuCauAsync(new()
+        {
+            Id = id, RowVersion = Convert.ToBase64String(need.RowVersion),
+            QuyetDinh = hide ? "AnNoiDung" : "YeuCauChinhSua", LyDo = "Kiểm tra mục tiêu và học phí.",
+            GopY = new() { ["MucTieu"] = "Nêu rõ nội dung muốn học.", ["HocPhi"] = "Điều chỉnh mức phí." }
+        });
+        Assert.Equal(2, (await Needs(db, seed.Learner).KiemDuyetAsync())[id].GopYCanSua.Count);
+        var model = (await Needs(db, seed.Learner).LayDeSuaAsync(id)).DuLieu;
+        model.MucTieu += "  \n";
+        await Needs(db, seed.Learner).LuuAsync(model);
+        Assert.Equal(2, (await Needs(db, seed.Learner).KiemDuyetAsync())[id].GopYCanSua.Count);
+        if (hide)
+        {
+            need = await db.Set<NhuCauHoc>().SingleAsync(x => x.Id == id);
+            await Assert.ThrowsAsync<LoiNghiepVu>(() => Needs(db, seed.Learner).DeNghiXemLaiAsync(id, Convert.ToBase64String(need.RowVersion)));
+        }
+        model = (await Needs(db, seed.Learner).LayDeSuaAsync(id)).DuLieu;
+        model.MucTieu = "Ôn phương trình và hình học lớp 12";
+        await Needs(db, seed.Learner).LuuAsync(model);
+        var pending = (await Needs(db, seed.Learner).KiemDuyetAsync())[id].GopYCanSua;
+        Assert.Single(pending); Assert.Contains("HocPhi", pending.Keys);
+        model = (await Needs(db, seed.Learner).LayDeSuaAsync(id)).DuLieu;
+        model.HocPhiDuKien = 150000;
+        await Needs(db, seed.Learner).LuuAsync(model);
+        var moderation = (await Needs(db, seed.Learner).KiemDuyetAsync()).GetValueOrDefault(id);
+        if (hide)
+        {
+            Assert.True(moderation!.DangAn); Assert.Empty(moderation.GopYCanSua);
+            need = await db.Set<NhuCauHoc>().SingleAsync(x => x.Id == id);
+            Assert.True(await Needs(db, seed.Learner).DeNghiXemLaiAsync(id, Convert.ToBase64String(need.RowVersion)));
+        }
+        else Assert.Null(moderation);
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(20000)]
     [InlineData(1000000)]

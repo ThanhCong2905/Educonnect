@@ -16,12 +16,15 @@
     function scheduleDismiss() {
         clearTimeout(timer);
         if (notification.hidden || notification.matches(':hover') || notification.contains(document.activeElement)) return;
+        if (notification.dataset.loginSummary === 'true') return;
         timer = setTimeout(dismiss, 5000);
     }
 
     function toast(message, tone = 'success') {
         if (!message) return;
         clearTimeout(timer);
+        delete notification.dataset.loginSummary;
+        notification.querySelector('.notification-link')?.remove();
         text.textContent = message;
         notification.dataset.tone = tone;
         notification.hidden = false;

@@ -77,6 +77,38 @@ public sealed class ReviewOnceTests
     }
 
     [Fact]
+    public async Task Author_edits_keep_original_date_identity_history_and_recipient_reply()
+    {
+        await using var db = ProposalRegressionTests.Open();
+        var seed = await Seed(db);
+        await Service(db, seed.Learner).GuiAsync(Input(seed.Classroom, 5));
+        var review = await db.Set<DanhGiaDoiTac>().AsNoTracking().SingleAsync(x => x.LopHocId == seed.Classroom);
+        var originalDate = review.GuiLuc;
+        var input = await Service(db, seed.Learner).LayDeSuaAsync(review.Id);
+        input.SoSao = 4; input.NhanXet = "Gia sư giải thích rõ, hướng dẫn từng bước và trao đổi sau buổi học."; input.XacNhanRiengTu = true;
+        await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, seed.Tutor).CapNhatAsync(input));
+        await Service(db, seed.Learner).CapNhatAsync(input);
+        db.ChangeTracker.Clear();
+        review = await db.Set<DanhGiaDoiTac>().AsNoTracking().SingleAsync(x => x.Id == review.Id);
+        Assert.Equal(originalDate, review.GuiLuc); Assert.Equal(4, review.SoSao);
+        Assert.Single(await db.Set<LichSuDanhGiaDoiTac>().Where(x => x.DanhGiaId == review.Id).ToListAsync());
+        var stale = await Record.ExceptionAsync(() => Service(db, seed.Learner).CapNhatAsync(input));
+        Assert.NotNull(stale); Assert.Equal(409, Rules.ErrorStatus(stale));
+        db.ChangeTracker.Clear();
+        review = await db.Set<DanhGiaDoiTac>().AsNoTracking().SingleAsync(x => x.Id == review.Id);
+        await Service(db, seed.Tutor).PhanHoiAsync(new() { DanhGiaId = review.Id, RowVersion = Convert.ToBase64String(review.RowVersion), NoiDung = "Cảm ơn em đã phản hồi. Chúc em học tốt." });
+        var mine = await Service(db, seed.Learner).DaGuiAsync();
+        Assert.Single(mine.DanhGia.Items); Assert.True(mine.DaGui);
+        Assert.Equal("Kiểm thử HocSinh", mine.NguCanh[review.Id].NguoiGui);
+        Assert.Equal("Kiểm thử GiaSu", mine.NguCanh[review.Id].NguoiNhan);
+        Assert.False(string.IsNullOrWhiteSpace(mine.NguCanh[review.Id].MonHoc));
+        Assert.NotNull(mine.NguCanh[review.Id].ChinhSuaLuc);
+        Assert.Contains("Cảm ơn", mine.DanhGia.Items[0].PhanHoi);
+        Assert.Empty((await Service(db, seed.Tutor).DaGuiAsync()).DanhGia.Items);
+        Assert.Equal(1, await db.Set<DanhGiaDoiTac>().CountAsync(x => x.LopHocId == seed.Classroom));
+    }
+
+    [Fact]
     public async Task Each_side_rates_once_and_second_submission_keeps_original()
     {
         await using var db = ProposalRegressionTests.Open();

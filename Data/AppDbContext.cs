@@ -368,6 +368,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.NoiDungTomTat).HasColumnType("nvarchar(256)").IsRequired();
             e.Property(x => x.TaoLuc).HasColumnType("datetimeoffset(0)").IsRequired();
             e.Property(x => x.DaDocLuc).HasColumnType("datetimeoffset(0)");
+            e.Property(x => x.DaXemLuc).HasColumnType("datetimeoffset(7)");
             e.Property(x => x.MaSuKien).HasColumnType("uniqueidentifier").IsRequired();
         });
         b.Entity<SuKienChoXuLy>(e =>

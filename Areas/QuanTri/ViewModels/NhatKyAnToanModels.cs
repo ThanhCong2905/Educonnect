@@ -58,7 +58,7 @@ public sealed class NhatKyAnToanRow
         "KiemTraQuyen" => "Kiểm tra quyền truy cập",
         "PhienKhongHopLe" => "Phiên đăng nhập không hợp lệ",
         "SignalR.ThamGiaHoiThoai" => "Truy cập hội thoại trực tiếp",
-        "QuanTri.NhatKyAnToan" => "Xem nhật ký an toàn",
+        "QuanTri.NhatKyAnToan" => "Xem nhật ký bảo mật",
         "QuanTri.XemNhatKy" => "Xem nhật ký quản trị",
         _ => BanGhi.SuKien
     };
