@@ -23,7 +23,7 @@
             @if (TepService.XemTrucTiepDuoc(Model.LoaiNoiDung))
             {
                 <a asp-action="BangCap" asp-route-id="@Model.Id" asp-route-xem="true" data-file-preview="@Model.LoaiNoiDung"
-                   data-file-name="@Model.TenGoc" target="_blank" rel="noopener">@Model.TenGoc</a>
+                   data-file-name="@Model.TenGoc" target="_blank" rel="noopener">@if(Model.LoaiNoiDung is "image/jpeg" or "image/png"){<img class="evidence-thumbnail" src="@Url.Action("BangCap", new { id = Model.Id, xem = true })" alt="" loading="lazy">}<span>@Model.TenGoc</span><small>Xem trước</small></a>
             }
             else
             {
@@ -34,6 +34,10 @@
                 <small class="muted">Chưa quét mã độc</small>
             }
             <button type="button" class="upload-remove saved-evidence-remove" data-remove-saved-evidence aria-label="Bỏ tệp @Model.TenGoc" title="Bỏ tệp đã lưu khi lưu hồ sơ">×</button>
+        </div>
+        <div class="profile-evidence-removed" data-removed-evidence hidden role="status">
+            <span>Đã bỏ chọn tệp.</span>
+            <button type="button" class="btn btn-link p-0" data-restore-saved-evidence>Hoàn tác</button>
         </div>
     }
 </div>

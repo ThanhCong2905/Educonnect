@@ -25,7 +25,7 @@
    if(!fresh)throw new Error('Nội dung chưa sẵn sàng. Hãy tải lại trang.');
    fresh.querySelectorAll('script,noscript').forEach(element=>element.remove());
    return fresh;
-  }catch(error){if(error.name!=='AbortError')status(root,error.message);return null;}
+  }catch(error){if(error.name!=='AbortError')status(root,ui.errorMessage(error));return null;}
   finally{if(requests.get(key)===controller){requests.delete(key);root.removeAttribute('aria-busy');root.classList.remove('ajax-loading');if(root.querySelector(':scope>.ajax-status')?.textContent==='Đang cập nhật…')status(root,'');}}
  }
  function rememberComparison(root){
@@ -205,12 +205,20 @@
    const fragment=document.createDocumentFragment();for(const item of data.items)if(!list.querySelector(`[data-message-id="${item.id}"]`))fragment.append(messageNode(item));
    list.prepend(fragment);button.hidden=!data.hasMore;hint.textContent=data.hasMore?'':'Đã đến đầu cuộc trò chuyện';
    stream.scrollTop+=first.getBoundingClientRect().top-anchor;
-  }catch(error){hint.textContent=error.message;}
+  }catch(error){hint.textContent=window.EduConnect.errorMessage(error);}
   finally{state.olderBusy=false;button.disabled=false;}
  }
  async function chatRefresh(root,url=location.href,{sent=false}={}){
   initChat(root);const state=chatStates.get(root);if(!state)return true;
   if(state.refresh){await state.refresh;if(!root.isConnected)return true;}
+  if(sent){
+     const form=root.querySelector('.compose'),input=form?.querySelector('textarea');if(input?.value===sent.text){input.value='';drafts.delete(root.dataset.chatId);}
+     const picker=form?.querySelector('[data-chat-files]');const keys=files=>files.map(f=>[f.name,f.size,f.lastModified].join('|')).join(';');if(picker&&keys([...picker.files])===keys(sent.files)){picker.value='';fileDrafts.delete(root.dataset.chatId);picker.dispatchEvent(new Event('change',{bubbles:true}));}
+     const token=form?.querySelector('[name="MaThaoTac"]');if(token)token.value=crypto.randomUUID();
+     form?.querySelectorAll('.ui-error-summary,.ui-field-error').forEach(node=>node.remove());input?.focus();
+     form?.querySelectorAll('[aria-invalid="true"]').forEach(input=>{input.classList.remove('is-invalid');input.removeAttribute('aria-invalid');input.setAttribute('aria-describedby',(input.getAttribute('aria-describedby')||'').split(' ').filter(id=>!id.startsWith('ui-error-')).join(' '));});
+  }
+  if(sent)ui.resetChatChanges?.(root.querySelector('.compose'));
   state.refresh=(async()=>{
    const stream=root.querySelector('.chat-stream'),list=root.querySelector('.chat-messages');
    try{
@@ -225,15 +233,8 @@
      const readonly=root.querySelector('.chat-readonly');if(readonly)readonly.hidden=data.canSend;
      more=!!last&&data.hasMore;
     }
-    if(sent){
-     const form=root.querySelector('.compose'),input=form?.querySelector('textarea');if(input?.value===sent.text){input.value='';drafts.delete(root.dataset.chatId);}
-     const picker=form?.querySelector('[data-chat-files]');const keys=files=>files.map(f=>[f.name,f.size,f.lastModified].join('|')).join(';');if(picker&&keys([...picker.files])===keys(sent.files)){picker.value='';fileDrafts.delete(root.dataset.chatId);picker.dispatchEvent(new Event('change',{bubbles:true}));}
-     const token=form?.querySelector('[name="MaThaoTac"]');if(token)token.value=crypto.randomUUID();
-     form?.querySelectorAll('.ui-error-summary,.ui-field-error').forEach(node=>node.remove());input?.focus();
-     form?.querySelectorAll('[aria-invalid="true"]').forEach(input=>{input.classList.remove('is-invalid');input.removeAttribute('aria-invalid');input.setAttribute('aria-describedby',(input.getAttribute('aria-describedby')||'').split(' ').filter(id=>!id.startsWith('ui-error-')).join(' '));});
-    }
     status(root,'');return true;
-   }catch(error){status(root,error.message);return false;}
+   }catch(error){status(root,ui.errorMessage(error));return false;}
   })();
   try{return await state.refresh;}finally{state.refresh=null;}
  }
@@ -388,6 +389,7 @@
   const snapshot = region.querySelector('[data-connection-state]');
   const freshSnapshot = fresh.querySelector('[data-connection-state]');
   if (snapshot && freshSnapshot) snapshot.replaceChildren(...freshSnapshot.childNodes);
+  for(const selector of ['[data-status-tabs]','[data-list-pagination]']){const target=region.querySelector(selector),next=fresh.querySelector(selector);if(target&&next&&!target.contains(document.activeElement))target.replaceChildren(...next.childNodes);}
   validateConnectionForms(region);
 
   if (active?.isConnected && document.activeElement !== active && list.contains(active)) active.focus({preventScroll: true});

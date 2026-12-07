@@ -13,11 +13,11 @@
 }else if(contact?.TrangThai=="ChapNhan"){
  <span class="contact-state accepted">Đã chấp nhận liên hệ</span>
  <p>Bạn có thể nhắn tin để trao đổi thêm trước khi thống nhất lớp học.</p>
- <div class="actions">@if(ViewBag.ContactChat!=null){<a class="btn btn-primary" href="/HocTap/TinNhan/Index?id=@ViewBag.ContactChat">Nhắn tin</a>}<a class="btn btn-outline-primary" href="/KetNoi/KetNoi/LienHe#@contact.Id">@(me.LoaiNguoi=="GiaSu"?"Đề xuất lớp học":"Gửi yêu cầu kết nối")</a></div>
+ <div class="actions">@if(ViewBag.ContactChat!=null){<a class="btn btn-primary" href="/HocTap/TinNhan/Index?id=@ViewBag.ContactChat">Nhắn tin</a>}<a class="btn btn-outline-primary" href="/KetNoi/KetNoi/MoLienHe?id=@contact.Id">@(me.LoaiNguoi=="GiaSu"?"Đề xuất lớp học":"Gửi yêu cầu kết nối")</a></div>
 }else if(contact?.TrangThai=="ChoPhanHoi"){
  <span class="contact-state pending">Chờ phản hồi</span>
- @if(contact.NguoiGuiId==me.Id){<p>Bạn đã gửi lời mời liên hệ. Bạn có thể nhắn tin sau khi bên kia chấp nhận.</p><a class="btn btn-outline-primary" href="/KetNoi/KetNoi/LienHe#@contact.Id">Xem yêu cầu đã gửi</a>}
- else{<p>@Model.HoTen đã gửi lời mời liên hệ cho bạn. Xem lời nhắn và phản hồi để bắt đầu trao đổi.</p><a class="btn btn-primary" href="/KetNoi/KetNoi/LienHe#@contact.Id">Xem và phản hồi</a>}
+ @if(contact.NguoiGuiId==me.Id){<p>Bạn đã gửi lời mời liên hệ. Bạn có thể nhắn tin sau khi bên kia chấp nhận.</p><a class="btn btn-outline-primary" href="/KetNoi/KetNoi/MoLienHe?id=@contact.Id">Xem yêu cầu đã gửi</a>}
+ else{<p>@Model.HoTen đã gửi lời mời liên hệ cho bạn. Xem lời nhắn và phản hồi để bắt đầu trao đổi.</p><a class="btn btn-primary" href="/KetNoi/KetNoi/MoLienHe?id=@contact.Id">Xem và phản hồi</a>}
 }else{
  <p class="muted">Bạn muốn học môn gì, vào thời gian nào?</p>
  <form method="post" action="/KetNoi/KetNoi/GuiLienHe">

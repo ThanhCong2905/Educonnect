@@ -18,7 +18,7 @@
     </div>
 </div>
 <partial name="_LopHocTabs" model="Model" />
-@if (tab == "overview" && Model.TrangThai == "DaKetThuc" && (tutor || me.Id == Model.BenHocId))
+@if (tab == "overview" && Model.TrangThai == "DaKetThuc" && me.Id == Model.BenHocId)
 {
     <div class="actions mb-4">
         @if (ViewBag.MyReview is DanhGiaDoiTac review)
@@ -26,7 +26,7 @@
             <span class="badge rounded-pill">Đã đánh giá · @review.SoSao/5 sao</span>
             <a class="btn btn-outline-primary" href="/DanhGia/DoiTac/ChiTiet/@review.NguoiNhanId">Xem đánh giá đã gửi</a>
         }
-        else if(records.Any(b=>b.TrangThai=="DaHoc"&&b.GhiNhanLuc!=null)){<a data-modal class="btn btn-outline-primary" href="/DanhGia/DoiTac/Gui?maLop=@Model.Id">Đánh giá người dùng</a>}
+        else if(records.Any(b=>b.TrangThai=="DaHoc"&&b.GhiNhanLuc!=null)){<a data-modal class="btn btn-outline-primary" href="/DanhGia/DoiTac/Gui?maLop=@Model.Id">Đánh giá gia sư</a>}
         else{<span class="muted">Lớp chưa có buổi thực tế để đánh giá công khai.</span>}
     </div>
 }

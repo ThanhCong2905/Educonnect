@@ -20,10 +20,10 @@ public sealed class DoiTacController(DanhGiaDoiTacService service) : BaseControl
     [AllowAnonymous, HttpGet]
     public async Task<IActionResult> ChiTiet(Guid id, int trang = 1) => View(await service.LayAsync(id, trang));
 
-    [HttpGet]
+    [Authorize(Roles = "HocSinh,PhuHuynh"), HttpGet]
     public async Task<IActionResult> Gui(Guid maLop) => View(await service.LayDeDanhGiaAsync(maLop));
 
-    [HttpPost]
+    [Authorize(Roles = "HocSinh,PhuHuynh"), HttpPost]
     public async Task<IActionResult> Gui(DanhGiaDoiTacViewModel model)
     {
         if (ModelState.IsValid)
@@ -42,13 +42,13 @@ public sealed class DoiTacController(DanhGiaDoiTacService service) : BaseControl
         return View(model);
     }
 
-    [HttpGet]
+    [Authorize(Roles = "HocSinh,PhuHuynh"), HttpGet]
     public async Task<IActionResult> CuaToi(int trang = 1) => View("ChiTiet", await service.DaGuiAsync(trang));
 
-    [HttpGet]
+    [Authorize(Roles = "HocSinh,PhuHuynh"), HttpGet]
     public async Task<IActionResult> Sua(Guid id) => View("Gui", await service.LayDeSuaAsync(id));
 
-    [HttpPost]
+    [Authorize(Roles = "HocSinh,PhuHuynh"), HttpPost]
     public async Task<IActionResult> Sua(DanhGiaDoiTacViewModel model)
     {
         if (ModelState.IsValid)
@@ -62,7 +62,7 @@ public sealed class DoiTacController(DanhGiaDoiTacService service) : BaseControl
         return View("Gui", model);
     }
 
-    [HttpPost]
+    [Authorize(Roles = "GiaSu"), HttpPost]
     public async Task<IActionResult> PhanHoi(PhanHoiDoiTacViewModel model)
     {
         ValidateInput();

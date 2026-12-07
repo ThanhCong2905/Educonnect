@@ -18,10 +18,12 @@ public sealed partial class LopHocService(AppDbContext db, NguoiDungHienTaiServi
 
     public async Task<DanhGiaDoiTac?> DanhGiaDaGuiAsync(Guid id)
     {
-        await rights.KiemTraQuyenXemAsync(id);
+        var classroom = await rights.KiemTraQuyenXemAsync(id);
         var me = await current.HienTaiAsync();
+        if (me.Id != classroom.BenHocId)
+            return null;
         return await db.Set<DanhGiaDoiTac>().AsNoTracking()
-            .SingleOrDefaultAsync(x => x.LopHocId == id && x.NguoiGuiId == me.Id);
+            .SingleOrDefaultAsync(x => x.LopHocId == id && x.NguoiGuiId == me.Id && x.NguoiNhanId == classroom.GiaSuId);
     }
 
     public async Task<List<LichHoc>> LichAsync(Guid id)

@@ -40,7 +40,10 @@
         newTab.href = link.href;
         newTab.hidden = isImage;
         const download = dialog.querySelector('[data-preview-download]');
-        download.href = link.dataset.fileDownload || link.href.split('?')[0];
+        const downloadUrl=new URL(link.dataset.fileDownload||link.href);
+        downloadUrl.searchParams.delete('xem');
+        download.href=downloadUrl.href;
+        if(downloadUrl.protocol==='blob:')download.setAttribute('download',name);else download.removeAttribute('download');
         dialog.showModal();
     });
 })();

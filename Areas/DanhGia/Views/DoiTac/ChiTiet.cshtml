@@ -1,13 +1,10 @@
 @model DanhGiaCongKhaiPage
 @inject NguoiDungHienTaiService Current
 @{
-    ViewData["Title"] = Model.DaGui ? "Đánh giá của tôi" : "Đánh giá người dùng";
+    ViewData["Title"] = Model.DaGui ? "Đánh giá của tôi" : "Đánh giá gia sư";
     var me = await Current.NguoiXemAsync();
 }
 <div class="heading"><h1>@(Model.DaGui ? "Đánh giá đã gửi" : "Đánh giá về " + Model.HoTen)</h1>
-@if(me?.Id == Model.TaiKhoanId) {
-    <a class="btn btn-outline-primary" asp-action="@(Model.DaGui ? "ChiTiet" : "CuaToi")" asp-route-id="@me.Id">@(Model.DaGui ? "Đánh giá về tôi" : "Đánh giá đã gửi")</a>
-}
 </div>
 @if (!Model.DaGui) { <section class="card review-overview" aria-label="Điểm đánh giá"><partial name="_PhanBoDanhGia" model="Model" /></section> }
 <div class="review-list">

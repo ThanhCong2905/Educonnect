@@ -37,6 +37,8 @@
 .account-menu-label small { margin-top: .2rem; }
 .profile-evidence-current { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
 .profile-evidence-current > a { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.profile-evidence-removed { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); font-size: 13px; }
+.profile-evidence-removed > button { font-size: inherit; min-height: 36px; }
 .saved-evidence-remove { border: 0; background: transparent; color: var(--accent); min-height: 36px; cursor: pointer; font-size: 20px; border-radius: 8px; }
 .saved-evidence-remove:hover { background: var(--subtle); }
 .saved-evidence-remove:focus-visible { outline: 2px solid var(--accent); }
@@ -157,7 +159,6 @@
 @media(max-width:1150px){.alternatives-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.alternatives-grid{grid-template-columns:1fr}.profile-section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.profile-section-nav a{text-align:center;padding:10px 6px}.alternatives-heading h2{font-size:21px}.alternative-difference{min-height:0}.alternative-card .person{min-height:0}}
 .profile-reviews .review-list { display:grid; gap:18px; }
-.profile-reviews .review-entry { padding:20px 0 0; }
 .profile-reviews .review-entry > p { line-height:1.75; overflow-wrap:anywhere; }
 @media (min-width:1000px) {
     .profile-side { position:sticky; top:100px; align-self:start; }
@@ -168,3 +169,15 @@
     .profile-summary dd { font-size:20px; }
     .profile-approved { margin:8px 0 0; display:table; }
 }
+
+.status-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin: 16px 0 24px; border-bottom: 1px solid var(--line); }
+.status-tabs a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 9px; color: var(--muted); white-space: nowrap; font-size: 14px; font-weight: 600; }
+.status-tabs a span { min-width: 22px; text-align: center; font-size: 12px; }
+.status-tabs a:hover { color: var(--accent); background: var(--subtle); }
+.status-tabs a[aria-current="page"] { background: var(--subtle); color: var(--accent); }
+@media (max-width: 560px) { .status-tabs { gap: 4px; } .status-tabs a { padding: 10px; } }
+
+.evidence-thumbnail { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex: 0 0 64px; }
+.profile-evidence-current > a, .upload-selected-file > a { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.profile-evidence-current > a span { min-width: 0; overflow-wrap: anywhere; }
+.profile-evidence-current > a small { margin-left: auto; white-space: nowrap; }

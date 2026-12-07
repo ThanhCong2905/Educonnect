@@ -5,7 +5,7 @@
   const modal = modalElement ? bootstrap.Modal.getOrCreateInstance(modalElement) : null;
   let trigger, request, saving = false;
   const baselines=new WeakMap(),discardAllowed=new WeakSet(),completedForms=new WeakSet();
-  function fingerprint(form){return JSON.stringify([...new FormData(form)].filter(([name])=>!['__RequestVerificationToken','RowVersion','MaThaoTac','ConcurrencyStamp'].includes(name)).map(([name,value])=>[name,typeof value==='string'?value:value.name?[value.name,value.size,value.lastModified]:null]));}
+  function fingerprint(form,emptyChat=false){return JSON.stringify([...new FormData(form)].filter(([name,value])=>!['__RequestVerificationToken','RowVersion','MaThaoTac','ConcurrencyStamp'].includes(name)&&!(emptyChat&&name==='Files')&&(typeof value==='string'||value.name)).map(([name,value])=>[name,emptyChat&&name==='NoiDung'?'':typeof value==='string'?value:[value.name,value.size,value.lastModified]]));}
   function rememberForms(root){root.querySelectorAll('form[method="post"],form[method="POST"]').forEach(form=>{if(!baselines.has(form))baselines.set(form,fingerprint(form));});}
   function confirmDiscard(element,event){
     if(discardAllowed.delete(element))return;
@@ -80,7 +80,7 @@
     }catch(error){
       if(error.name!=='AbortError'&&request===controller){
         const message=document.createElement('p');message.setAttribute('role','alert');
-        message.textContent=error instanceof TypeError?'Không tải được biểu mẫu. Kiểm tra kết nối rồi thử lại.':error.message;
+        message.textContent=error instanceof TypeError?'Không tải được biểu mẫu. Kiểm tra kết nối rồi thử lại.':window.EduConnect.errorMessage(error);
         const retry=document.createElement('button');retry.type='button';retry.className='btn btn-outline-primary';retry.textContent='Thử lại';
         retry.addEventListener('click',()=>open(target.href,title,source));
         content.replaceChildren(message,retry);retry.focus();
@@ -118,13 +118,14 @@
     const otherChanges = window.EduConnect.hasUnsavedChanges?.(form);
     if(otherChanges && !await window.EduConnect.confirmPageLeave())return;
     const button=event.submitter;const data=new FormData(form);if(button?.name)data.append(button.name,button.value);
+    const submittedFingerprint=fingerprint(form);
     const inModal=!!form.closest('#workspace-modal');const label=button?.innerHTML;const oldMinWidth=button?.style.minWidth;
     form.dataset.submitting='true';form.setAttribute('aria-busy','true');if(button){button.style.minWidth=button.getBoundingClientRect().width+'px';button.disabled=true;button.textContent=pendingLabel(button);}if(inModal)saving=true;
     try{
       const response=await fetch(target,{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest',...(inModal?{'X-Edu-Modal':'true'}:{})}});
       const result=await response.json().catch(()=>({ok:false,message:response.status===400?'Phiên biểu mẫu không còn hợp lệ. Hãy tải lại trang trước khi thử lại.':'Chưa thể xử lý yêu cầu. Thông tin bạn nhập vẫn được giữ lại.'}));
       if(!response.ok||!result.ok){errors(form,result);return;}
-      baselines.set(form,fingerprint(form));
+      baselines.set(form,submittedFingerprint);
       completedForms.add(form);
       if(inModal&&form.hasAttribute('data-mark-all-notices')){
         saving=false;
@@ -145,15 +146,16 @@
     }catch(error){errors(form,{message:'Kết nối bị gián đoạn. Kiểm tra mạng rồi thử lại; dữ liệu vẫn được giữ nguyên.'});}
     finally{delete form.dataset.submitting;completedForms.delete(form);form.removeAttribute('aria-busy');if(button){button.disabled=false;button.innerHTML=label;button.style.minWidth=oldMinWidth;}if(inModal)saving=false;}
   });
-  document.addEventListener('show.bs.modal',event=>{if(event.target.id==='connection-request-modal')rememberForms(event.target);});
+  document.addEventListener('show.bs.modal',event=>{if(event.target.id==='connection-request-modal')event.target.querySelectorAll('form').forEach(form=>baselines.set(form,fingerprint(form)));});
   document.addEventListener('hide.bs.modal',event=>{if(!['workspace-modal','connection-request-modal'].includes(event.target.id))return;if(saving||[...event.target.querySelectorAll('form[data-submitting]')].some(form=>!completedForms.has(form))){event.preventDefault();return;}confirmDiscard(event.target,event);if(!event.defaultPrevented&&event.target===modalElement)request?.abort();});
-  document.addEventListener('hidden.bs.modal',event=>event.target.querySelector('[data-discard-warning]')?.remove());
+  document.addEventListener('hidden.bs.modal',event=>{event.target.querySelector('[data-discard-warning]')?.remove();if(event.target.id==='connection-request-modal')event.target.querySelectorAll('form').forEach(form=>{form.reset();baselines.set(form,fingerprint(form));});});
   modalElement?.addEventListener('hidden.bs.modal',()=>{content.replaceChildren();trigger?.focus();});
   window.EduConnect.showFormErrors=errors;
   window.EduConnect.toast=toast;
   window.EduConnect.closeModal=()=>{saving=false;modal?.hide();};
   window.EduConnect.hasUnsavedChanges=excluded=>[...document.querySelectorAll('form[method="post"],form[method="POST"]')].some(form=>form!==excluded&&baselines.has(form)&&fingerprint(form)!==baselines.get(form));
   window.EduConnect.resetPageChanges=()=>document.querySelectorAll('form[method="post"],form[method="POST"]').forEach(form=>baselines.set(form,fingerprint(form)));
+  window.EduConnect.resetChatChanges=form=>{if(form)baselines.set(form,fingerprint(form,true));};
   window.EduConnect.rememberForms=rememberForms;
   document.addEventListener('DOMContentLoaded',()=>rememberForms(document));
 })();

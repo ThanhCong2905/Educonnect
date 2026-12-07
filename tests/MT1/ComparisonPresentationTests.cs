@@ -80,6 +80,23 @@ public sealed class ComparisonPresentationTests
     private static List<UngVienViewModel> Candidates() => Enumerable.Range(1, 3)
         .Select(index => new UngVienViewModel { Id = Guid.NewGuid(), HoTen = $"Gia sư {index}", LoaiNguoi = "GiaSu" }).ToList();
 
+    [Fact]
+    public async Task Learning_request_comparison_does_not_show_poster_ratings()
+    {
+        var rows = Candidates();
+        foreach (var row in rows)
+        {
+            row.LoaiNguoi = "HocSinh";
+            row.SoDanhGia = 10;
+            row.DiemDanhGia = row == rows[0] ? 5 : 4;
+        }
+        var html = await Render(rows);
+        Assert.DoesNotContain("Đánh giá người đăng", html);
+        Assert.DoesNotContain("Đánh giá cao nhất", html);
+        Assert.DoesNotContain("rating-stars", html);
+        Assert.Contains("<th scope=\"row\">Mục tiêu</th>", html);
+    }
+
     private static int Occurrences(string html, string text) => html.Split(text, StringSplitOptions.None).Length - 1;
 
     private static async Task<string> Render(List<UngVienViewModel> rows)

@@ -1,5 +1,6 @@
 @model EduConnect.Mvc.Areas.NhuCau.ViewModels.HoSoInput
 @{ViewData["Title"]="Hồ sơ gia sư";var certificates=(List<TepDinhKem>)ViewBag.Certificates;var locked=Model.DangHienThi||Model.TrangThaiDuyet=="ChoDuyet";var editing=Model.RowVersion==null||!ViewData.ModelState.IsValid;}
+<div id="tutor-profile-live" data-live-profile data-version="@Model.RowVersion">
 <div class="heading"><div><h1>Hồ sơ của tôi</h1><p>Giới thiệu, môn dạy và mức phí tham khảo.</p></div>@if(Model.RowVersion!=null){<a class="btn btn-outline-primary" asp-action="XemTruoc">Xem trước hồ sơ</a>}</div>
 <section class="card profile-workflow"><div class="card-statuses"><span class="badge">@(Model.DangHienThi?"Đang hiển thị":"Đang ẩn")</span><span class="badge @(Model.TrangThaiDuyet=="DaDuyet"?"badge-success":Model.TrangThaiDuyet is "ChoDuyet" or "CanChinhSua" or "TuChoi"?"badge-warning":"")">@Rules.Label(Model.TrangThaiDuyet)</span></div>
 @if(Model.DangHienThi){<p>Ẩn hồ sơ trước khi chỉnh sửa. Các cuộc trò chuyện và lớp đang có vẫn được giữ.</p>}
@@ -62,3 +63,7 @@ else {<button class="btn @(Model.TrangThaiDuyet=="DaDuyet"?"btn-outline-primary"
 <button type="button" class="btn btn-outline-primary btn-sm mb-3" data-clear-all-evidence hidden>Bỏ chọn tất cả</button>
 @if(!locked){<div class="actions"><button class="btn btn-primary">Lưu hồ sơ</button>@if(Model.RowVersion!=null){<a class="btn btn-outline-primary" asp-action="Sua">Hủy chỉnh sửa</a>}</div>}
 </fieldset></form>
+</div>
+@section Scripts {
+    <script src="~/js/profile-live.js" asp-append-version="true" defer></script>
+}

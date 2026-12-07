@@ -1,0 +1,131 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="UC1.2-U01" name="UC1.2-U01">
+    <mxGraphModel grid="1" gridSize="10" page="0" background="#ffffff" pageWidth="1530" pageHeight="1530">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lane0" value="TimKiemController" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;swimlane;horizontal=1;startSize=60;fillColor=#ffffff;swimlaneFillColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="75" width="430" height="1130" />
+        </mxCell>
+        <mxCell id="lane1" value="NhuCauService" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;swimlane;horizontal=1;startSize=60;fillColor=#ffffff;swimlaneFillColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="75" width="340" height="1130" />
+        </mxCell>
+        <mxCell id="lane2" value="NguoiDungHienTaiService" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;swimlane;horizontal=1;startSize=60;fillColor=#ffffff;swimlaneFillColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="800" y="75" width="350" height="1130" />
+        </mxCell>
+        <mxCell id="lane3" value="TimKiemService" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;swimlane;horizontal=1;startSize=60;fillColor=#ffffff;swimlaneFillColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1150" y="75" width="350" height="1130" />
+        </mxCell>
+        <mxCell id="title" value="UC1.2-U01 · TimKiemController.Tim(boLoc)" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;text;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="10" width="1470" height="45" />
+        </mxCell>
+        <mxCell id="start" value="" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;ellipse;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="233" y="160" width="24" height="24" />
+        </mxCell>
+        <mxCell id="validate" value="«call» BaseController.ValidateInput()&#10;Hàm kế thừa; kiểm tra ModelState" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;rounded=1;arcSize=12;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="225" width="360" height="68" />
+        </mxCell>
+        <mxCell id="subjects" value="«call» UC1.1-U23&#10;await MonAsync()" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;rounded=1;arcSize=12;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="485" y="340" width="290" height="68" />
+        </mxCell>
+        <mxCell id="assign" value="Nhận danh mục môn học;&#10;gán ViewBag.Subjects" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;rounded=1;arcSize=12;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="450" width="360" height="68" />
+        </mxCell>
+        <mxCell id="viewer" value="«call» HT-U74&#10;await NguoiXemAsync()&#10;Kết quả: người xem hoặc null" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;rounded=1;arcSize=12;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="825" y="555" width="300" height="88" />
+        </mxCell>
+        <mxCell id="search" value="«call» UC1.2-U02&#10;await TimKiemAsync(&#10;boLoc, ngườiXem?.Id,&#10;HttpContext.RequestAborted)" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;rounded=1;arcSize=12;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1175" y="680" width="300" height="120" />
+        </mxCell>
+        <mxCell id="data" value="Nhận result;&#10;đọc page = result.DuLieu" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;rounded=1;arcSize=12;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="835" width="360" height="68" />
+        </mxCell>
+        <mxCell id="view" value="Gán ViewData[&quot;SearchType&quot;];&#10;tạo SearchPage: Filter = boLoc,&#10;Items = page.Items, Total = page.Total;&#10;return View(&quot;Index&quot;, SearchPage)" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;rounded=1;arcSize=12;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="970" width="360" height="112" />
+        </mxCell>
+        <mxCell id="final" value="" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;ellipse;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="233" y="1140" width="24" height="24" />
+        </mxCell>
+        <mxCell id="final-dot" value="" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;ellipse;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="239" y="1146" width="12" height="12" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="start" target="validate" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;edgeStyle=none;rounded=0;endArrow=block;endFill=1;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="245" y="184" />
+            <mxPoint as="targetPoint" x="245" y="225" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="validate" target="subjects" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;edgeStyle=none;rounded=0;endArrow=block;endFill=1;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="245" y="293" />
+            <mxPoint as="targetPoint" x="630" y="340" />
+            <Array as="points">
+              <mxPoint x="245" y="315" />
+              <mxPoint x="630" y="315" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="subjects" target="assign" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;edgeStyle=none;rounded=0;endArrow=block;endFill=1;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="630" y="408" />
+            <mxPoint as="targetPoint" x="425" y="484" />
+            <Array as="points">
+              <mxPoint x="630" y="484" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="assign" target="viewer" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;edgeStyle=none;rounded=0;endArrow=block;endFill=1;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="245" y="518" />
+            <mxPoint as="targetPoint" x="975" y="555" />
+            <Array as="points">
+              <mxPoint x="245" y="540" />
+              <mxPoint x="975" y="540" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="viewer" target="search" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;edgeStyle=none;rounded=0;endArrow=block;endFill=1;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="975" y="643" />
+            <mxPoint as="targetPoint" x="1325" y="680" />
+            <Array as="points">
+              <mxPoint x="975" y="660" />
+              <mxPoint x="1325" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="search" target="data" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;edgeStyle=none;rounded=0;endArrow=block;endFill=1;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1325" y="800" />
+            <mxPoint as="targetPoint" x="425" y="869" />
+            <Array as="points">
+              <mxPoint x="1325" y="869" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="data" target="view" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;edgeStyle=none;rounded=0;endArrow=block;endFill=1;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="245" y="903" />
+            <mxPoint as="targetPoint" x="245" y="970" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="view" target="final" style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;edgeStyle=none;rounded=0;endArrow=block;endFill=1;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="245" y="1082" />
+            <mxPoint as="targetPoint" x="245" y="1140" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="error-note" value="Ngoại lệ — không có try/catch trong Tim&#10;ValidateInput(): ModelState sai → ném LoiNghiepVu, dừng action.&#10;Getter DuLieu: KetQua có lỗi → ném lại LoiNghiepVu, không tạo SearchPage.&#10;Các lời gọi await phát sinh ngoại lệ cũng làm Tim dừng; không đi tiếp theo mũi tên thành công." style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;shape=note;size=18;fillColor=#ffffff;fontSize=18;align=left;spacing=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="1225" width="1470" height="116" />
+        </mxCell>
+        <mxCell id="response-note" value="Xử lý sau action (tham chiếu)&#10;UiResponseFilter.OnResultExecutionAsync: đổi View thành PartialView nếu IsAjax(request) và&#10;(X-Edu-Partial = true hoặc X-Edu-Modal = true); các yêu cầu khác giữ ViewResult.&#10;Lỗi AJAX phù hợp: UiResponseFilter.OnException; lỗi còn lại: LoiNghiepVuMiddleware.InvokeAsync." style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;shape=note;size=18;fillColor=#ffffff;fontSize=18;align=left;spacing=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="1360" width="1470" height="112" />
+        </mxCell>
+        <mxCell id="scope" value="Các mũi tên biểu diễn luồng hoàn tất bình thường của Tim. Nội dung trong ghi chú không phải bước xử lý trong Controller." style="fontFamily=Times New Roman;fontSize=18;fontColor=#000000;strokeColor=#000000;strokeWidth=1.3;labelBackgroundColor=none;html=0;whiteSpace=wrap;text;strokeColor=none;fillColor=none;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="1490" width="1450" height="30" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

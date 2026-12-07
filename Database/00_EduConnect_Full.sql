@@ -2282,7 +2282,7 @@ BEGIN
   DECLARE @LockedId uniqueidentifier;
   SELECT @LockedId=Id FROM dbo.YeuCauKetNoiLopHoc WITH(UPDLOCK,HOLDLOCK) WHERE Id=@YeuCauId;
   SET @Now=TODATETIMEOFFSET(SYSUTCDATETIME(),'+00:00');
-  IF EXISTS(SELECT 1 FROM dbo.YeuCauKetNoiLopHoc WHERE Id=@YeuCauId AND NguoiGuiId=@BenHocId AND (NhuCauId<>@NhuCauId OR @NhuCauId IS NULL)) THROW 51139,N'Giữ nhu cầu đã được bên học gửi.',1;
+  IF EXISTS(SELECT 1 FROM dbo.YeuCauKetNoiLopHoc WHERE Id=@YeuCauId AND NguoiGuiId=@BenHocId AND NhuCauId IS NOT NULL AND (NhuCauId<>@NhuCauId OR @NhuCauId IS NULL)) THROW 51139,N'Giữ nhu cầu đã được bên học gửi.',1;
   UPDATE dbo.YeuCauKetNoiLopHoc SET TrangThai=@Cho,NhuCauId=@NhuCauId,TenLopDuKien=@TenLop,MonHocId=@MonHocId,MucTieu=@MucTieu,SoBuoiTuan=@SoBuoiTuan,ThoiLuongPhut=@ThoiLuongPhut,BatDauHocLuc=@BatDauHocLuc,HinhThucHoc=@HinhThucHoc,DiaDiem=@DiaDiem,HocPhi=@HocPhi,DonViHocPhi=@DonViHocPhi,NguoiDeXuatId=@NguoiThucHienId,DeXuatLuc=@Now,HetHanLuc=DATEADD(hour,72,@Now)
   WHERE Id=@YeuCauId AND LienHeId=@LienHeId AND GiaSuId=@GiaSuId AND (NguoiDeXuatId=@NguoiThucHienId OR TrangThai='ChoGiaSu') AND TrangThai IN ('ChoGiaSu','ChoBenHoc') AND HetHanLuc>@Now AND RowVersion=@RowVersionCu;
   IF @@ROWCOUNT<>1 THROW 51139,N'Yêu cầu đã đổi phiên bản, hết hạn hoặc không thuộc gia sư.',1;
@@ -2377,7 +2377,6 @@ BEGIN
  SELECT @GiaSuId=GiaSuId FROM dbo.YeuCauLienHe WITH(UPDLOCK,HOLDLOCK) WHERE Id=@LienHeId AND BenHocId=@BenHocId AND TrangThai='ChapNhan';
  SET @Now=TODATETIMEOFFSET(SYSUTCDATETIME(),'+00:00');
  IF @GiaSuId IS NULL OR @LoiNhan IS NULL OR LEN(LTRIM(RTRIM(@LoiNhan)))=0 THROW 51130,N'Liên hệ chưa được chấp nhận hoặc lời nhắn trống.',1;
- IF @NhuCauId IS NULL THROW 51131,N'Chọn nhu cầu học để gửi yêu cầu.',1;
  IF @NhuCauId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.NhuCauHoc WHERE Id=@NhuCauId AND ChuSoHuuId=@BenHocId AND LoaiNhuCau='TimGiaSu' AND TrangThai='DangMo') THROW 51131,N'Nhu cầu học không hợp lệ.',1;
  IF @NhuCauId IS NOT NULL AND EXISTS(SELECT 1 FROM dbo.BienPhapQuanTri WITH(UPDLOCK,HOLDLOCK) WHERE LoaiDoiTuong='NhuCauHoc' AND DoiTuongId=@NhuCauId AND Loai='AnNoiDung' AND GoLuc IS NULL) THROW 51138,N'Nhu cầu đang bị ẩn để quản trị xem xét.',1;
  IF EXISTS(SELECT 1 FROM dbo.YeuCauKetNoiLopHoc WHERE LienHeId=@LienHeId AND TrangThai IN ('ChoGiaSu','ChoBenHoc') AND HetHanLuc>@Now) THROW 51132,N'Đang có yêu cầu kết nối chờ phản hồi.',1;
@@ -2765,7 +2764,7 @@ BEGIN
   DECLARE @LockedId uniqueidentifier;
   SELECT @LockedId=Id FROM dbo.YeuCauKetNoiLopHoc WITH(UPDLOCK,HOLDLOCK) WHERE Id=@YeuCauId;
   SET @Now=TODATETIMEOFFSET(SYSUTCDATETIME(),''+00:00'');
-  IF EXISTS(SELECT 1 FROM dbo.YeuCauKetNoiLopHoc WHERE Id=@YeuCauId AND NguoiGuiId=@BenHocId AND (NhuCauId<>@NhuCauId OR @NhuCauId IS NULL)) THROW 51139,N''Giữ nhu cầu đã được bên học gửi.'',1;
+  IF EXISTS(SELECT 1 FROM dbo.YeuCauKetNoiLopHoc WHERE Id=@YeuCauId AND NguoiGuiId=@BenHocId AND NhuCauId IS NOT NULL AND (NhuCauId<>@NhuCauId OR @NhuCauId IS NULL)) THROW 51139,N''Giữ nhu cầu đã được bên học gửi.'',1;
   UPDATE dbo.YeuCauKetNoiLopHoc SET TrangThai=@Cho,NhuCauId=@NhuCauId,TenLopDuKien=@TenLop,MonHocId=@MonHocId,MucTieu=@MucTieu,SoBuoiTuan=@SoBuoiTuan,ThoiLuongPhut=@ThoiLuongPhut,BatDauHocLuc=@BatDauHocLuc,HinhThucHoc=@HinhThucHoc,DiaDiem=@DiaDiem,HocPhi=@HocPhi,DonViHocPhi=@DonViHocPhi,NguoiDeXuatId=@NguoiThucHienId,DeXuatLuc=@Now,HetHanLuc=DATEADD(hour,72,@Now)
   WHERE Id=@YeuCauId AND LienHeId=@LienHeId AND GiaSuId=@GiaSuId AND (NguoiDeXuatId=@NguoiThucHienId OR TrangThai=''ChoGiaSu'') AND TrangThai IN (''ChoGiaSu'',''ChoBenHoc'') AND HetHanLuc>@Now AND RowVersion=@RowVersionCu;
   IF @@ROWCOUNT<>1 THROW 51139,N''Yêu cầu đã đổi phiên bản, hết hạn hoặc không thuộc gia sư.'',1;
@@ -2797,6 +2796,27 @@ GO
 
 IF COL_LENGTH('dbo.ThongBao', 'DaXemLuc') IS NULL
     ALTER TABLE dbo.ThongBao ADD DaXemLuc datetimeoffset(7) NULL;
+GO
+
+BEGIN TRY
+ BEGIN TRAN;
+ INSERT dbo.CuocHoiThoai(Id,LoaiHoiThoai,GiaSuId,BenHocId,LienHeId,TaoLuc)
+ SELECT NEWID(),'TruocKetNoi',h.GiaSuId,h.BenHocId,h.Id,COALESCE(h.PhanHoiLuc,h.GuiLuc)
+ FROM dbo.YeuCauLienHe h WITH (UPDLOCK,HOLDLOCK)
+ WHERE h.TrangThai='ChapNhan'
+ AND NOT EXISTS(SELECT 1 FROM dbo.CuocHoiThoai c WITH (UPDLOCK,HOLDLOCK) WHERE c.LienHeId=h.Id AND c.LoaiHoiThoai='TruocKetNoi');
+
+ INSERT dbo.TinNhan(Id,CuocHoiThoaiId,NguoiGuiId,NoiDung,GuiLuc,MaThaoTac)
+ SELECT NEWID(),c.Id,h.NguoiGuiId,h.LoiNhan,h.GuiLuc,h.Id
+ FROM dbo.YeuCauLienHe h JOIN dbo.CuocHoiThoai c ON c.LienHeId=h.Id AND c.LoaiHoiThoai='TruocKetNoi'
+ WHERE h.TrangThai='ChapNhan' AND LEN(LTRIM(RTRIM(h.LoiNhan)))>0
+ AND NOT EXISTS(SELECT 1 FROM dbo.TinNhan t WITH (UPDLOCK,HOLDLOCK) WHERE t.NguoiGuiId=h.NguoiGuiId AND t.MaThaoTac=h.Id);
+ COMMIT;
+END TRY
+BEGIN CATCH
+ IF XACT_STATE()<>0 ROLLBACK;
+ THROW;
+END CATCH;
 GO
 
 IF (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped=0) <> 50

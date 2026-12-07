@@ -113,6 +113,8 @@ public sealed class HomeController(TimKiemService search, ThongBaoService notice
         if (cs.Any(x => x.Id == n.DoiTuongId))
             return Redirect($"/HocTap/LopHoc/ChiTiet/{n.DoiTuongId}");
         var links = await connections.LayAsync();
-        return Redirect("/KetNoi/KetNoi/" + (links.Contacts.Any(x => x.Id == n.DoiTuongId) ? "LienHe" : "Index") + "#" + n.DoiTuongId);
+        return links.Contacts.Any(x => x.Id == n.DoiTuongId)
+            ? Redirect("/KetNoi/KetNoi/MoLienHe?id=" + n.DoiTuongId)
+            : Redirect("/KetNoi/KetNoi/ChiTiet/" + n.DoiTuongId);
     }
 }

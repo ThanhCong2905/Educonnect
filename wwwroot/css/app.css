@@ -398,7 +398,6 @@ form.report-form .report-upload { display:flex; flex-direction:row; }
 .profile-reviews .review-list { margin-top:14px; }
 .review-entry { min-width:0; margin:0; }
 .review-entry.card + .review-entry.card { margin-top:0; }
-.profile-reviews .review-entry { padding:14px 0 0; border-top:1px solid var(--line); }
 .review-entry-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px 14px; margin-bottom:8px; }
 .review-entry-heading time { color:var(--muted); font-size:.82rem; }
 .review-entry p { margin:0; }

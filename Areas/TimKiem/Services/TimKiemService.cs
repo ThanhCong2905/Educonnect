@@ -124,11 +124,11 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
         Rules.Check(f.HocPhiToiDa == null || (f.HocPhiToiDa >= 0 && f.HocPhiToiDa <= 9999999999999999m && decimal.Truncate(f.HocPhiToiDa.Value) == f.HocPhiToiDa), "Học phí tối đa phải là số VND nguyên không âm.", field: nameof(f.HocPhiToiDa));
         Rules.Check(f.DonViHocPhi is "VND/Gio" or "VND/Buoi", "Chọn đúng đơn vị học phí.");
         Rules.Check(!needs || f.SapXep != "HocVien", "Sắp xếp theo số bên học chỉ áp dụng danh sách gia sư.", field: nameof(f.SapXep));
-        Rules.Check(!needs || f.SapXep != "DanhGia" || me?.LoaiNguoi == "GiaSu", "Đăng nhập bằng tài khoản Gia sư để sắp xếp theo đánh giá người đăng.", field: nameof(f.SapXep));
+        Rules.Check(!needs || f.SapXep != "DanhGia", "Sắp xếp theo đánh giá chỉ áp dụng khi tìm gia sư.", field: nameof(f.SapXep));
         var personal = f.MucPhuHop.HasValue || f.SapXep == "PhuHop";
         Rules.Check(!personal || me?.LoaiNguoi is "GiaSu" or "HocSinh" or "PhuHuynh", "Đăng nhập để lọc theo độ phù hợp.", 403);
-        Rules.Check(!needs || !f.SoSaoToiThieu.HasValue || me?.LoaiNguoi == "GiaSu",
-            "Đánh giá người đăng chỉ hiển thị với gia sư.", 403);
+        Rules.Check(!needs || !f.SoSaoToiThieu.HasValue,
+            "Bộ lọc số sao chỉ áp dụng khi tìm gia sư.", field: nameof(f.SoSaoToiThieu));
         var matches = personal ? await DoPhuHopAsync(me!, huy) : new Dictionary<Guid, int>();
         var minimum = f.MucPhuHop ?? 1;
         var matching = matches.Where(x => x.Value >= minimum).Select(x => x.Key).ToArray();
@@ -219,13 +219,9 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
             n = n.Where(x => x.HocPhiDuKien != null && x.DonViHocPhi == f.DonViHocPhi);
         if (personal)
             n = n.Where(x => matching.Contains(x.Id));
-        if (stars.HasValue)
-            n = n.Where(x => publicReviews.Where(r => r.NguoiNhanId == x.ChuSoHuuId).Average(r => (decimal?)r.SoSao) >= stars.Value);
         var count = await n.CountAsync(huy);
         var sorted = f.SapXep switch
         {
-            "DanhGia" when me?.LoaiNguoi == "GiaSu" => n.OrderByDescending(x => publicReviews.Where(r => r.NguoiNhanId == x.ChuSoHuuId).Average(r => (decimal?)r.SoSao) ?? 0)
-                .ThenByDescending(x => publicReviews.Count(r => r.NguoiNhanId == x.ChuSoHuuId)).ThenByDescending(x => x.TaoLuc).ThenBy(x => x.Id),
             "HocPhiTang" => n.OrderBy(x => x.HocPhiDuKien).ThenBy(x => x.Id),
             "HocPhiGiam" => n.OrderByDescending(x => x.HocPhiDuKien).ThenBy(x => x.Id),
             "Ten" => n.OrderBy(x => x.HoTen).ThenBy(x => x.Id),
@@ -236,8 +232,6 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
         var items = await sorted.Skip((f.Trang - 1) * 9).Take(9).ToListAsync(huy);
         await SlotsAsync(items, huy);
         GanDoPhuHop(items, matches);
-        if (me?.LoaiNguoi == "GiaSu")
-            await DiemNguoiDangAsync(items, huy);
         return new()
         {
             Trang = f.Trang,
@@ -245,25 +239,6 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
             Total = count
         };
     }
-    private async Task DiemNguoiDangAsync(List<UngVienViewModel> rows, CancellationToken huy = default)
-    {
-        if (rows.Count == 0)
-            return;
-        var owners = rows.Select(row => row.ChuSoHuuId).Distinct().ToList();
-        var ratings = await EduConnect.Mvc.Areas.DanhGia.Services.DanhGiaDoiTacService.CongKhai(db)
-            .Where(review => owners.Contains(review.NguoiNhanId))
-            .GroupBy(review => review.NguoiNhanId)
-            .Select(group => new { Id = group.Key, Rating = group.Average(review => (decimal)review.SoSao), Count = group.Count() })
-            .ToDictionaryAsync(group => group.Id, huy);
-        foreach (var row in rows)
-        {
-            if (!ratings.TryGetValue(row.ChuSoHuuId, out var rating))
-                continue;
-            row.DiemDanhGia = rating.Rating;
-            row.SoDanhGia = rating.Count;
-        }
-    }
-
     private async Task SlotsAsync(List<UngVienViewModel> rows, CancellationToken huy = default)
     {
         var ids = rows.Select(x => x.Id).ToList();
@@ -301,8 +276,6 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
     {
         var rows = await NhuCauCongKhai(db).Where(x => x.ChuSoHuuId == owner && x.Id != boQuaId).OrderByDescending(x => x.TaoLuc).ToListAsync();
         await SlotsAsync(rows);
-        if ((await current.NguoiXemAsync())?.LoaiNguoi == "GiaSu")
-            await DiemNguoiDangAsync(rows);
         return rows;
     }
     public async Task<List<UngVienViewModel>> SoSanhAsync(Guid[] ids)
@@ -324,8 +297,6 @@ public sealed partial class TimKiemService(AppDbContext db, NguoiDungHienTaiServ
                 "Chỉ so sánh các đối tượng cùng loại.");
             if (viewer?.LoaiNguoi is "GiaSu" or "HocSinh" or "PhuHuynh")
                 GanDoPhuHop(rows, await DoPhuHopAsync(viewer, huy));
-            if (viewer?.LoaiNguoi == "GiaSu" && rows.All(x => x is NhuCauCongKhaiViewModel))
-                await DiemNguoiDangAsync(rows, huy);
             return new SoSanhViewModel
             {
                 MaDoiTuong = ids,

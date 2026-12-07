@@ -19,13 +19,30 @@ public static class Rules
     public static void ValidateInput(object input)
     {
         var errors = new List<ValidationResult>();
-        if (Validator.TryValidateObject(input, new ValidationContext(input), errors, true))
+        foreach (var property in input.GetType().GetProperties().Where(p => p.CanRead && p.GetIndexParameters().Length == 0))
+        {
+            var context = new ValidationContext(input) { MemberName = property.Name, DisplayName = VietnameseValidationMetadataProvider.TenTruong(property.Name) };
+            foreach (var attribute in property.GetCustomAttributes(typeof(ValidationAttribute), true).Cast<ValidationAttribute>())
+            {
+                VietnameseValidationMetadataProvider.ChuanHoa(attribute);
+                var result = attribute.GetValidationResult(property.GetValue(input), context);
+                if (result != ValidationResult.Success)
+                    errors.Add(new ValidationResult(result!.ErrorMessage, [property.Name]));
+            }
+        }
+        foreach (var attribute in input.GetType().GetCustomAttributes(typeof(ValidationAttribute), true).Cast<ValidationAttribute>())
+        {
+            VietnameseValidationMetadataProvider.ChuanHoa(attribute);
+            var result = attribute.GetValidationResult(input, new ValidationContext(input) { DisplayName = "Thông tin" });
+            if (result != ValidationResult.Success)
+                errors.Add(result!);
+        }
+        if (errors.Count == 0 && input is IValidatableObject validatable)
+            errors.AddRange(validatable.Validate(new ValidationContext(input)));
+        if (errors.Count == 0)
             return;
         var error = errors[0];
-        throw new LoiNghiepVu(error.ErrorMessage ?? "Dữ liệu nhập chưa hợp lệ.")
-        {
-            Truong = error.MemberNames.FirstOrDefault()
-        };
+        throw new LoiNghiepVu(error.ErrorMessage ?? "Dữ liệu nhập chưa hợp lệ.") { Truong = error.MemberNames.FirstOrDefault() };
     }
     public static int ErrorStatus(Exception ex)
     {

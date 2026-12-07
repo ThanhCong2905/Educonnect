@@ -26,8 +26,7 @@ public sealed partial class ThongBaoService(AppDbContext db, NguoiDungHienTaiSer
         if (!daHoc)
             return;
 
-        foreach (var recipient in new[] { lop.GiaSuId, lop.BenHocId })
-            Tao(recipient, "KetNoi", lop.Id, "Lớp đã kết thúc. Bạn có thể gửi đánh giá về người đã học cùng.");
+        Tao(lop.BenHocId, "KetNoi", lop.Id, "Lớp đã kết thúc. Bạn có thể gửi đánh giá về gia sư đã dạy lớp này.");
     }
 
     // Sự kiện và thông báo được lưu trong cùng giao dịch nghiệp vụ.

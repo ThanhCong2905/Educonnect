@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = "Trang cá nhân";
     var me = await Current.HienTaiAsync();
-    var review = me.LoaiNguoi == "QuanTri" ? null : await Reviews.LayAsync(me.Id);
+    var review = me.LoaiNguoi == "GiaSu" ? await Reviews.LayAsync(me.Id) : null;
     var avatar = new EduConnect.Mvc.ViewModels.AnhDaiDienViewModel(me.HoTen, Model.AnhDaiDienUrl);
     var editing = ViewData["ChinhSua"] is true;
 }
@@ -85,12 +85,18 @@
         {
             <a class="account-shortcut" href="/HocTap/LienKetTaiKhoan/Index"><img src="/images/ui/people.svg" alt=""><span><strong>Tài khoản liên kết</strong><small>Liên kết phụ huynh và học sinh</small></span><span aria-hidden="true">›</span></a>
         }
-        @if (review != null)
+        @if (me.LoaiNguoi is "GiaSu" or "HocSinh" or "PhuHuynh")
         {
             <section class="account-reviews" aria-labelledby="account-reviews-title">
                 <h3 id="account-reviews-title">Đánh giá</h3>
+                @if (me.LoaiNguoi == "GiaSu")
+                {
                 <a class="account-shortcut" href="/DanhGia/DoiTac/ChiTiet/@me.Id"><img src="/images/ui/star.svg" alt=""><span><strong>Đánh giá về tôi</strong><small>Xem nhận xét và viết phản hồi</small></span><span aria-hidden="true">›</span></a>
+                }
+                else
+                {
                 <a class="account-shortcut" href="/DanhGia/DoiTac/CuaToi"><img src="/images/ui/star.svg" alt=""><span><strong>Đánh giá của tôi</strong><small>Xem và sửa đánh giá đã gửi</small></span><span aria-hidden="true">›</span></a>
+                }
             </section>
         }
         <a class="account-shortcut" href="/TaiKhoan/DoiMatKhau"><img src="/images/ui/shield-check.svg" alt=""><span><strong>Bảo mật</strong><small>Thay đổi mật khẩu đăng nhập</small></span><span aria-hidden="true">›</span></a>

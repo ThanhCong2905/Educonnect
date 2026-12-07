@@ -51,10 +51,6 @@
     }
     else
     {
-        @if (User.IsInRole("GiaSu"))
-        {
-            <partial name="_DiemDanhGiaThe" model="Model" />
-        }
         <partial name="_NeedSummary" model="Model" />
     }
     <div class="candidate-relevance">@if (Model.LyDo.Count > 0) { <p class="match">@string.Join(" · ", Model.LyDo)</p> }</div>

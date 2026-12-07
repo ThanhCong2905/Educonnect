@@ -1,0 +1,7 @@
+@model EduConnect.Mvc.ViewModels.PhanNhomDanhSachViewModel
+<nav class="status-tabs" aria-label="Lọc theo trạng thái" data-status-tabs>
+    @foreach (var item in Model.CacMuc)
+    {
+        <a href="?muc=@item.Ma" aria-current="@(Model.Muc == item.Ma ? "page" : null)">@item.Ten <span>@item.SoLuong</span></a>
+    }
+</nav>

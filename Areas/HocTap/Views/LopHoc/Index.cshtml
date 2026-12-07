@@ -4,9 +4,10 @@
     ViewData["Title"] = "Lớp học của tôi";
     var invitations = (List<EduConnect.Mvc.Areas.HocTap.ViewModels.LoiMoiThanhVienViewModel>)ViewBag.Invitations;
     var me = await Current.HienTaiAsync();
-    var people = await Current.DanhSachAsync();
+    var people = await Current.DanhSachAsync(Model.SelectMany(x => new[] { x.GiaSuId, x.BenHocId }).Distinct().ToList());
+    var filter = (EduConnect.Mvc.ViewModels.PhanNhomDanhSachViewModel)ViewBag.Filter;
 }
-<div class="heading classroom-list-heading"><div><h1>Lớp học của tôi</h1><p class="muted">@Model.Count(lop => lop.TrangThai == "DangHoatDong") đang học · @Model.Count(lop => lop.TrangThai == "TamDung") tạm dừng · @Model.Count(lop => lop.TrangThai == "DaKetThuc") đã kết thúc</p></div></div>
+<div class="heading classroom-list-heading"><div><h1>Lớp học của tôi</h1><p class="muted">Theo dõi lớp đang học và xem lại các lớp trước đây.</p></div></div>
 @if(invitations.Count > 0)
 {
     <section class="class-invitations" aria-label="Lời mời tham gia lớp">
@@ -20,16 +21,7 @@
         }
     </section>
 }
-@if (Model.Count > 0)
-{
-    <nav class="classroom-filters" aria-label="Lọc lớp học">
-        <button type="button" data-class-filter="" aria-pressed="true">Tất cả <span>@Model.Count</span></button>
-        @foreach (var state in new[] { "DangHoatDong", "TamDung", "DaKetThuc" })
-        {
-            <button type="button" data-class-filter="@state" aria-pressed="false">@Rules.Label(state) <span>@Model.Count(lop => lop.TrangThai == state)</span></button>
-        }
-    </nav>
-}
+<partial name="_LocTrangThai" model="filter" />
 <div class="cards classroom-cards" data-class-list>
 @foreach(var lop in Model)
 {
@@ -48,8 +40,9 @@
     </article>
 }
 </div>
-<p class="empty" data-class-empty hidden>Không có lớp ở trạng thái này.</p>
 @if(Model.Count == 0)
 {
-    <div class="empty"><p>Các lớp bạn tham gia sẽ xuất hiện ở đây sau khi hoàn tất xác nhận.</p><a class="btn btn-primary" href="/TimKiem/TimKiem/Index">@(me.LoaiNguoi == "GiaSu" ? "Tìm nhu cầu học" : "Tìm gia sư")</a></div>
+    <div class="empty"><p>Không có lớp học trong mục này. Chọn mục khác để xem các lớp còn lại.</p><a class="btn btn-primary" href="/TimKiem/TimKiem/Index">@(me.LoaiNguoi == "GiaSu" ? "Tìm nhu cầu học" : "Tìm gia sư")</a></div>
 }
+
+<partial name="_PhanTrang" model="new EduConnect.Mvc.ViewModels.PhanTrangViewModel(filter.Trang, filter.Tong, filter.KichThuoc)" />

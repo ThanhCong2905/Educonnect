@@ -18,6 +18,10 @@ function sql(query) {
 }
 function version(table,id) { return Buffer.from(sql(`SELECT RowVersion FROM ${table} WHERE Id='${id}'`).replace(/^0x/,''),'hex').toString('base64'); }
 function plain(html) { return html.replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))); }
+function denied(response) {
+    if (response.status() === 302) assert.match(response.headers().location || '', /\/TaiKhoan\/KhongCoQuyen(?:\?|$)/);
+    else assert.equal(response.status(), 403);
+}
 async function check(name, action) {
     try { await action(); results.push({name,status:'Pass'}); }
     catch(error) { results.push({name,status:'Fail',error:error.stack}); }
@@ -89,16 +93,64 @@ async function main() {
         const linked=crypto.randomUUID();
         sql(`INSERT LienKetPhuHuynhHocSinh(Id,PhuHuynhId,HocSinhId,NguoiGuiId,TrangThai,GuiLuc,XacNhanLuc) VALUES('${linked}','${parent.id}','${student.id}','${parent.id}','DaLienKet',SYSDATETIMEOFFSET(),SYSDATETIMEOFFSET());
         INSERT ThanhVienLopHoc(LopHocId,TaiKhoanId,NguoiDeNghiId,TrangThaiDuyet,MucQuyen,DuyetLuc,DongYThamGiaLuc,LienKetId) VALUES('${lop}','${parent.id}','${student.id}','DaDuyet','Xem',SYSDATETIMEOFFSET(),SYSDATETIMEOFFSET(),'${linked}');`);
-        await check('Lớp đang học chưa đánh giá công khai',async()=>assert.equal((await tutor.c.get(base+`/DanhGia/DoiTac/Gui?maLop=${lop}`)).status(),409));
+        await check('Lớp đang học chưa đánh giá công khai',async()=>assert.equal((await student.c.get(base+`/DanhGia/DoiTac/Gui?maLop=${lop}`)).status(),409));
         sql(`INSERT LichHoc(LopHocId,TieuDe,BatDauLuc,KetThucLuc,TrangThai) VALUES('${lop}',N'Buổi đã học',DATEADD(hour,-3,SYSDATETIMEOFFSET()),DATEADD(hour,-2,SYSDATETIMEOFFSET()),'DaLenLich');
         DECLARE @slot uniqueidentifier=(SELECT TOP 1 Id FROM LichHoc WHERE LopHocId='${lop}');
         DECLARE @version binary(8)=(SELECT RowVersion FROM BuoiHoc WHERE LichHocId=@slot);
         EXEC dbo.usp_GhiNhanBuoiHoc @LichHocId=@slot,@GiaSuId='${tutor.id}',@KetQuaBuoiHoc='DaDienRa',@NhanXet=N'Đã hoàn thành buổi học',@TrangThaiGiaSu='CoMat',@TrangThaiBenHoc='CoMat',@NoiDung=N'Ôn tập hàm số',@RowVersionCu=@version;
         UPDATE LopHoc SET TrangThai='DaKetThuc',KetThucLuc=SYSDATETIMEOFFSET(),CachKetThuc='DongY' WHERE Id='${lop}';`);
-        await check('Hai bên đánh giá sau kết thúc có buổi thực tế',async()=>{for(const u of [student,tutor])assert.equal((await post(u.c,'/DanhGia/DoiTac/Gui',{MaLop:lop,SoSao:5,NhanXet:'Đã trao đổi rõ ràng và phối hợp tốt.',XacNhanRiengTu:'true'})).status(),302);assert.equal(sql(`SELECT COUNT(*) FROM DanhGiaDoiTac WHERE LopHocId='${lop}'`),'2');});
+        await check('Lớp đã kết thúc chỉ hiện nút đánh giá cho bên học đứng tên', async () => {
+            const path = base + '/HocTap/LopHoc/ChiTiet/' + lop;
+            const learnerHtml = plain(await (await student.c.get(path)).text());
+            const tutorHtml = plain(await (await tutor.c.get(path)).text());
+            assert.match(learnerHtml, /Đánh giá gia sư/);
+            assert.doesNotMatch(tutorHtml, /\/DanhGia\/DoiTac\/Gui\?maLop=/);
+        });
+        await check('Chỉ bên học đánh giá gia sư sau khi kết thúc lớp',async()=>{assert.equal((await post(student.c,'/DanhGia/DoiTac/Gui',{MaLop:lop,SoSao:5,NhanXet:'Gia sư giải thích rõ ràng và hướng dẫn từng bước.',XacNhanRiengTu:'true'})).status(),302);denied(await post(tutor.c,'/DanhGia/DoiTac/Gui',{MaLop:lop,SoSao:3,NhanXet:'Gia sư không được chấm sao bên học.',XacNhanRiengTu:'true'}));assert.equal((await tutor.c.get(base+`/DanhGia/DoiTac/Gui?maLop=${lop}`)).status(),403);assert.equal(sql(`SELECT COUNT(*) FROM DanhGiaDoiTac WHERE LopHocId='${lop}'`),'1');});
         const review=sql(`SELECT Id FROM DanhGiaDoiTac WHERE LopHocId='${lop}' AND NguoiGuiId='${student.id}'`);
-        await check('Đánh giá bên học chỉ mở đúng quyền',async()=>{assert.equal((await tutor.c.get(base+'/DanhGia/DoiTac/ChiTiet/'+student.id)).status(),200);assert.equal((await parent.c.get(base+'/DanhGia/DoiTac/ChiTiet/'+student.id)).status(),403);});
-        await check('Đối tác phản hồi đánh giá và giữ bản cũ',async()=>{assert.equal((await post(tutor.c,'/DanhGia/DoiTac/PhanHoi',{DanhGiaId:review,NoiDung:'Cảm ơn bạn đã phản hồi.',RowVersion:version('DanhGiaDoiTac',review)})).status(),302);assert.equal(sql(`SELECT COUNT(*) FROM LichSuDanhGiaDoiTac WHERE DanhGiaId='${review}'`),'1');});
+        await check('Không còn trang đánh giá bên học',async()=>{for(const user of [tutor,parent,student])assert.equal((await user.c.get(base+'/DanhGia/DoiTac/ChiTiet/'+student.id)).status(),404);});
+        await check('Gia sư phản hồi đánh giá và lưu lịch sử',async()=>{denied(await post(student.c,'/DanhGia/DoiTac/PhanHoi',{DanhGiaId:review,NoiDung:'Phản hồi không đúng quyền.',RowVersion:version('DanhGiaDoiTac',review)}));assert.equal((await post(tutor.c,'/DanhGia/DoiTac/PhanHoi',{DanhGiaId:review,NoiDung:'Cảm ơn bạn đã phản hồi.',RowVersion:version('DanhGiaDoiTac',review)})).status(),302);assert.equal(sql(`SELECT COUNT(*) FROM LichSuDanhGiaDoiTac WHERE DanhGiaId='${review}'`),'1');});
+        await check('Trang cá nhân hiển thị đúng mục đánh giá theo từng vai trò', async () => {
+            for (const user of [student, parent, tutor]) {
+                const page = await user.context.newPage();
+                try {
+                    await page.goto(base + '/TaiKhoan/HoSo');
+                    const section = page.locator('.account-reviews');
+                    assert.equal(await section.count(), 1);
+                    const links = await section.locator('a').allTextContents();
+                    assert.equal(links.length, 1);
+                    assert.match(links[0], user === tutor ? /Đánh giá về tôi/ : /Đánh giá của tôi/);
+                    assert.equal(await page.locator('.account-rating').count(), user === tutor ? 1 : 0);
+                    for (const width of [1440, 390]) {
+                        await page.setViewportSize({width, height: 900});
+                        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+                    }
+                } finally { await page.close(); }
+            }
+        });
+        await check('Tìm nhu cầu không còn lọc, sắp xếp hoặc hiển thị sao người đăng', async () => {
+            const page = await tutor.context.newPage();
+            try {
+                await page.goto(base + '/TimKiem/TimKiem/NhuCau');
+                assert.equal(await page.locator('[name="SoSaoToiThieu"]').count(), 0);
+                assert.equal(await page.locator('[name="SapXep"] option[value="DanhGia"]').count(), 0);
+                assert.equal(await page.locator('.candidate .card-rating').count(), 0);
+                await page.goto(base + '/DanhGia/DoiTac/ChiTiet/' + tutor.id);
+                assert.equal(await page.locator('.review-response').count(), 1);
+                assert.equal(await page.locator('a').filter({hasText: 'Đánh giá đã gửi'}).count(), 0);
+            } finally { await page.close(); }
+        });
+        await check('Bên học sửa đánh giá vẫn giữ ngày gửi và phản hồi của gia sư', async () => {
+            const sentAt = sql(`SELECT CONVERT(nvarchar(50), GuiLuc, 127) FROM DanhGiaDoiTac WHERE Id='${review}'`);
+            const edited = await post(student.c, '/DanhGia/DoiTac/Sua', {
+                Id: review, MaLop: lop, SoSao: 5, NhanXet: 'Gia sư hướng dẫn dễ hiểu, chuẩn bị bài cẩn thận và trao đổi lịch rõ ràng.',
+                XacNhanRiengTu: 'true', RowVersion: version('DanhGiaDoiTac', review)
+            });
+            assert.equal(edited.status(), 302);
+            assert.equal(sql(`SELECT CONVERT(nvarchar(50), GuiLuc, 127) FROM DanhGiaDoiTac WHERE Id='${review}'`), sentAt);
+            assert.equal(sql(`SELECT PhanHoi FROM DanhGiaDoiTac WHERE Id='${review}'`), 'Cảm ơn bạn đã phản hồi.');
+            assert.equal(sql(`SELECT COUNT(*) FROM LichSuDanhGiaDoiTac WHERE DanhGiaId='${review}'`), '2');
+        });
         await check('Thành viên bổ sung không đánh giá công khai thay bên chính',async()=>assert.equal((await parent.c.get(base+`/DanhGia/DoiTac/Gui?maLop=${lop}`)).status(),403));
         await check('Không nhận điểm sao ngoài 1 đến 5',async()=>{await post(student.c,'/DanhGia/DoiTac/Gui',{MaLop:lop,SoSao:6,NhanXet:'Nội dung kiểm thử hợp lệ.',XacNhanRiengTu:'true',RowVersion:version('DanhGiaDoiTac',review)});assert.equal(sql(`SELECT SoSao FROM DanhGiaDoiTac WHERE Id='${review}'`),'5');});
         const reportInput={MaThaoTac:crypto.randomUUID(),LoaiDoiTuong:'DanhGiaDoiTac',DoiTuongId:review,LyDo:'Cần xem xét nhận xét',MoTa:'Đề nghị quản trị kiểm tra lại nội dung nhận xét này.'};
@@ -189,7 +241,7 @@ async function main() {
             assert.equal(sql(`SELECT TrangThaiDuyet FROM HoSoGiaSu WHERE Id='${profile}'`), 'DaDuyet');
             assert.equal(sql(`SELECT DangHienThi FROM HoSoGiaSu WHERE Id='${profile}'`), '0');
         });
-        await check('Đánh giá đã gửi không được sửa lại',async()=>{sql(`UPDATE LopHoc SET TrangThai='DaKetThuc',KetThucLuc=SYSDATETIMEOFFSET(),CachKetThuc='DongY' WHERE Id='${lop}'`);const old=sql(`SELECT NhanXet FROM DanhGiaDoiTac WHERE Id='${review}'`);const r=await post(student.c,'/DanhGia/DoiTac/Gui',{MaLop:lop,SoSao:1,NhanXet:'Thử gửi đánh giá lần thứ hai.',XacNhanRiengTu:'true',RowVersion:version('DanhGiaDoiTac',review)});assert.match(plain(await r.text()),/chỉ được đánh giá một lần/);assert.equal(sql(`SELECT NhanXet FROM DanhGiaDoiTac WHERE Id='${review}'`),old);sql(`UPDATE LopHoc SET TrangThai='DangHoatDong',KetThucLuc=NULL,CachKetThuc=NULL WHERE Id='${lop}'`);});
+        await check('Gửi đánh giá lần hai không ghi đè nhận xét đã có',async()=>{sql(`UPDATE LopHoc SET TrangThai='DaKetThuc',KetThucLuc=SYSDATETIMEOFFSET(),CachKetThuc='DongY' WHERE Id='${lop}'`);const old=sql(`SELECT NhanXet FROM DanhGiaDoiTac WHERE Id='${review}'`);const r=await post(student.c,'/DanhGia/DoiTac/Gui',{MaLop:lop,SoSao:1,NhanXet:'Thử gửi đánh giá lần thứ hai.',XacNhanRiengTu:'true',RowVersion:version('DanhGiaDoiTac',review)});assert.match(plain(await r.text()),/đã gửi đánh giá/);assert.equal(sql(`SELECT NhanXet FROM DanhGiaDoiTac WHERE Id='${review}'`),old);sql(`UPDATE LopHoc SET TrangThai='DangHoatDong',KetThucLuc=NULL,CachKetThuc=NULL WHERE Id='${lop}'`);});
         const room=crypto.randomUUID(),hidden=crypto.randomUUID(),visible=crypto.randomUUID();
         sql(`INSERT CuocHoiThoai(Id,LoaiHoiThoai,GiaSuId,BenHocId,LopHocId,TaoLuc) VALUES('${room}','TheoLop','${tutor.id}','${student.id}','${lop}',SYSDATETIMEOFFSET());
         INSERT TinNhan(Id,CuocHoiThoaiId,NguoiGuiId,NoiDung,GuiLuc,MaThaoTac) VALUES('${hidden}','${room}','${tutor.id}',N'Nội dung cần ẩn',DATEADD(second,-1,SYSDATETIMEOFFSET()),NEWID()),('${visible}','${room}','${student.id}',N'Nội dung được giữ',SYSDATETIMEOFFSET(),NEWID());

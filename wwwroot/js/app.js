@@ -89,17 +89,6 @@ window.EduConnect.init = (root) => {
       $('#compare-status').textContent = 'Chọn từ 2 đến 3 mục để so sánh.';
     }
   });
-  const classes = $('[data-class-list]');
-  if (classes) $$('[data-class-filter]').forEach(button => button.addEventListener('click', () => {
-    const state = button.dataset.classFilter;
-    let count = 0;
-    $$('[data-class-state]', classes).forEach(card => {
-      card.hidden = !!state && card.dataset.classState !== state;
-      if (!card.hidden) count++;
-    });
-    $$('[data-class-filter]').forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
-    $('[data-class-empty]').hidden = count > 0;
-  }));
   const stream = $('.chat-stream');
   if (stream && !new URLSearchParams(location.search).has('page')) stream.scrollTop = stream.scrollHeight;
   window.EduConnect.initScheduling?.(root);

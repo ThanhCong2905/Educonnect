@@ -16,11 +16,19 @@
   }
  }
  function updateEvidence(form){
-  const fields=[...form.querySelectorAll('.profile-evidence-upload')].map(group=>({
-   id:group.querySelector('input[type="hidden"]').value,
-   originalId:group.dataset.currentEvidence,
-   upload:group.querySelector('input[type="file"]')
-  }));
+  const fields=[...form.querySelectorAll('.profile-evidence-upload')].map(group=>{
+   const id=group.querySelector('input[type="hidden"]').value;
+   const upload=group.querySelector('input[type="file"]');
+   const hasUpload=upload.files.length>0;
+   group.querySelector('[data-evidence-filename]').textContent=hasUpload?'1 tệp đã chọn':'Chưa chọn tệp mới';
+   const saved=group.querySelector('[data-saved-evidence]');
+   if(saved)saved.hidden=!id||hasUpload;
+   const removed=group.querySelector('[data-removed-evidence]');
+   if(removed)removed.hidden=!!id||hasUpload;
+   return {id,originalId:group.dataset.currentEvidence,upload};
+  });
+  const clearAll=form.querySelector('[data-clear-all-evidence]');
+  if(clearAll)clearAll.hidden=![...form.querySelectorAll('input[type="file"]')].some(input=>input.files.length>0);
   form.querySelectorAll('[data-replaced-evidence]').forEach(input=>input.remove());
   const ids=new Set(fields.map(field=>field.originalId).filter(Boolean));
   for(const id of ids){
@@ -37,6 +45,7 @@
    if(!form.querySelector('[data-subject-row]')&&!form.querySelector('fieldset').disabled)add(form);
    form.querySelectorAll('[data-subject-select]').forEach(custom);
    evidenceVisibility(form);
+   updateEvidence(form);
   });
  }
  const original=ui.init;ui.init=root=>{original(root);init(root||document);};
@@ -46,15 +55,11 @@
   const addButton=event.target.closest('[data-add-subject]');if(addButton){add(addButton.closest('form'));return;}const remove=event.target.closest('[data-remove-subject]');if(remove){const form=remove.closest('form');remove.closest('[data-subject-row]').remove();renumber(form);}
  });
  document.addEventListener('change',event=>{
-  if(event.target.matches('.profile-evidence-upload input[type="file"]')){
-   const group=event.target.closest('.profile-evidence-upload');
-   group.querySelector('[data-evidence-filename]').textContent=event.target.files.length?'1 tệp đã chọn':'Chưa chọn tệp mới';
-   const saved=group.querySelector('[data-saved-evidence]');if(saved)saved.hidden=event.target.files.length>0;
-   event.target.form.querySelector('[data-clear-all-evidence]').hidden=![...event.target.form.querySelectorAll('.profile-evidence-upload input[type="file"]')].some(input=>input.files.length>0);
+  if(event.target.matches('[data-subject-select]'))custom(event.target);
+  if(event.target.form?.hasAttribute('data-tutor-profile')){
+   evidenceVisibility(event.target.form);
    updateEvidence(event.target.form);
   }
-  if(event.target.matches('[data-subject-select]'))custom(event.target);
-  if(event.target.form?.hasAttribute('data-tutor-profile'))evidenceVisibility(event.target.form);
   if(event.target.matches('[data-request-need]')){
    const preview=event.target.form?.querySelector('[data-request-preview]');
    if(preview){
@@ -88,21 +93,20 @@
   }
  });
  document.addEventListener('click',event=>{
-  const savedButton=event.target.closest('[data-remove-saved-evidence]');
+  const savedButton=event.target.closest('[data-remove-saved-evidence],[data-restore-saved-evidence]');
   if(savedButton){
+   if(savedButton.matches(':disabled'))return;
    const group=savedButton.closest('.profile-evidence-upload');
    const input=group.querySelector('input[type="hidden"]');
-   input.value=input.value?'':group.dataset.currentEvidence;
-   group.querySelector('[data-saved-evidence]').classList.toggle('is-pending-removal',!input.value);
-   savedButton.textContent=input.value?'×':'↶';
-   savedButton.setAttribute('aria-label',input.value?'Bỏ tệp đã lưu':'Hoàn tác bỏ tệp');savedButton.title=input.value?'Bỏ tệp đã lưu khi lưu hồ sơ':'Hoàn tác bỏ tệp';
-   updateEvidence(savedButton.form);
+   input.value=savedButton.hasAttribute('data-restore-saved-evidence')?group.dataset.currentEvidence:'';
+   input.dispatchEvent(new Event('input',{bubbles:true}));
    input.dispatchEvent(new Event('change',{bubbles:true}));
+   (group.querySelector(input.value?'[data-remove-saved-evidence]':'[data-restore-saved-evidence]')||group.querySelector('input[type="file"]')).focus();
    return;
   }
   const button=event.target.closest('[data-clear-all-evidence]');
   if(!button)return;
-  button.form.querySelectorAll('.profile-evidence-upload input[type="file"]').forEach(input=>{input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});
+  button.form.querySelectorAll('input[type="file"]').forEach(input=>{input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});
  });
  const allowed=new WeakSet();let pending;
  document.addEventListener('submit',event=>{

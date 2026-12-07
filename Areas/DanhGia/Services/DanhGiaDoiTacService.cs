@@ -12,7 +12,7 @@ public sealed partial class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienT
 {
     public async Task<Guid> NguoiNhanAsync(Guid id)
     {
-        var value = await db.Set<DanhGiaDoiTac>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id)
+        var value = await DanhGiaChoGiaSu(db).AsNoTracking().SingleOrDefaultAsync(x => x.Id == id)
             ?? throw new LoiNghiepVu("Không tìm thấy đánh giá.", 404);
         _ = await LayAsync(value.NguoiNhanId);
         return value.NguoiNhanId;
@@ -23,7 +23,7 @@ public sealed partial class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienT
         var me = await current.HienTaiAsync();
         await KiemTraDieuKienAsync(lop, me.Id);
         var value = await db.Set<DanhGiaDoiTac>().AsNoTracking().SingleOrDefaultAsync(x => x.LopHocId == lopId && x.NguoiGuiId == me.Id);
-        Rules.Check(value == null, "Bạn đã gửi đánh giá cho lớp này. Mỗi bên chỉ được đánh giá một lần.", 409);
+        Rules.Check(value == null, "Bạn đã gửi đánh giá cho lớp này. Hãy mở Đánh giá của tôi nếu muốn chỉnh sửa.", 409);
         return new DanhGiaDoiTacViewModel
         {
             MaLop = lopId,
@@ -42,9 +42,9 @@ public sealed partial class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienT
         var lop = await GiaoDichNghiepVu.KhoaLopAsync(db, input.MaLop);
         await GiaoDichNghiepVu.KiemTraTaiKhoanAsync(db, me.Id);
         await KiemTraDieuKienAsync(lop, me.Id);
-        var recipient = me.Id == lop.GiaSuId ? lop.BenHocId : lop.GiaSuId;
+        var recipient = lop.GiaSuId;
         Rules.Check(!await db.Set<DanhGiaDoiTac>().AnyAsync(x => x.LopHocId == lop.Id && x.NguoiGuiId == me.Id),
-            "Bạn đã gửi đánh giá cho lớp này. Mỗi bên chỉ được đánh giá một lần.", 409);
+            "Bạn đã gửi đánh giá cho lớp này. Hãy mở Đánh giá của tôi nếu muốn chỉnh sửa.", 409);
         var review = new DanhGiaDoiTac
         {
             LopHocId = lop.Id,
@@ -65,10 +65,17 @@ public sealed partial class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienT
     {
         Rules.ValidateInput(input);
         var me = await current.HienTaiAsync();
+        Rules.Check(me.LoaiNguoi == "GiaSu", "Chỉ gia sư nhận đánh giá được phản hồi.", 403);
+        var classroomId = await db.Set<DanhGiaDoiTac>().AsNoTracking().Where(x => x.Id == input.DanhGiaId)
+            .Select(x => (Guid?)x.LopHocId).SingleOrDefaultAsync()
+            ?? throw new LoiNghiepVu("Không tìm thấy đánh giá.", 404);
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var classroom = await GiaoDichNghiepVu.KhoaLopAsync(db, classroomId);
         var review = await db.Set<DanhGiaDoiTac>().FromSqlInterpolated($"SELECT * FROM dbo.DanhGiaDoiTac WITH (UPDLOCK,HOLDLOCK) WHERE Id={input.DanhGiaId}").SingleOrDefaultAsync()
             ?? throw new LoiNghiepVu("Không tìm thấy đánh giá.", 404);
-        Rules.Check(review.NguoiNhanId == me.Id, "Chỉ người nhận đánh giá được phản hồi.", 403);
+        Rules.Check(review.LopHocId == classroom.Id && review.NguoiNhanId == me.Id
+            && review.NguoiNhanId == classroom.GiaSuId && review.NguoiGuiId == classroom.BenHocId,
+            "Chỉ gia sư nhận đánh giá được phản hồi.", 403);
         await GiaoDichNghiepVu.KiemTraTaiKhoanAsync(db, me.Id);
         Rules.Concurrency(db, review, input.RowVersion);
         var now = await GiaoDichNghiepVu.GioMayChuAsync(db);
@@ -83,7 +90,10 @@ public sealed partial class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienT
 
     public IQueryable<DanhGiaDoiTac> CongKhai() => CongKhai(db);
 
-    public static IQueryable<DanhGiaDoiTac> CongKhai(AppDbContext db) => db.Set<DanhGiaDoiTac>().AsNoTracking().Where(x =>
+    private static IQueryable<DanhGiaDoiTac> DanhGiaChoGiaSu(AppDbContext db) => db.Set<DanhGiaDoiTac>().Where(x =>
+        db.Set<LopHoc>().Any(lop => lop.Id == x.LopHocId && lop.BenHocId == x.NguoiGuiId && lop.GiaSuId == x.NguoiNhanId));
+
+    public static IQueryable<DanhGiaDoiTac> CongKhai(AppDbContext db) => DanhGiaChoGiaSu(db).AsNoTracking().Where(x =>
         !db.Set<BienPhapQuanTri>().Any(b => b.LoaiDoiTuong == "DanhGiaDoiTac" && b.DoiTuongId == x.Id && b.Loai == "AnNoiDung" && b.GoLuc == null)
         && db.Users.Any(u => u.Id == x.NguoiNhanId && u.TrangThai == "HoatDong"));
 
@@ -96,9 +106,7 @@ public sealed partial class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienT
                 .AnyAsync(profile => profile.GiaSuId == taiKhoan), "Không tìm thấy hồ sơ gia sư công khai.", 404);
         var person = await db.Set<NguoiThamGia>().SingleOrDefaultAsync(x => x.Id == taiKhoan)
             ?? throw new LoiNghiepVu("Không tìm thấy tài khoản.", 404);
-        var moderator = me?.LoaiNguoi == "QuanTri" && await db.UserClaims.AnyAsync(x => x.UserId == me.Id && x.ClaimType == "EduConnect.AdminPermission" && x.ClaimValue == "XuLyBaoCao");
-        Rules.Check(person.LoaiNguoi == "GiaSu" || me?.LoaiNguoi == "GiaSu" || me?.Id == taiKhoan || moderator,
-            "Đánh giá bên học dành cho gia sư và tài khoản liên quan.", 403);
+        Rules.Check(person.LoaiNguoi == "GiaSu", "Chỉ có đánh giá dành cho gia sư.", 404);
         var query = CongKhai().Where(x => x.NguoiNhanId == taiKhoan);
         var counts = await query.GroupBy(x => x.SoSao)
             .Select(group => new { Stars = group.Key, Total = group.Count() })
@@ -136,7 +144,7 @@ public sealed partial class DanhGiaDoiTacService(AppDbContext db, NguoiDungHienT
 
     private async Task KiemTraDieuKienAsync(LopHoc lop, Guid actor)
     {
-        Rules.Check(actor == lop.GiaSuId || actor == lop.BenHocId, "Chỉ hai bên đứng tên lớp được đánh giá người dùng.", 403);
+        Rules.Check(actor == lop.BenHocId, "Chỉ học sinh hoặc phụ huynh đứng tên lớp được đánh giá gia sư.", 403);
         Rules.Check(lop.TrangThai == "DaKetThuc", "Lớp cần kết thúc trước khi đánh giá công khai.", 409);
         Rules.Check(await db.Set<BuoiHoc>().AnyAsync(b => b.TrangThai == "DaHoc" && b.GhiNhanLuc != null && db.Set<LichHoc>().Any(l => l.Id == b.LichHocId && l.LopHocId == lop.Id)),
             "Lớp cần ít nhất một buổi học thực tế đã ghi nhận.", 409);

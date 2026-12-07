@@ -96,7 +96,11 @@ public sealed partial class KetNoiService(AppDbContext db, NguoiDungHienTaiServi
         }
         await db.SaveChangesAsync();
         if (action == "ChapNhan" && !await db.Set<CuocHoiThoai>().AnyAsync(c => c.LienHeId == id && c.LoaiHoiThoai == "TruocKetNoi"))
-            db.Add(new CuocHoiThoai { Id = Guid.NewGuid(), LoaiHoiThoai = "TruocKetNoi", GiaSuId = r.GiaSuId, BenHocId = r.BenHocId, LienHeId = id, TaoLuc = DateTimeOffset.UtcNow });
+        {
+            var room = new CuocHoiThoai { Id = Guid.NewGuid(), LoaiHoiThoai = "TruocKetNoi", GiaSuId = r.GiaSuId, BenHocId = r.BenHocId, LienHeId = id, TaoLuc = DateTimeOffset.UtcNow };
+            db.Add(room);
+            db.Add(new TinNhan { Id = Guid.NewGuid(), CuocHoiThoaiId = room.Id, NguoiGuiId = r.NguoiGuiId, NoiDung = r.LoiNhan, GuiLuc = r.GuiLuc, MaThaoTac = r.Id });
+        }
         notices.Tao(u.Id == r.GiaSuId ? r.BenHocId : r.GiaSuId, "KetNoi", id, u.HoTen + ": " + Rules.Label(action) + " liên hệ.");
         await db.SaveChangesAsync();
         await tx.CommitAsync();
@@ -117,7 +121,6 @@ public sealed partial class KetNoiService(AppDbContext db, NguoiDungHienTaiServi
     public async Task<Guid> GuiYeuCauAsync(GuiYeuCauInput m, CancellationToken huy = default)
     {
         Rules.ValidateInput(m);
-        Rules.Check(m.NhuCauId.HasValue, "Chọn nhu cầu học của bạn để gửi cho gia sư.", field: nameof(m.NhuCauId));
         var c = await AcceptedAsync(m.LienHeId, false);
         var u = await current.HienTaiAsync(huy);
         await using var tx = await db.Database.BeginTransactionAsync(huy);

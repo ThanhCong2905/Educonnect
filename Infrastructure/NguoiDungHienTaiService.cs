@@ -38,6 +38,9 @@ public sealed class NguoiDungHienTaiService(AppDbContext db, IHttpContextAccesso
     public Task<List<NguoiThamGia>> DanhSachAsync()
         => db.Set<NguoiThamGia>().AsNoTracking().OrderBy(x => x.LoaiNguoi).ThenBy(x => x.HoTen).ToListAsync();
 
+    public Task<List<NguoiThamGia>> DanhSachAsync(IReadOnlyList<Guid> ids)
+        => db.Set<NguoiThamGia>().AsNoTracking().Where(x => ids.Contains(x.Id)).OrderBy(x => x.HoTen).ToListAsync();
+
     [Obsolete("Sử dụng đăng nhập Identity để thiết lập người dùng.")]
     public Task ChonAsync(Guid id)
         => Task.FromException(new LoiNghiepVu("Vui lòng đăng nhập bằng tài khoản của bạn.", 403));

@@ -8,10 +8,12 @@ namespace EduConnect.Mvc.Areas.HocTap.Controllers;
 [Area("HocTap")]
 public sealed class LopHocController(LopHocService service, BaiTapService tasks, TinNhanService chat, TienDoService progress) : BaseController
 {
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string muc = "DangHoatDong", int trang = 1)
     {
         ViewBag.Invitations = await service.LoiMoiAsync();
-        return View(await service.LayAsync());
+        var page = await service.TrangAsync(muc, trang);
+        ViewBag.Filter = page.Filter;
+        return View(page.Items);
     }
 
     [HttpGet]

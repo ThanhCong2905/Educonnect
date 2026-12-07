@@ -8,7 +8,7 @@ public sealed class GuiLienHeInput
     {
         get; set;
     }
-    [Required, StringLength(256)] public string LoiNhan { get; set; } = "";
+    [Required(ErrorMessage = "Nhập lời nhắn để người nhận biết bạn muốn trao đổi điều gì."), StringLength(256, ErrorMessage = "Lời nhắn tối đa 256 ký tự.")] public string LoiNhan { get; set; } = "";
 }
 public class GuiYeuCauInput
 {
@@ -20,7 +20,7 @@ public class GuiYeuCauInput
     {
         get; set;
     }
-    [Required, StringLength(256)] public string LoiNhan { get; set; } = "";
+    [Required(ErrorMessage = "Nhập lời nhắn để người nhận biết bạn muốn trao đổi điều gì."), StringLength(256, ErrorMessage = "Lời nhắn tối đa 256 ký tự.")] public string LoiNhan { get; set; } = "";
 }
 public sealed class GuiYeuCauViewModel : GuiYeuCauInput
 {
@@ -80,7 +80,7 @@ public sealed class DeXuatLopViewModel
         get; set;
     }
     [Required, StringLength(256)] public string TenLop { get; set; } = "";
-    [Range(1, int.MaxValue)] public int MonHocId { get; set; } = 1;
+    [Range(1, int.MaxValue, ErrorMessage = "Chọn môn học trong danh sách.")] public int MonHocId { get; set; } = 1;
     [Required, StringLength(2000)] public string MucTieu { get; set; } = "";
     [Range(1, 7)] public int SoBuoiTuan { get; set; } = 1;
     [Range(1, 480)] public int ThoiLuongPhut { get; set; } = 90;

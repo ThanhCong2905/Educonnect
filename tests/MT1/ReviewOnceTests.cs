@@ -26,9 +26,9 @@ public sealed class ReviewOnceTests
         MaLop = classroom, SoSao = stars, NhanXet = "Hai bên phối hợp tốt trong quá trình học.", XacNhanRiengTu = true
     };
 
-    private static async Task<(Guid Classroom, Guid Tutor, Guid Learner)> Seed(AppDbContext db, bool ended = true, bool taught = true)
+    private static async Task<(Guid Classroom, Guid Tutor, Guid Learner)> Seed(AppDbContext db, bool ended = true, bool taught = true, string learnerRole = "HocSinh")
     {
-        var people = await ProposalRegressionTests.Seed(db);
+        var people = await ProposalRegressionTests.Seed(db, learnerRole);
         var request = await ProposalRegressionTests.Service(db, people.Tutor).GuiDeXuatAsync(new DeXuatLopViewModel
         {
             LienHeId = people.Contact, TenNguoiHoc = "Học sinh kiểm thử", TenLop = "Kiểm thử đánh giá", MucTieu = "Ôn tập", HocPhi = 0,
@@ -104,23 +104,26 @@ public sealed class ReviewOnceTests
         Assert.False(string.IsNullOrWhiteSpace(mine.NguCanh[review.Id].MonHoc));
         Assert.NotNull(mine.NguCanh[review.Id].ChinhSuaLuc);
         Assert.Contains("Cảm ơn", mine.DanhGia.Items[0].PhanHoi);
-        Assert.Empty((await Service(db, seed.Tutor).DaGuiAsync()).DanhGia.Items);
+        Assert.Equal(403, (await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, seed.Tutor).DaGuiAsync())).Status);
         Assert.Equal(1, await db.Set<DanhGiaDoiTac>().CountAsync(x => x.LopHocId == seed.Classroom));
     }
 
-    [Fact]
-    public async Task Each_side_rates_once_and_second_submission_keeps_original()
+    [Theory]
+    [InlineData("HocSinh")]
+    [InlineData("PhuHuynh")]
+    public async Task Only_the_learner_rates_once_and_second_submission_keeps_original(string learnerRole)
     {
         await using var db = ProposalRegressionTests.Open();
-        var seed = await Seed(db);
+        var seed = await Seed(db, learnerRole: learnerRole);
         Assert.Equal(seed.Tutor, await Service(db, seed.Learner).GuiAsync(Input(seed.Classroom, 5)));
-        Assert.Equal(seed.Learner, await Service(db, seed.Tutor).GuiAsync(Input(seed.Classroom, 3)));
+        Assert.Equal(403, (await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, seed.Tutor).GuiAsync(Input(seed.Classroom, 3)))).Status);
+        Assert.Equal(403, (await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, seed.Tutor).LayDeDanhGiaAsync(seed.Classroom))).Status);
         var before = await db.Set<DanhGiaDoiTac>().AsNoTracking().SingleAsync(x => x.LopHocId == seed.Classroom && x.NguoiGuiId == seed.Learner);
         var noticeCount = await db.Set<ThongBao>().CountAsync(x => x.DoiTuongId == before.Id);
         var error = await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, seed.Learner).GuiAsync(Input(seed.Classroom, 1)));
         Assert.Equal(409, error.Status);
         db.ChangeTracker.Clear();
-        Assert.Equal(2, await db.Set<DanhGiaDoiTac>().CountAsync(x => x.LopHocId == seed.Classroom));
+        Assert.Equal(1, await db.Set<DanhGiaDoiTac>().CountAsync(x => x.LopHocId == seed.Classroom));
         Assert.Equal(5, (await db.Set<DanhGiaDoiTac>().SingleAsync(x => x.Id == before.Id)).SoSao);
         Assert.Equal(noticeCount, await db.Set<ThongBao>().CountAsync(x => x.DoiTuongId == before.Id));
         Assert.Equal(409, (await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, seed.Learner).LayDeDanhGiaAsync(seed.Classroom))).Status);
@@ -133,7 +136,7 @@ public sealed class ReviewOnceTests
     {
         await using var db = ProposalRegressionTests.Open();
         var seed = await Seed(db, ended, taught);
-        Assert.Equal(409, (await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, seed.Tutor).GuiAsync(Input(seed.Classroom)))).Status);
+        Assert.Equal(409, (await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, seed.Learner).GuiAsync(Input(seed.Classroom)))).Status);
         Assert.False(await db.Set<DanhGiaDoiTac>().AnyAsync(x => x.LopHocId == seed.Classroom));
     }
 
@@ -144,6 +147,90 @@ public sealed class ReviewOnceTests
         var seed = await Seed(db);
         var other = await ProposalRegressionTests.Seed(db);
         Assert.Equal(403, (await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, other.Learner).GuiAsync(Input(seed.Classroom)))).Status);
+    }
+
+    [Fact]
+    public async Task Legacy_tutor_reviews_stay_out_of_public_results_and_cannot_be_edited_or_answered()
+    {
+        await using var db = ProposalRegressionTests.Open();
+        var seed = await Seed(db);
+        var legacy = new DanhGiaDoiTac
+        {
+            LopHocId = seed.Classroom, NguoiGuiId = seed.Tutor, NguoiNhanId = seed.Learner,
+            SoSao = 3, NhanXet = "Nhận xét được lưu trước khi đổi luồng đánh giá.", GuiLuc = DateTimeOffset.UtcNow
+        };
+        db.Add(legacy);
+        await db.SaveChangesAsync();
+        var original = Convert.ToBase64String(legacy.RowVersion);
+        var tutor = Service(db, seed.Tutor);
+        Assert.False(await tutor.CongKhai().AnyAsync(x => x.Id == legacy.Id));
+        Assert.Equal(404, (await Assert.ThrowsAsync<LoiNghiepVu>(() => tutor.NguoiNhanAsync(legacy.Id))).Status);
+        Assert.Equal(404, (await Assert.ThrowsAsync<LoiNghiepVu>(() => tutor.LayAsync(seed.Learner))).Status);
+        Assert.Equal(404, (await Assert.ThrowsAsync<LoiNghiepVu>(() => tutor.LayDeSuaAsync(legacy.Id))).Status);
+        var edit = Input(seed.Classroom, 5);
+        edit.Id = legacy.Id; edit.RowVersion = original;
+        Assert.Equal(403, (await Assert.ThrowsAsync<LoiNghiepVu>(() => tutor.CapNhatAsync(edit))).Status);
+        Assert.Equal(403, (await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, seed.Learner).PhanHoiAsync(new()
+        {
+            DanhGiaId = legacy.Id, RowVersion = original, NoiDung = "Phản hồi không được phép."
+        }))).Status);
+        db.ChangeTracker.Clear();
+        var saved = await db.Set<DanhGiaDoiTac>().SingleAsync(x => x.Id == legacy.Id);
+        Assert.Equal(3, saved.SoSao);
+        Assert.Null(saved.PhanHoi);
+        Assert.False(await db.Set<LichSuDanhGiaDoiTac>().AnyAsync(x => x.DanhGiaId == legacy.Id));
+    }
+
+    [Fact]
+    public async Task Only_the_rated_tutor_can_reply()
+    {
+        await using var db = ProposalRegressionTests.Open();
+        var seed = await Seed(db);
+        var outsider = await ProposalRegressionTests.Seed(db);
+        await Service(db, seed.Learner).GuiAsync(Input(seed.Classroom));
+        var review = await db.Set<DanhGiaDoiTac>().AsNoTracking().SingleAsync(x => x.LopHocId == seed.Classroom);
+        var input = new PhanHoiDoiTacViewModel
+        {
+            DanhGiaId = review.Id, RowVersion = Convert.ToBase64String(review.RowVersion), NoiDung = "Cảm ơn bạn đã góp ý."
+        };
+        foreach (var user in new[] { seed.Learner, outsider.Tutor, outsider.Learner })
+            Assert.Equal(403, (await Assert.ThrowsAsync<LoiNghiepVu>(() => Service(db, user).PhanHoiAsync(input))).Status);
+        Assert.Equal(seed.Tutor, await Service(db, seed.Tutor).PhanHoiAsync(input));
+        db.ChangeTracker.Clear();
+        Assert.Equal(input.NoiDung, (await db.Set<DanhGiaDoiTac>().SingleAsync(x => x.Id == review.Id)).PhanHoi);
+        Assert.Single(await db.Set<LichSuDanhGiaDoiTac>().Where(x => x.DanhGiaId == review.Id).ToListAsync());
+    }
+
+    [Fact]
+    public async Task Learning_requests_have_no_poster_ratings_or_star_filters()
+    {
+        await using var db = ProposalRegressionTests.Open();
+        var seed = await Seed(db);
+        var other = await ProposalRegressionTests.Seed(db);
+        var tag = Guid.NewGuid().ToString("N");
+        var needs = new[] { seed.Learner, other.Learner }.Select(owner => new NhuCauHoc
+        {
+            Id = Guid.NewGuid(), ChuSoHuuId = owner, MonHocId = 1, LoaiNhuCau = "TimGiaSu", TrangThai = "DangMo",
+            HinhThucHoc = "TrucTuyen", MucTieu = tag, TaoLuc = DateTimeOffset.UtcNow
+        }).ToArray();
+        db.AddRange(needs);
+        db.Add(new DanhGiaDoiTac
+        {
+            LopHocId = seed.Classroom, NguoiGuiId = seed.Tutor, NguoiNhanId = seed.Learner,
+            SoSao = 5, NhanXet = "Đánh giá bên học theo luồng trước đây.", GuiLuc = DateTimeOffset.UtcNow
+        });
+        await db.SaveChangesAsync();
+        var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, seed.Tutor.ToString())], "Test")) };
+        var current = new NguoiDungHienTaiService(db, new HttpContextAccessor { HttpContext = http });
+        var search = new EduConnect.Mvc.Areas.TimKiem.Services.TimKiemService(db, current);
+        var found = (await search.TimKiemAsync(new() { TuKhoa = tag }, seed.Tutor, default)).DuLieu;
+        Assert.Equal(2, found.Total);
+        Assert.All(found.Items, item => { Assert.Null(item.DiemDanhGia); Assert.Equal(0, item.SoDanhGia); });
+        var comparison = (await search.SoSanhAsync(needs.Select(x => x.Id).ToList(), seed.Tutor, default)).DuLieu;
+        Assert.All(comparison.Items, item => { Assert.Null(item.DiemDanhGia); Assert.Equal(0, item.SoDanhGia); });
+        Assert.Equal(400, (await search.TimKiemAsync(new() { SoSaoToiThieu = 4 }, seed.Tutor, default)).MaTrangThai);
+        Assert.Equal(400, (await search.TimKiemAsync(new() { SapXep = "DanhGia" }, seed.Tutor, default)).MaTrangThai);
     }
 
     [Theory]
@@ -179,7 +266,38 @@ public sealed class ReviewOnceTests
     }
 
     [Fact]
-    public async Task Agreed_ending_invites_both_principals_to_rate()
+    public async Task Concurrent_author_edit_and_tutor_reply_do_not_overwrite_each_other()
+    {
+        await using var setup = ProposalRegressionTests.Open();
+        var seed = await Seed(setup);
+        await Service(setup, seed.Learner).GuiAsync(Input(seed.Classroom));
+        var review = await setup.Set<DanhGiaDoiTac>().AsNoTracking().SingleAsync(x => x.LopHocId == seed.Classroom);
+        var edit = Input(seed.Classroom, 5);
+        edit.Id = review.Id; edit.RowVersion = Convert.ToBase64String(review.RowVersion);
+        async Task<bool> Save(bool reply)
+        {
+            await using var db = ProposalRegressionTests.Open();
+            try
+            {
+                if (reply)
+                    await Service(db, seed.Tutor).PhanHoiAsync(new()
+                    {
+                        DanhGiaId = review.Id, RowVersion = edit.RowVersion, NoiDung = "Cảm ơn bạn đã chia sẻ nhận xét."
+                    });
+                else
+                    await Service(db, seed.Learner).CapNhatAsync(edit);
+                return true;
+            }
+            catch (Exception error) when (Rules.ErrorStatus(error) == 409) { return false; }
+        }
+        var results = await Task.WhenAll(Save(false), Save(true));
+        Assert.Single(results, succeeded => succeeded);
+        Assert.Single(await setup.Set<LichSuDanhGiaDoiTac>().Where(x => x.DanhGiaId == review.Id).ToListAsync());
+        Assert.Equal(2, await setup.Set<ThongBao>().CountAsync(x => x.DoiTuongId == review.Id));
+    }
+
+    [Fact]
+    public async Task Agreed_ending_invites_only_the_learner_to_rate()
     {
         await using var db = ProposalRegressionTests.Open();
         var seed = await Seed(db, ended: false);
@@ -189,13 +307,11 @@ public sealed class ReviewOnceTests
         (await ProposalRegressionTests.Service(db, seed.Learner).PhanHoiHuyAsync(request, true, stored.RowVersion, seed.Learner, default)).BaoLoiNeuThatBai();
         var recipients = await db.Set<ThongBao>().Where(x => x.DoiTuongId == seed.Classroom && x.NoiDungTomTat.Contains("gửi đánh giá"))
             .Select(x => x.NguoiNhanId).ToListAsync();
-        Assert.Equal(2, recipients.Count);
-        Assert.Contains(seed.Tutor, recipients);
-        Assert.Contains(seed.Learner, recipients);
+        Assert.Equal(seed.Learner, Assert.Single(recipients));
     }
 
     [Fact]
-    public async Task Expired_ending_invites_each_side_once()
+    public async Task Expired_ending_invites_the_learner_once()
     {
         await using var db = ProposalRegressionTests.Open();
         var seed = await Seed(db, ended: false);
@@ -215,7 +331,8 @@ public sealed class ReviewOnceTests
             await (Task)method.Invoke(worker, [DateTimeOffset.UtcNow, CancellationToken.None])!;
         db.ChangeTracker.Clear();
         Assert.Equal("DaKetThuc", (await db.Set<LopHoc>().SingleAsync(x => x.Id == seed.Classroom)).TrangThai);
-        Assert.Equal(2, await db.Set<ThongBao>().CountAsync(x => x.DoiTuongId == seed.Classroom && x.NoiDungTomTat.Contains("gửi đánh giá")));
+        var invitation = await db.Set<ThongBao>().SingleAsync(x => x.DoiTuongId == seed.Classroom && x.NoiDungTomTat.Contains("gửi đánh giá"));
+        Assert.Equal(seed.Learner, invitation.NguoiNhanId);
     }
 
 }

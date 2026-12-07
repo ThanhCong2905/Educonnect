@@ -33,7 +33,8 @@ public sealed partial class DanhGiaDoiTacService
     {
         Rules.Check(trang is >= 1 and <= 100000, "Trang không hợp lệ.");
         var me = await current.HienTaiAsync();
-        var query = db.Set<DanhGiaDoiTac>().AsNoTracking().Where(x => x.NguoiGuiId == me.Id);
+        Rules.Check(me.LoaiNguoi is "HocSinh" or "PhuHuynh", "Chỉ bên học có danh sách đánh giá đã gửi.", 403);
+        var query = DanhGiaChoGiaSu(db).AsNoTracking().Where(x => x.NguoiGuiId == me.Id);
         var items = await query.OrderByDescending(x => x.GuiLuc).ThenBy(x => x.Id).Skip((trang - 1) * 10).Take(10).ToListAsync();
         return new DanhGiaCongKhaiPage
         {
@@ -48,8 +49,10 @@ public sealed partial class DanhGiaDoiTacService
     public async Task<DanhGiaDoiTacViewModel> LayDeSuaAsync(Guid id)
     {
         var me = await current.HienTaiAsync();
-        var review = await db.Set<DanhGiaDoiTac>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.NguoiGuiId == me.Id)
+        var review = await DanhGiaChoGiaSu(db).AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.NguoiGuiId == me.Id)
             ?? throw new LoiNghiepVu("Không tìm thấy đánh giá của bạn.", 404);
+        var classroom = await rights.KiemTraQuyenXemAsync(review.LopHocId);
+        await KiemTraDieuKienAsync(classroom, me.Id);
         return new()
         {
             Id = review.Id,
@@ -70,7 +73,8 @@ public sealed partial class DanhGiaDoiTacService
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var classroom = await GiaoDichNghiepVu.KhoaLopAsync(db, input.MaLop);
         await GiaoDichNghiepVu.KiemTraTaiKhoanAsync(db, me.Id);
-        var review = await db.Set<DanhGiaDoiTac>().SingleOrDefaultAsync(x => x.Id == input.Id && x.NguoiGuiId == me.Id && x.LopHocId == classroom.Id)
+        await KiemTraDieuKienAsync(classroom, me.Id);
+        var review = await DanhGiaChoGiaSu(db).SingleOrDefaultAsync(x => x.Id == input.Id && x.NguoiGuiId == me.Id && x.LopHocId == classroom.Id)
             ?? throw new LoiNghiepVu("Không tìm thấy đánh giá của bạn.", 404);
         Rules.Check(review.RowVersion.SequenceEqual(Rules.Version(input.RowVersion)), "Đánh giá đã thay đổi. Hãy tải lại trước khi lưu.", 409);
         Rules.Concurrency(db, review, input.RowVersion);

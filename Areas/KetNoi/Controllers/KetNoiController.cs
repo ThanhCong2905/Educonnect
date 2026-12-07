@@ -9,25 +9,36 @@ namespace EduConnect.Mvc.Areas.KetNoi.Controllers;
 [Area("KetNoi")]
 public sealed class KetNoiController(KetNoiService service, NhuCauService needs) : BaseController
 {
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string muc = "DangCho", int trang = 1)
     {
-        var (cs, rs) = await service.LayAsync();
-        ViewBag.Contacts = cs;
-        ViewBag.Requests = rs;
+        var page = await service.TrangYeuCauAsync(muc, trang);
+        ViewBag.Requests = page.Items;
+        ViewBag.Filter = page.Filter;
+        ViewBag.Contacts = await service.LienHeTheoYeuCauAsync(page.Items.Select(x => x.LienHeId).Distinct().ToList());
+        ViewBag.ConnectedClasses = await service.LopTheoLienHeAsync();
+        return View();
+    }
+    public async Task<IActionResult> LienHe(string muc = "DangCho", int trang = 1)
+    {
+        var page = await service.TrangLienHeAsync(muc, trang);
+        ViewBag.Chats = await service.HoiThoaiLienHeAsync();
+        ViewBag.Subjects = await needs.MonTenAsync();
+        ViewBag.Contacts = page.Items;
+        ViewBag.Filter = page.Filter;
+        ViewBag.Requests = await service.YeuCauTheoLienHeAsync(page.Items.Select(x => x.Id).ToList());
         ViewBag.ConnectedClasses = await service.LopTheoLienHeAsync();
         ViewBag.Needs = await needs.LayAsync();
         return View();
     }
-    public async Task<IActionResult> LienHe()
+    public async Task<IActionResult> MoLienHe(Guid id)
     {
-        var (cs, rs) = await service.LayAsync();
-        ViewBag.Chats = await service.HoiThoaiLienHeAsync();
-        ViewBag.Subjects = await needs.MonTenAsync();
-        ViewBag.Contacts = cs;
-        ViewBag.Requests = rs;
-        ViewBag.ConnectedClasses = await service.LopTheoLienHeAsync();
-        ViewBag.Needs = await needs.LayAsync();
-        return View();
+        ValidateInput();
+        var position = await service.ViTriLienHeAsync(id);
+        return Redirect(Url.Action(nameof(LienHe), new
+        {
+            muc = position.Muc,
+            trang = position.Trang
+        }) + "#" + id);
     }
     [HttpPost]
     public async Task<IActionResult> GuiLienHe(GuiLienHeInput m)
@@ -40,8 +51,18 @@ public sealed class KetNoiController(KetNoiService service, NhuCauService needs)
     [HttpPost]
     public async Task<IActionResult> PhanHoiLienHe(Guid id, string action, string rowVersion)
     {
+        ValidateInput();
         await service.PhanHoiLienHeAsync(id, action, rowVersion);
-        Success();
+        if (action == "ChapNhan" && await service.HoiThoaiAsync(id) is Guid room)
+        {
+            Success("Đã chấp nhận liên hệ. Bạn có thể tiếp tục trao đổi tại đây.");
+            return RedirectToAction("Index", "TinNhan", new
+            {
+                area = "HocTap",
+                id = room
+            });
+        }
+        Success(action == "DaRut" ? "Đã rút lời mời liên hệ." : "Đã từ chối lời mời liên hệ.");
         return RedirectToAction(nameof(LienHe));
     }
     [HttpPost]

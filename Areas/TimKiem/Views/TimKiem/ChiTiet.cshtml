@@ -6,9 +6,6 @@
     var related = (ViewBag.Related as List<UngVienViewModel> ?? []).Where(item => item.Id != Model.Id).ToList();
     var authenticated = User.Identity?.IsAuthenticated == true;
     var priceReferences = ViewBag.PriceReferences as List<HocPhiThamChieuViewModel> ?? [];
-    var canSeeReviews = tutor || User.IsInRole("GiaSu") ||
-        User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == Model.ChuSoHuuId.ToString() ||
-        User.HasClaim("EduConnect.AdminPermission", "XuLyBaoCao");
 }
 @if (preview)
 {
@@ -124,10 +121,10 @@
                 }
             </article>
         }
-        @if (!preview && canSeeReviews)
+        @if (!preview && tutor)
         {
             <section class="card detail-section profile-reviews" id="profile-reviews" aria-label="Đánh giá">
-                <h2>@(tutor ? "Đánh giá" : "Đánh giá người đăng")</h2>
+                <h2>Đánh giá</h2>
                 <partial name="_DanhGiaTomTat" model="Model.ChuSoHuuId" />
             </section>
         }

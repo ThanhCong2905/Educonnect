@@ -1,4 +1,8 @@
 window.EduConnect=window.EduConnect||{};
+window.EduConnect.errorMessage=(error,fallback='Không tải được nội dung. Kiểm tra kết nối rồi thử lại.')=>{
+ const text=error?.message||'';
+ return error instanceof TypeError||/^(Failed to fetch|NetworkError|Load failed|Unexpected|SyntaxError|TypeError|Request failed|HTTP |The |This |Please |An error)/i.test(text)?fallback:text||fallback;
+};
 window.EduConnect.motionBehavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 window.EduConnect.formUrl=(form,submitter)=>new URL(submitter?.getAttribute('formaction')||form.getAttribute('action')||location.href,document.baseURI);
 window.EduConnect.fileSize=bytes=>bytes<1000?bytes+' B':bytes<1000000?(bytes/1000).toFixed(1)+' KB':(bytes/1000000).toFixed(2)+' MB';
@@ -16,12 +20,18 @@ window.EduConnect.initFilePickers=(root=document)=>{
    clearAll=document.createElement('button');clearAll.type='button';clearAll.className='btn btn-outline-primary btn-sm mb-3';clearAll.dataset.clearAllFiles='';clearAll.textContent='Bỏ chọn tất cả';list.after(clearAll);
    clearAll.addEventListener('click',()=>{picker.form.querySelectorAll('input[type="file"]').forEach(input=>{input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});});
   }
+  let previewUrls=[];
   function render(){
+   previewUrls.forEach(url=>URL.revokeObjectURL(url));previewUrls=[];
    list.replaceChildren();
    if(clearAll)clearAll.hidden=![...picker.form.querySelectorAll('input[type="file"]')].some(input=>input.files.length>0);
    [...picker.files].forEach((file,index)=>{
     const row=document.createElement('li');row.className='upload-selected-file';
-    const info=document.createElement('span');info.textContent=file.name+' · '+window.EduConnect.fileSize(file.size);
+    const previewable=['image/jpeg','image/png','application/pdf'].includes(file.type);
+    const info=document.createElement(previewable?'a':'span');info.textContent=file.name+' · '+window.EduConnect.fileSize(file.size);
+    if(previewable){const url=URL.createObjectURL(file);previewUrls.push(url);info.href=url;info.dataset.filePreview=file.type;info.dataset.fileName=file.name;info.title='Xem trước '+file.name;
+     if(file.type.startsWith('image/')){const image=document.createElement('img');image.className='evidence-thumbnail';image.alt='';image.src=url;info.prepend(image);}}
+
     const remove=document.createElement('button');remove.type='button';remove.className='btn quiet upload-remove';remove.textContent='×';remove.setAttribute('aria-label','Bỏ tệp '+file.name);
     remove.addEventListener('click',()=>{
      const transfer=new DataTransfer();

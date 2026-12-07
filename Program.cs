@@ -14,7 +14,25 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
 using System.Threading.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddControllersWithViews(o => { o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()); o.Filters.Add<UiResponseFilter>(); o.Filters.Add<NhatKyQuanTriFilter>(); o.ModelMetadataDetailsProviders.Add(new VietnameseValidationMetadataProvider()); o.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor((value, field) => $"{field} chưa đúng định dạng."); o.ModelBindingMessageProvider.SetValueMustBeANumberAccessor(field => $"{field} phải là một số."); });
+builder.Services.AddControllersWithViews(o =>
+{
+    o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    o.Filters.Add<UiResponseFilter>();
+    o.Filters.Add<NhatKyQuanTriFilter>();
+    o.ModelMetadataDetailsProviders.Add(new VietnameseValidationMetadataProvider());
+    var messages = o.ModelBindingMessageProvider;
+    messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"{VietnameseValidationMetadataProvider.TenTruong(field)} chưa đúng định dạng.");
+    messages.SetValueMustBeANumberAccessor(field => $"{VietnameseValidationMetadataProvider.TenTruong(field)} phải là một số.");
+    messages.SetMissingBindRequiredValueAccessor(field => $"{VietnameseValidationMetadataProvider.TenTruong(field)} không được để trống.");
+    messages.SetMissingKeyOrValueAccessor(() => "Thông tin gửi lên còn thiếu. Kiểm tra các trường bắt buộc.");
+    messages.SetMissingRequestBodyRequiredValueAccessor(() => "Chưa có dữ liệu gửi lên. Kiểm tra biểu mẫu rồi thử lại.");
+    messages.SetValueMustNotBeNullAccessor(value => "Trường này không được để trống.");
+    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => "Giá trị nhập chưa đúng định dạng.");
+    messages.SetUnknownValueIsInvalidAccessor(field => $"{VietnameseValidationMetadataProvider.TenTruong(field)} chưa hợp lệ.");
+    messages.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Thông tin gửi lên chưa hợp lệ.");
+    messages.SetValueIsInvalidAccessor(value => "Giá trị nhập chưa hợp lệ.");
+    messages.SetNonPropertyValueMustBeANumberAccessor(() => "Giá trị nhập phải là một số.");
+});
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(o => { o.Cookie.Name = "EduConnect.Workspace"; o.Cookie.HttpOnly = true; o.Cookie.IsEssential = true; o.IdleTimeout = PhienCapNhat.ThoiHan; });
 builder.Services.AddHttpContextAccessor();

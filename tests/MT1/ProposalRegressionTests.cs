@@ -69,10 +69,10 @@ public sealed class ProposalRegressionTests
         return new(db, current, new ThongBaoService(db, current));
     }
 
-    internal static async Task<(Guid Tutor, Guid Learner, Guid Contact)> Seed(AppDbContext db)
+    internal static async Task<(Guid Tutor, Guid Learner, Guid Contact)> Seed(AppDbContext db, string learnerRole = "HocSinh")
     {
         var tutor = Guid.NewGuid(); var learner = Guid.NewGuid(); var contact = Guid.NewGuid();
-        foreach (var pair in new[] { (tutor, "GiaSu"), (learner, "HocSinh") })
+        foreach (var pair in new[] { (tutor, "GiaSu"), (learner, learnerRole) })
         {
             var email = pair.Item1.ToString("N") + "@example.test";
             db.Users.Add(new TaiKhoan { Id = pair.Item1, HoTen = "Kiểm thử " + pair.Item2, UserName = email, NormalizedUserName = email.ToUpperInvariant(), Email = email, NormalizedEmail = email.ToUpperInvariant(), SecurityStamp = Guid.NewGuid().ToString() });
@@ -80,7 +80,9 @@ public sealed class ProposalRegressionTests
             db.UserRoles.Add(new() { UserId = pair.Item1, RoleId = role.Id });
         }
         await db.SaveChangesAsync();
-        db.Add(new GiaSu { TaiKhoanId = tutor }); db.Add(new HocSinh { TaiKhoanId = learner });
+        db.Add(new GiaSu { TaiKhoanId = tutor });
+        if (learnerRole == "PhuHuynh") db.Add(new PhuHuynh { TaiKhoanId = learner });
+        else db.Add(new HocSinh { TaiKhoanId = learner });
         var profile = new HoSoGiaSu { Id = Guid.NewGuid(), GiaSuId = tutor, TrinhDo = "Đại học", KinhNghiem = "Chưa có", MoTa = new string('a', 100), KhuVuc = "Hà Nội", DayTrucTuyen = true, DangHienThi = true, TrangThaiDuyet = "DaDuyet" };
         db.Add(profile); await db.SaveChangesAsync();
         MonDayFixture.Add(db, new HoSoGiaSuMonDay { HoSoGiaSuId = profile.Id, MonHocId = 1, PhamViDay = "Lớp 12", HocPhiDeXuat = 0, DonViHocPhi = "VND/Gio" });

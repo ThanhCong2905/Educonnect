@@ -2,19 +2,21 @@
 @{
  ViewData["Title"]="Liên hệ";
  var me=await Current.HienTaiAsync();
- var people=await Current.DanhSachAsync();
+
  var contacts=(List<YeuCauLienHe>)ViewBag.Contacts;
  var needs=(List<NhuCauHoc>)ViewBag.Needs;
  var subjects=(List<MonHoc>)ViewBag.Subjects;
  var chats=(Dictionary<Guid,Guid>)ViewBag.Chats;
  var requests=(List<YeuCauKetNoiLopHoc>)ViewBag.Requests;
+ var people=await Current.DanhSachAsync(contacts.SelectMany(x => new[] { x.GiaSuId, x.BenHocId }).Distinct().ToList());
  var classes=(Dictionary<Guid,LopHoc>)ViewBag.ConnectedClasses;
 }
 <section id="connection-content">
 <partial name="_ConnectionSnapshot"/><h1>Liên hệ & kết nối</h1>
 
 <partial name="_KetNoiTabs"/>
-<div class="connection-heading"><div><h2>Yêu cầu liên hệ <span class="muted">(<span data-connection-count>@contacts.Count</span>)</span></h2><p>Lời mời và các cuộc trao đổi của bạn.</p></div></div>
+<partial name="_LocTrangThai" model="(EduConnect.Mvc.ViewModels.PhanNhomDanhSachViewModel)ViewBag.Filter" />
+<div class="connection-heading"><div><h2>Yêu cầu liên hệ <span class="muted">(<span data-connection-count>@ViewBag.Filter.Tong</span>)</span></h2><p>Lời mời và các cuộc trao đổi của bạn.</p></div></div>
 <div class="connection-cards" data-connection-list>
 @foreach(var contact in contacts){
  var other=people.FirstOrDefault(x=>x.Id==(contact.GiaSuId==me.Id?contact.BenHocId:contact.GiaSuId));
@@ -38,7 +40,7 @@
    <form method="post" asp-action="PhanHoiLienHe" class="actions">
     <input name="id" value="@contact.Id" type="hidden"><input name="rowVersion" value="@Convert.ToBase64String(contact.RowVersion)" type="hidden">
     @if(sent){<button class="btn btn-outline-primary" name="action" data-confirm="Bạn muốn rút lời mời liên hệ này?" value="DaRut">Rút lời mời</button>}
-    else{<button class="btn btn-primary" name="action" value="ChapNhan">Chấp nhận</button><button class="btn btn-outline-primary" name="action" data-confirm="Bạn muốn từ chối lời mời liên hệ này?" value="TuChoi">Từ chối</button>}
+    else{<button class="btn btn-primary" name="action" value="ChapNhan" data-follow-redirect>Chấp nhận</button><button class="btn btn-outline-primary" name="action" data-confirm="Bạn muốn từ chối lời mời liên hệ này?" value="TuChoi">Từ chối</button>}
    </form>
   }else if(contact.TrangThai=="ChapNhan"){
 
@@ -46,13 +48,13 @@
     @if(chats.TryGetValue(contact.Id,out var chat)){<a class="btn btn-outline-primary" href="/HocTap/TinNhan/Index?id=@chat">Nhắn tin</a>}
     @if(connected!=null){<a class="btn btn-primary" asp-area="HocTap" asp-controller="LopHoc" asp-action="ChiTiet" asp-route-id="@connected.Id">Vào lớp học</a>}
     else if(pending!=null){<a class="btn btn-outline-primary" asp-action="ChiTiet" asp-route-id="@pending.Id">Xem yêu cầu đang chờ</a>}
-    else if(me.LoaiNguoi=="GiaSu"){<a data-modal class="btn btn-primary" asp-action="DeXuat" asp-route-contact="@contact.Id">Đề xuất lớp học</a>}else{<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#connection-request-modal" data-contact-id="@contact.Id" data-contact-name="@other?.HoTen">Gửi nhu cầu học</button>}
+    else if(me.LoaiNguoi=="GiaSu"){<a data-modal class="btn btn-primary" asp-action="DeXuat" asp-route-contact="@contact.Id">Đề xuất lớp học</a>}else{<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#connection-request-modal" data-contact-id="@contact.Id" data-contact-name="@other?.HoTen">Yêu cầu kết nối</button>}
    </div>
   }else{<p class="muted">@(contact.TrangThai=="DaRut"?"Lời mời đã được rút.":"Lời mời này đã được xử lý.")</p>}
   </div>
  </article>
 }
-@if(contacts.Count==0){<div class="empty"><h3>Chưa có liên hệ</h3><p>Tìm người phù hợp và gửi lời mời để bắt đầu trao đổi.</p><a class="btn btn-primary" href="/TimKiem/TimKiem/Index">Tìm kiếm</a></div>}
+@if(contacts.Count==0){<div class="empty"><h3>Không có liên hệ trong mục này</h3><p>Chọn mục khác hoặc tìm người phù hợp để bắt đầu trao đổi.</p><a class="btn btn-primary" href="/TimKiem/TimKiem/Index">Tìm kiếm</a></div>}
 </div>
 @if(me.LoaiNguoi!="GiaSu"){
 <div class="modal fade request-composer" id="connection-request-modal" tabindex="-1" aria-labelledby="connection-request-title" aria-hidden="true">
@@ -62,14 +64,17 @@
    <div class="request-recipient"><span class="recipient-icon"><img src="/images/ui/person-badge.svg" alt=""></span><div><small>Gửi đến gia sư</small><strong data-contact-recipient></strong></div></div>
    <form method="post" asp-action="GuiYeuCau">
     <input name="LienHeId" type="hidden">
-    <label>Nhu cầu học<select class="form-select" name="NhuCauId" data-request-need required><option value="">Chọn nhu cầu của bạn</option>@foreach(var need in needs.Where(n=>n.TrangThai=="DangMo")){<option value="@need.Id" data-goal="@need.MucTieu">@string.Join(", ", subjects.Where(s=>need.CacMonHocId.Contains(s.Id)).Select(s=>s.TenMon)) · @need.KhoiLop · @Rules.Date(need.TaoLuc)</option>}</select></label>
+    <label>Nhu cầu đã đăng<select class="form-select" name="NhuCauId" data-request-need><option value="">Không gắn nhu cầu đã đăng</option>@foreach(var need in needs.Where(n=>n.TrangThai=="DangMo")){<option value="@need.Id" data-goal="@need.MucTieu">@string.Join(", ", subjects.Where(s=>need.CacMonHocId.Contains(s.Id)).Select(s=>s.TenMon)) · @need.KhoiLop · @Rules.Date(need.TaoLuc)</option>}</select></label>
     <div class="request-preview" data-request-preview hidden><strong>Mục tiêu học tập</strong><p data-request-goal></p></div>
-    <label>Lời nhắn<textarea class="form-control" name="LoiNhan" required maxlength="256" rows="3" placeholder="Mình muốn học theo nhu cầu này. Bạn xem giúp mình nhé."></textarea></label>
-    <p class="contact-help">Gia sư sẽ gửi lại điều kiện lớp học để bạn xác nhận.</p>
+    <label>Lời nhắn<textarea class="form-control" name="LoiNhan" required maxlength="256" rows="3" placeholder="Bạn muốn học môn gì, khối lớp nào và thường rảnh vào lúc nào?"></textarea></label>
+    <p class="contact-help">Bạn có thể gửi khi chưa đăng nhu cầu. Gia sư sẽ lập đề xuất lớp để bạn xem và xác nhận.</p>
     <div class="actions"><button class="btn btn-outline-primary" type="button" data-bs-dismiss="modal">Để sau</button><button class="btn btn-primary">Gửi yêu cầu</button></div>
    </form>
   </div>
  </div></div>
 </div>}
 
+<div data-list-pagination>
+    <partial name="_PhanTrang" model="new EduConnect.Mvc.ViewModels.PhanTrangViewModel(ViewBag.Filter.Trang, ViewBag.Filter.Tong, ViewBag.Filter.KichThuoc)" />
+</div>
 </section>
